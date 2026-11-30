@@ -33,7 +33,7 @@
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-honeypot": "^4.7",
         "spatie/laravel-sitemap": "^8.2",
-        "spatie/laravel-typescript-transformer": "^2.5"
+        "spatie/laravel-typescript-transformer": "^3.3"
     },
     "require-dev": {
         "backpack/generators": "^4.1",
