@@ -33,6 +33,14 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Hold ESLint at 9.x: eslint-plugin-react and eslint-plugin-jsx-a11y
+      # don't declare ESLint 10 peer support yet, so `npm ci` fails with ERESOLVE.
+      # Remove once both plugins accept eslint ^10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@eslint/js"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
