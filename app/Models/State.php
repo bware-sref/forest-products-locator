@@ -44,6 +44,22 @@ class State extends Model
         'VA',
     ];
 
+    public const array SOUTHEAST = [
+        'al' => 'alabama',
+        'ar' => 'arkansas',
+        'fl' => 'florida',
+        'ga' => 'georgia',
+        'ky' => 'kentucky',
+        'la' => 'lousiana',
+        'ms' => 'mississippi',
+        'nc' => 'north-carolina',
+        'ok' => 'oklahoma',
+        'sc' => 'south-carolina',
+        'tn' => 'tennessee',
+        'tx' => 'texas',
+        'va' => 'virginia',
+    ];
+
     protected $fillable = [
         'name',
         'slug',
