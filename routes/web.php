@@ -6,6 +6,7 @@ use App\Http\Controllers\FaqController;
 use App\Http\Controllers\MillController;
 use App\Http\Controllers\MillEditController;
 use App\Http\Controllers\StatePageController;
+use App\Models\State;
 use App\Models\PageSeo;
 // use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Route;
@@ -127,6 +128,18 @@ Route::get('/about-us', function () {
  * impact, forestry agency/assistance) -- distinct from /state-resources,
  * which lists StateResource records.
  */
+/**
+ * Handle state abbreviations first because route order matters.
+ */
+Route::get('/states/{abbr}', function (string $abbr) {
+    $key = strtolower($abbr);
+
+    // 404 if we get an invalid abbreviation
+    abort_unless(isset(State::SOUTHEAST[$key]), 404);
+
+    return redirect()->route('states.show', ['state' => State::SOUTHEAST[$key]]);
+})->where('abbr', '[a-zA-Z]{2}');
+
 Route::get('/states', [StatePageController::class, 'index'])
     ->name('states.index');
 

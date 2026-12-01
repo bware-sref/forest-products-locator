@@ -16,7 +16,7 @@ class StateAssistanceCategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateAssistanceCategory::factory()
                 ->count(rand(2, 4))
                 ->for($state)

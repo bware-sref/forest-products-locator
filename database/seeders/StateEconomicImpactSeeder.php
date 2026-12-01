@@ -13,7 +13,7 @@ class StateEconomicImpactSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateEconomicImpact::factory()->for($state)->create();
         }
     }

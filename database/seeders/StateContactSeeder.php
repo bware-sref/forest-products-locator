@@ -13,7 +13,7 @@ class StateContactSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateContact::factory()
                 ->count(rand(1, 3))
                 ->for($state)
