@@ -19,7 +19,7 @@ class AgentSeeder extends Seeder
          * And realisitcally, each state will have multiple agents.
          * But that sort of begs the question of MillEdits and new Mill submissions getting assigned to the correct agent. So for now, we'll just create one agent for each state.
          */
-        $stateIds = State::whereIn('abbreviation', State::$southernStates)->pluck('id')->toArray();
+        $stateIds = State::southeast()->pluck('id')->toArray();
         foreach ($stateIds as $stateId) {
             /**
              * Should we create a random number of agents for each state? Or just one? For now, just one, but we can easily change this in the future if we want to test out the functionality with multiple agents per state.

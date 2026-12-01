@@ -13,12 +13,12 @@ class StateForestryAgencySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateForestryAgency::factory()
                 ->for($state)
                 ->create([
-                    'headline' => $state->name.' Forestry Commission',
-                    'cta_1_label' => 'Visit the '.$state->name.' Forestry Commission',
+                    'headline' => $state->name . ' Forestry Commission',
+                    'cta_1_label' => 'Visit the ' . $state->name . ' Forestry Commission',
                 ]);
         }
     }
