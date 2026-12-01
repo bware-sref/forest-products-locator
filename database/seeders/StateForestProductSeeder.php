@@ -13,7 +13,7 @@ class StateForestProductSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateForestProduct::factory()
                 ->count(rand(3, 6))
                 ->for($state)

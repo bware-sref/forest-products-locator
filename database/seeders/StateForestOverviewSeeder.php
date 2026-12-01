@@ -13,7 +13,7 @@ class StateForestOverviewSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (State::whereIn('abbreviation', State::$southernStates)->get() as $state) {
+        foreach (State::southeast()->get() as $state) {
             StateForestOverview::factory()->for($state)->create();
         }
     }

@@ -2,14 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCoordinates;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\Concerns\HasCoordinates;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-// use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
 
@@ -25,23 +26,24 @@ class State extends Model
     use HasCoordinates;
 
     /**
-     * List of southern state abbreviations.
+     * Southeastern state names and abbreviations.
      * These are our primary area of focus, though we are open to expanding to other states in the future.
+     * @var array
      */
-    public static $southernStates = [
-        'AL',
-        'AR',
-        'FL',
-        'GA',
-        'KY',
-        'LA',
-        'MS',
-        'NC',
-        'OK',
-        'SC',
-        'TN',
-        'TX',
-        'VA',
+    public const array SOUTHEAST = [
+        'al' => 'alabama',
+        'ar' => 'arkansas',
+        'fl' => 'florida',
+        'ga' => 'georgia',
+        'ky' => 'kentucky',
+        'la' => 'lousiana',
+        'ms' => 'mississippi',
+        'nc' => 'north-carolina',
+        'ok' => 'oklahoma',
+        'sc' => 'south-carolina',
+        'tn' => 'tennessee',
+        'tx' => 'texas',
+        'va' => 'virginia',
     ];
 
     protected $fillable = [
@@ -259,5 +261,34 @@ class State extends Model
         }
 
         return $query->first()?->withoutAppends();
+    }
+
+    /**
+     * Scopes
+     */
+
+    /**
+     * Only the 13 Southeastern states
+     * @param Builder $query
+     * @return void
+     */
+    #[Scope]
+    protected function southeast(Builder $query): void
+    {
+        $query->whereIn('abbreviation', self::southeastPostal());
+    }
+
+
+    /**
+     * Seeders were the primary consumers of State::$southernStates
+     * This method exists for anything that still needs uppercase state abbreviations.
+     * I always want to make functions like this memoize.
+     * And after seeing how the original was used, I realize we just need a scope.
+     *
+     * @return array
+     */
+    public static function southeastPostal(): array
+    {
+        return array_map(strtoupper(...), array_keys(self::SOUTHEAST));
     }
 }
