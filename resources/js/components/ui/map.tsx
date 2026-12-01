@@ -39,6 +39,7 @@ import type {
     Polygon,
     Polyline,
     Popup,
+    PopupEvent,
     Rectangle,
     TileLayer,
     Tooltip,
@@ -75,6 +76,7 @@ import {
     createContext,
     useContext,
     useEffect,
+    useMemo,
     useRef,
     useState,
 // prevent eslint error
@@ -571,6 +573,20 @@ function MapMarker({
         ref?: Ref<Marker>
     }) {
     const { L } = useLeaflet()
+    const { eventHandlers } = props
+    // popup keyboard support, merged with any handlers the caller passed
+    const handlers = useMemo(() => ({
+        ...eventHandlers,
+        popupopen: (e: PopupEvent) => {
+            onPopupOpen(e)
+            eventHandlers?.popupopen?.(e)
+        },
+        popupclose: (e: PopupEvent) => {
+            onPopupClose(e)
+            eventHandlers?.popupclose?.(e)
+        },
+    }), [eventHandlers])
+
     if (!L) return null
 
     return (
@@ -585,8 +601,75 @@ function MapMarker({
             })}
             riseOnHover
             {...props}
+            eventHandlers={handlers}
         />
     )
+}
+
+/**
+ * Keyboard support for a marker's popup, which Leaflet doesn't give us:
+ * - Focus moves into the popup when it opens. Otherwise keyboard users have to Tab past every other marker
+ *   to reach it, and panning along the way can push it out of view.
+ * - Esc closes it while focus is anywhere in the map. Leaflet only handles Esc when the map container
+ *   itself has focus, not a marker or the popup.
+ * - Focus goes back to the marker when the popup closes, if focus was in the popup (or was lost).
+ */
+const popupCleanups = new WeakMap<Popup, () => void>()
+let popupHeadingCount = 0
+
+function onPopupOpen(e: PopupEvent) {
+    const popup = e.popup
+    const marker = e.target as Marker
+    // Leaflet's typings leave out _map; it's set while the marker is on a map
+    const map = (marker as unknown as { _map?: LeafletMap })._map
+    const container = popup.getElement()
+    if (!container || !map) return
+
+    // a non-modal dialog: Tab can still leave it, Esc closes it
+    container.setAttribute("role", "dialog")
+    container.tabIndex = -1
+
+    const mapContainer = map.getContainer()
+    const onKeydown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape" || !popup.isOpen()) return
+        event.preventDefault()
+        popup.close()
+    }
+    mapContainer.addEventListener("keydown", onKeydown)
+    popupCleanups.set(popup, () => mapContainer.removeEventListener("keydown", onKeydown))
+
+    // react-leaflet renders the content after the popup opens, so wait a frame for the heading
+    requestAnimationFrame(() => {
+        if (!popup.isOpen()) return
+        const heading = container.querySelector<HTMLElement>("h1, h2, h3, h4, h5, h6")
+        if (heading) {
+            heading.id ||= `map-popup-heading-${++popupHeadingCount}`
+            container.setAttribute("aria-labelledby", heading.id)
+        }
+        // Leaflet's autoPan brings the popup into view; don't let the browser scroll the map pane as well
+        container.focus({ preventScroll: true })
+    })
+}
+
+function onPopupClose(e: PopupEvent) {
+    const popup = e.popup
+    const marker = e.target as Marker
+    const container = popup.getElement()
+
+    popupCleanups.get(popup)?.()
+    popupCleanups.delete(popup)
+
+    // without the fade animation Leaflet has already removed the popup, which drops focus to <body>
+    const active = document.activeElement
+    const focusWasInPopup = !active || active === document.body || (container?.contains(active) ?? false)
+    // otherwise the user has moved on, e.g. to another marker, so leave focus where it is
+    if (!focusWasInPopup) return
+
+    // the marker may be gone, e.g. folded into a cluster on zoom; then fall back to the map itself
+    const markerElement = marker.getElement()
+    const map = (marker as unknown as { _map?: LeafletMap })._map
+    const target = markerElement?.isConnected ? markerElement : map?.getContainer()
+    target?.focus({ preventScroll: true })
 }
 
 function MapMarkerClusterGroup({

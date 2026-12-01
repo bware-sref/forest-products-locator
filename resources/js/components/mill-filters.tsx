@@ -279,7 +279,9 @@ export default function MillFilters({
                                     aria-label="Search mill names"
                                     title="Search mill names"
                                     size="icon-sm"
-                                    className="bg-coupe text-beluga rounded-full"
+                                    // the default focus ring (light grey on beluga) is nearly invisible, and InputGroup's
+                                    // overflow-hidden would clip an outer ring, so draw a beluga ring inside the button instead
+                                    className="bg-coupe text-beluga rounded-full focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-beluga focus-visible:-outline-offset-4"
                                 >
                                     <SearchIcon />
                                 </InputGroupButton>

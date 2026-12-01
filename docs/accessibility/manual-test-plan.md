@@ -109,7 +109,7 @@ Everything on the site must work without a mouse or touchpad. Put the mouse out 
 4. Check that focus never lands on something hidden or off screen, such as a closed menu.
 5. Check that a sticky header or popup never fully covers the item that has focus.
 6. Use every control with the keyboard alone: menus, filters, select boxes, checkboxes, paging links and form buttons.
-7. Open every menu, popup and dialog. Check that Esc closes it and that focus then returns to the control that opened it.
+7. Open every menu, popup and dialog. Check that Esc closes it and that focus then returns to the control that opened it. Exception: on a desktop-sized screen, the Mill map and Mill list filters panel is part of the page, not a popup. It is open when the page loads, and its Filters button and × button show and hide it. Esc should not close it. On a phone-sized screen the filters open as a dialog, and Esc should close that.
 8. Check that you never get stuck. You should always be able to Tab out of any area, including the map.
 9. On forms, submit with Enter and with the submit button. After an error, check that focus moves to the error summary or the first field with an error.
 
@@ -224,7 +224,7 @@ The mill map is the hardest part of the site to make accessible. It does not hav
 1. From the map page, the Mill list must be easy to find with a keyboard and a screen reader, near the top of the page.
 2. Tab to the map. Check that you can pan with the arrow keys and zoom with + and −, and that focus is visible on the map.
 3. Tab through the markers. Each should say which mill it is, and Enter should open its popup.
-4. In an open popup, check that you can Tab to its links, that Esc closes it, and that focus returns to the marker.
+4. Opening a popup should move focus into it and announce the mill’s name. Check that Tab then reaches its “More Information…” link and its × button, both with a visible focus outline. Check that Esc closes it and that focus returns to the marker.
 5. Check that a cluster of markers can be expanded with the keyboard.
 6. Check that scrolling the page with a mouse wheel or touch doesn’t get trapped by the map.
 7. Check that every map action that uses dragging, such as panning or drawing a search area, also has a button or keyboard option (new in 2.2).

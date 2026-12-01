@@ -79,7 +79,7 @@ export default function MillMapMarker({
                         <Link
                             viewTransition
                             href={show(mill.match_id)}
-                            className="underline hover:no-underline"
+                            className="underline hover:no-underline rounded-xs focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-current"
                             target="_blank"
                         >
                             More Information...
