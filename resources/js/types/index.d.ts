@@ -345,10 +345,13 @@ export type SearchParams = {
  * - requesting  — getCurrentPosition() call is in flight
  * - granted     — coordinates are available; proximity controls are active
  * - denied      — user declined the permission prompt
- * - unavailable — browser does not support geolocation, or an unexpected
- *                 PositionError occurred (e.g. position unavailable)
+ * - unavailable — browser does not support geolocation, or the position
+ *                 couldn't be determined
+ * - timeout     — no answer in time: the permission prompt was left open, or
+ *                 the position took too long. Unlike denied/unavailable, the
+ *                 visitor can try again.
  */
-export type GeolocationStatus = 'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable';
+export type GeolocationStatus = 'idle' | 'requesting' | 'granted' | 'denied' | 'unavailable' | 'timeout';
 
 /**
  * A single result from GeocodingController::geocode, as shaped by
