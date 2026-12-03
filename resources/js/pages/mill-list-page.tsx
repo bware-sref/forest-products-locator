@@ -58,6 +58,7 @@ export default function MillListPage() {
         loadError,
         handleRetryLoadClick,
         isDownloading,
+        exportError,
         handleTextSearchChange,
         handleStateSelectChange,
         handleCountySelectChange,
@@ -97,6 +98,7 @@ export default function MillListPage() {
                 headline={page.props.pageTitle || ''}
                 handleExportClick={handleExportClick}
                 isDownloading={isDownloading}
+                exportError={exportError}
                 isLoading={isLoading}
                 loadError={loadError}
                 millCount={mills.length}
