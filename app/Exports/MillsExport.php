@@ -19,8 +19,8 @@ class MillsExport implements FromCollection, WithMapping, WithHeadings
     }
 
     /**
-    * @return \Illuminate\Support\Collection
-    */
+     * @return \Illuminate\Support\Collection
+     */
     public function collection()
     {
         /**
@@ -50,9 +50,13 @@ class MillsExport implements FromCollection, WithMapping, WithHeadings
             'mailing_county',
             'mailing_state',
             'mailing_zip',
+            'contact_name',
+            'contact_title',
             'telephone',
+            'telephone_2',
             'fax',
             'email',
+            'email_2',
             'web_site',
             'size',
             'mill_type',
@@ -81,9 +85,13 @@ class MillsExport implements FromCollection, WithMapping, WithHeadings
             $mill->mailing_county->name ?? '',
             $mill->mailing_state->name ?? '',
             $mill->mailing_zip,
+            $mill->contact_name,
+            $mill->contact_title,
             $mill->telephone,
+            $mill->telephone_2,
             $mill->fax,
             $mill->email,
+            $mill->email_2,
             $mill->web_site,
             $mill->size,
             /**
