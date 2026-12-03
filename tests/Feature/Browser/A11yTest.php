@@ -146,11 +146,13 @@ test('clearing filters from the no-results message moves focus to the page headi
 
 /**
  * Status messages a screen reader can actually hear: role="status" regions not hidden behind an open dialog.
+ * Empty regions are left out: they announce nothing (e.g. the location-failure message, waiting for a failure).
  */
 const EXPOSED_STATUS_TEXT_JS = <<<'JS'
     [...document.querySelectorAll('[role=status]')]
         .filter((el) => !el.closest('[aria-hidden=true]'))
         .map((el) => el.textContent)
+        .filter((text) => text.trim() !== '')
 JS;
 
 test('on mobile, search results are announced while the filters Sheet is still open', function (string $path) {
