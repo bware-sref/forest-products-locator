@@ -77,6 +77,7 @@ export default function MillMapPage() {
         loadError,
         handleRetryLoadClick,
         isDownloading,
+        exportError,
         handleTextSearchChange,
         handleStateSelectChange,
         handleCountySelectChange,
@@ -168,6 +169,7 @@ export default function MillMapPage() {
                 // onClickCapture={}
                 headline={page.props.pageTitle || ''}
                 isDownloading={isDownloading}
+                exportError={exportError}
                 isLoading={isLoading}
                 loadError={loadError}
                 handleExportClick={handleExportClick}

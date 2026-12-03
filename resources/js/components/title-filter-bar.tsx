@@ -24,6 +24,8 @@ const FILTER_TRIGGER_ID = MILL_FILTERS_TRIGGER_ID;
 export interface TitleFilterBarProps {
     headline: string;
     isDownloading: boolean;
+    /** Why the last export didn't download (e.g. too many exports in a row); shown under the title bar. */
+    exportError?: string | null;
     isLoading: boolean;
     millCount?: number;
     /** the last mill search failed (as opposed to finding nothing) */
@@ -43,6 +45,7 @@ export interface TitleFilterBarProps {
 export function TitleFilterBar({
     headline,
     isDownloading,
+    exportError = null,
     isLoading,
     millCount,
     loadError = false,
@@ -57,6 +60,8 @@ export function TitleFilterBar({
 }: TitleFilterBarProps) {
 
     const statusMessage = millStatusMessage({ isLoading, loadError, millCount });
+    /** aria-disabled rather than disabled, so the button keeps focus while the file downloads. */
+    const isExportUnavailable = isDownloading || isLoading;
     const activeCount = activeFilters.length;
 
     /**
@@ -111,10 +116,13 @@ export function TitleFilterBar({
                 </div>
                 <div data-thing="button-wrap" className="flex flex-row gap-5">
                     <Button
-                        className="bg-coupe border border-beluga text-beluga text-[16px] font-bold rounded-sm z-20"
                         id="export-trigger"
-                        onClick={handleExportClick}
-                        disabled={isDownloading || isLoading}
+                        onClick={(event) => {
+                            if (!isExportUnavailable) handleExportClick(event);
+                        }}
+                        aria-disabled={isExportUnavailable || undefined}
+                        aria-describedby={exportError ? 'export-error' : undefined}
+                        className="bg-coupe border border-beluga text-beluga text-[16px] font-bold rounded-sm z-20 aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                     >
                         <span className="sr-only lg:not-sr-only">Export</span>
                         <DownloadIcon
@@ -151,6 +159,18 @@ export function TitleFilterBar({
                     </Button>
                 </div>
             </div>
+
+            {/**
+             * Why the last export didn't download. Always rendered, so a new message is announced; out of the layout
+             * while empty, but not display:none, which would make the announcement unreliable.
+             */}
+            <p
+                id="export-error"
+                role="alert"
+                className="w-full lg:max-w-7xl mx-auto pb-3 pl-2 md:px-0 2xl:px-6 text-sm font-bold text-beluga empty:absolute empty:p-0"
+            >
+                {exportError}
+            </p>
 
             {/* desktop: active filters as removable chips, so they stay visible with the panel closed */}
             {activeCount > 0 && (

@@ -172,23 +172,52 @@ function findById<T extends { id: number; name: string }>(options: T[] | undefin
     return id ? options?.find((option) => String(option.id) === id) : undefined;
 }
 
-async function downloadExport(params: SearchParams, token: string) {
-    // console.log('downloadExport with params?', params);
-    const response = await fetch("/mills/export", {
-        method: "POST",
-        headers: {
-            // "Content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            "Content-type": "application/json",
-            "X-CSRF-TOKEN": token,
-        },
-        body: JSON.stringify(params) as BodyInit,
-    });
+/** "45 seconds" / "1 minute" / "3 hours", rounded up, for a Retry-After header's seconds. */
+export function waitText(seconds: number): string {
+    const plural = (count: number, unit: string) => `${count} ${unit}${count === 1 ? '' : 's'}`;
+    if (seconds < 60) return plural(Math.max(1, Math.ceil(seconds)), 'second');
+    if (seconds < 3600) return plural(Math.ceil(seconds / 60), 'minute');
+    return plural(Math.ceil(seconds / 3600), 'hour');
+}
+
+/**
+ * Downloads the filtered mills as mills.xlsx. Returns an error message to show instead when the export didn't work:
+ * without the check, an error page (such as the rate limiter's "Too Many Requests") was saved as mills.xlsx.
+ */
+async function downloadExport(params: SearchParams, token: string): Promise<string | null> {
+    let response: Response;
+    try {
+        response = await fetch("/mills/export", {
+            method: "POST",
+            headers: {
+                "Content-type": "application/json",
+                "X-CSRF-TOKEN": token,
+            },
+            body: JSON.stringify(params) as BodyInit,
+        });
+    } catch {
+        return "The export didn't work. Check your connection and try again.";
+    }
+
+    if (response.status === 429) {
+        const retryAfter = Number(response.headers.get('Retry-After'));
+        return retryAfter > 0
+            ? `Too many exports in a row. Please try again in ${waitText(retryAfter)}.`
+            : 'Too many exports in a row. Please try again later.';
+    }
+    if (!response.ok) {
+        return "The export didn't work. Please try again.";
+    }
+
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
     a.download = "mills.xlsx";
     a.click();
+    // the click starts the download straight away, so the URL can go once it's had a moment
+    setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    return null;
 }
 
 export interface UseMillsProps {
@@ -248,6 +277,8 @@ export interface UseMillsReturn {
      * monitor downloading state
      */
     isDownloading: boolean;
+    /** Why the last export didn't download (e.g. too many exports in a row); null otherwise. */
+    exportError: string | null;
 
     // --- Event handlers to wire directly to MillFilters props ---
     handleTextSearchChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -401,6 +432,8 @@ export function useMills({
      * isDownloading state management
      */
     const [isDownloading, setIsDownloading] = useState<boolean>(false);
+    /** Why the last export didn't download, such as the rate limit; null when it worked or hasn't been tried. */
+    const [exportError, setExportError] = useState<string | null>(null);
 
     // ---------------------------------------------------------------------------
     // Mills data
@@ -560,13 +593,12 @@ export function useMills({
      * Need to add another method for handling Export clicks
      */
     const handleExportClick: MouseEventHandler<HTMLButtonElement> = useCallback(() => {
-        // console.log('clicked Export with following searchParams!', searchParams);
-        // attach CSRF token to searchParams
-        console.log('doing the download with searchParams...', searchParams);
+        // cleared first, so the same message again is still announced
+        setExportError(null);
         setIsDownloading(true);
         downloadExport(searchParams, csrfToken)
-            .then(() => setIsDownloading(false));
-
+            .then(setExportError)
+            .finally(() => setIsDownloading(false));
     }, [searchParams, csrfToken]);
 
     // ---------------------------------------------------------------------------
@@ -933,6 +965,7 @@ export function useMills({
         loadError,
         handleRetryLoadClick,
         isDownloading,
+        exportError,
         handleTextSearchChange,
         handleStateSelectChange,
         handleCountySelectChange,
