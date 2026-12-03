@@ -7,6 +7,7 @@ import {
     useMemo,
     useRef,
     useState,
+    useSyncExternalStore,
 } from 'react';
 import { debounce } from 'lodash-es';
 import {
@@ -23,6 +24,14 @@ import {
     fetchMills,
     geocodeAddress,
 } from '@/lib/api';
+
+/** Browser support for an API never changes during a visit, so there's nothing to subscribe to. */
+const noopSubscribe = () => () => {};
+
+/** How long "Use my location" waits on the browser's permission prompt before letting the visitor try again. */
+const LOCATION_PROMPT_TIMEOUT_MS = 20_000;
+/** How long the browser gets to find the position once permission is granted. */
+const LOCATION_POSITION_TIMEOUT_MS = 15_000;
 
 /**
  * Maps state IDs to their county lists.
@@ -577,7 +586,17 @@ export function useMills({
     const [coordinates, setCoordinates] = useState<{ lat: number; lng: number } | null>(null);
     const [radius, setRadius] = useState<string | null>(null);
 
-    const [geolocationStatus, setGeolocationStatus] = useState<GeolocationStatus>('idle');
+    const [requestStatus, setGeolocationStatus] = useState<GeolocationStatus>('idle');
+    /**
+     * Whether the browser has the Geolocation API at all. Read after hydration (the server can't know, so it assumes
+     * yes), so "Use my location" can say it's unsupported before anyone tries it.
+     */
+    const isGeolocationSupported = useSyncExternalStore(
+        noopSubscribe,
+        () => 'geolocation' in navigator,
+        () => true,
+    );
+    const geolocationStatus: GeolocationStatus = isGeolocationSupported ? requestStatus : 'unsupported';
 
     /**
      * On mount, silently check whether the browser already has a stored
@@ -594,14 +613,32 @@ export function useMills({
      * a repeat visit where permission was already granted.
      */
     useEffect(() => {
-        if (!navigator.permissions?.query) {
+        if (!navigator.geolocation || !navigator.permissions?.query) {
             return;
         }
 
         let cancelled = false;
+        let permission: PermissionStatus | null = null;
+
+        /**
+         * Follows changes to the site's location setting, so unblocking it clears the "blocked" message and
+         * blocking it shows that message, without a reload. Leaves an in-flight request to its own callbacks.
+         */
+        const handlePermissionChange = () => {
+            if (!permission) return;
+            const state = permission.state;
+            setGeolocationStatus((current) => {
+                if (current === 'requesting') return current;
+                if (state === 'denied') return 'denied';
+                return current === 'denied' ? 'idle' : current;
+            });
+        };
 
         navigator.permissions.query({ name: 'geolocation' }).then((status) => {
             if (cancelled) return;
+            permission = status;
+            // not every browser reports changes; where it doesn't, a retry still picks up the new setting
+            status.addEventListener('change', handlePermissionChange);
 
             if (status.state === 'granted') {
                 setGeolocationStatus('granted');
@@ -615,6 +652,7 @@ export function useMills({
 
         return () => {
             cancelled = true;
+            permission?.removeEventListener('change', handlePermissionChange);
         };
     }, []);
 
@@ -643,17 +681,30 @@ export function useMills({
         setSearchParams((prev) => ({ ...prev, lat: String(lat), lng: String(lng), radius: DEFAULT_RADIUS }));
     }, []);
 
+    /** Gives up on an unanswered location permission prompt; see handleRequestLocationClick. */
+    const locationWatchdogRef = useRef<number | undefined>(undefined);
+    useEffect(() => () => window.clearTimeout(locationWatchdogRef.current), []);
+
     const handleRequestLocationClick: MouseEventHandler<HTMLButtonElement> = useCallback(() => {
+        // the button is unavailable then (see isGeolocationSupported), so this is only a safeguard
         if (! navigator.geolocation) {
-            setGeolocationStatus('unavailable');
             return;
         }
 
         setGeolocationStatus('requesting');
-        
+
+        // getCurrentPosition's own timeout doesn't count time spent waiting on the permission prompt, so a prompt
+        // left unanswered would leave the button on "Requesting location…" for good. The prompt stays open, and
+        // answering it later still works: the callbacks below run whenever it's answered.
+        window.clearTimeout(locationWatchdogRef.current);
+        locationWatchdogRef.current = window.setTimeout(() => {
+            setGeolocationStatus((status) => (status === 'requesting' ? 'timeout' : status));
+        }, LOCATION_PROMPT_TIMEOUT_MS);
+
         navigator.geolocation.getCurrentPosition(
             // success
             (position) => {
+                window.clearTimeout(locationWatchdogRef.current);
                 applyLocation(position.coords.latitude, position.coords.longitude);
                 setGeolocationStatus('granted');
                 // No address label for browser geolocation — MillFilters falls
@@ -663,12 +714,15 @@ export function useMills({
             },
             // error
             (error) => {
+                window.clearTimeout(locationWatchdogRef.current);
                 coordinatesRef.current = null;
                 setCoordinates(null);
                 if (error.code === GeolocationPositionError.PERMISSION_DENIED) {
                     setGeolocationStatus('denied');
+                } else if (error.code === GeolocationPositionError.TIMEOUT) {
+                    // worth another try, unlike the other failures
+                    setGeolocationStatus('timeout');
                 } else {
-                    // POSITION_UNAVAILABLE or TIMEOUT both fall here
                     setGeolocationStatus('unavailable');
                 }
                 // Remove any stale proximity params so the fetch stays clean
@@ -680,7 +734,8 @@ export function useMills({
                     return next;
                 });
             },
-            // options?
+            // counted from when permission is granted
+            { timeout: LOCATION_POSITION_TIMEOUT_MS },
         );
 
     }, [applyLocation]);

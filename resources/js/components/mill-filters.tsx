@@ -30,6 +30,8 @@ import {
     ChangeEvent,
     MouseEventHandler,
     type SyntheticEvent,
+    useEffect,
+    useRef,
     useState,
 } from 'react';
 import {
@@ -167,8 +169,10 @@ const RADIUS_OPTIONS: SelectOption[] = [
 const GEOLOCATION_DISABLED_REASON: Partial<Record<GeolocationStatus, string>> = {
     idle: 'Click "Use my location" to enable proximity filtering.',
     requesting: 'Waiting for location permission...',
-    denied: 'Location access was denied. Please allow location access in your browser settings and try again.',
-    unavailable: 'Your location could not be determined. Please check your browser or device settings.',
+    denied: 'Location access is blocked. Allow it in your browser\'s site settings and try again, or use Choose location to enter an address.',
+    unavailable: 'Your location could not be determined. Check your browser or device location settings and try again, or use Choose location to enter an address.',
+    timeout: 'Your location request timed out. If your browser is asking for permission, please answer it, or try again.',
+    unsupported: 'Your browser can\'t share your location. Use Choose location to enter an address instead.',
 };
 
 export default function MillFilters({
@@ -214,21 +218,86 @@ export default function MillFilters({
     /** Controlled value of the custom-location address input. */
     const [addressInput, setAddressInput] = useState('');
 
+    /**
+     * Each step of the location controls replaces the control that was just used (the buttons give way to the
+     * address form or the distance select, and back), which would drop keyboard focus to the top of the page. So
+     * each step names the control that should get focus once it's rendered; the effect below moves it there.
+     */
+    const locationGroupRef = useRef<HTMLDivElement>(null);
+    const pendingFocusId = useRef<string | null>(null);
+
+    useEffect(() => {
+        const id = pendingFocusId.current;
+        if (!id) return;
+        // a failed browser location request never shows the distance select; focus stays on the button
+        // (a timed-out request can still succeed if the prompt is answered later, so that one keeps waiting)
+        if (
+            id === 'radius' &&
+            (geolocationStatus === 'denied' || geolocationStatus === 'unavailable' || geolocationStatus === 'unsupported') &&
+            !isLocationActive
+        ) {
+            pendingFocusId.current = null;
+            return;
+        }
+        const target = document.getElementById(id);
+        // not rendered yet (e.g. still waiting on the browser's permission prompt)
+        if (!target) return;
+        pendingFocusId.current = null;
+        // Don't take focus back if the visitor moved on while waiting: only when it's still in the location
+        // controls, or was dropped to the page because the control it was on went away.
+        const active = document.activeElement;
+        if (active && active !== document.body && !locationGroupRef.current?.contains(active)) return;
+        target.focus();
+    });
+
+    /**
+     * Requesting, or the browser has no Geolocation API. aria-disabled rather than disabled, so the button keeps
+     * focus. Every other failure leaves it usable, since a retry can work: a dismissed prompt, a one-time denial, or
+     * a since-changed site or device setting. Where it's still blocked, a retry just fails again, with the message.
+     */
+    const isUseMyLocationUnavailable =
+        geolocationStatus === 'requesting' ||
+        geolocationStatus === 'unsupported';
+
+    const handleUseMyLocationClick: MouseEventHandler<HTMLButtonElement> = (event) => {
+        if (isUseMyLocationUnavailable) return;
+        pendingFocusId.current = 'radius';
+        onRequestLocationClick(event);
+    };
+
     const handleCustomLocationFormSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
         event.preventDefault();
         const trimmed = addressInput.trim();
         if (!trimmed) return;
+        // the submit button is disabled during the lookup, so keep focus in the field (read-only meanwhile),
+        // where a lookup error is announced
+        document.getElementById('customLocation')?.focus();
+        pendingFocusId.current = 'radius';
         onCustomLocationSubmit(trimmed);
     };
 
     const handleResetClick: MouseEventHandler<HTMLButtonElement> = (event) => {
         setIsChoosingLocation(false);
         setAddressInput('');
+        pendingFocusId.current = 'use-my-location';
         onResetLocationClick(event);
+    };
+
+    const handleCancelChooseLocationClick = () => {
+        setIsChoosingLocation(false);
+        pendingFocusId.current = 'choose-location';
     };
 
     // geolocation properties
     const proximityDisabledReason = GEOLOCATION_DISABLED_REASON[geolocationStatus];
+    /** Shown under the location buttons when the browser can't, won't, or didn't in time give a location. */
+    const geolocationFailureReason =
+        geolocationStatus === 'denied' ||
+        geolocationStatus === 'unavailable' ||
+        geolocationStatus === 'timeout' ||
+        geolocationStatus === 'unsupported'
+            ? proximityDisabledReason
+            : undefined;
 
     return (
         <div data-thing="filter-wrap"
@@ -312,7 +381,7 @@ export default function MillFilters({
                          * The "Use my location" button and the radius dropdown
                          * are grouped together so they read as a single control.
                          */}
-                        <div className="flex flex-col gap-2">
+                        <div ref={locationGroupRef} className="flex flex-col gap-2">
                             {/**
                              * Three mutually exclusive states:
                              * 1. A location is already active (either source) — show the
@@ -327,7 +396,7 @@ export default function MillFilters({
                              */}
                             {isLocationActive ? (
                                 <div className="flex flex-col gap-1">
-                                    <p className="text-beluga text-sm">
+                                    <p id="location-summary" className="text-beluga text-sm">
                                         {/* says what's being filtered, so it never reads as on when it isn't */}
                                         Showing mills within <strong className="font-extrabold">{searchParams.radius} miles</strong> of{' '}
                                         <strong className="font-extrabold">{locationLabel ?? 'your current location'}</strong>
@@ -379,6 +448,8 @@ export default function MillFilters({
                                                                     {...provided}
                                                                     className="rounded-none bg-beluga! text-velvet! data-placeholder:text-velvet h-9 w-full z-100"
                                                                     id="radius"
+                                                                    // focus lands here once a location is set, which skips this sentence
+                                                                    aria-describedby="location-summary"
                                                                 />
                                                             )}
                                                         </InputSelect>
@@ -413,7 +484,9 @@ export default function MillFilters({
                                             placeholder="Enter an address, city, or zip..."
                                             value={addressInput}
                                             onChange={(event) => setAddressInput(event.target.value)}
-                                            disabled={isGeocoding}
+                                            // read-only rather than disabled, so it keeps focus during the lookup
+                                            readOnly={isGeocoding}
+                                            aria-describedby={geocodeError ? 'customLocation-error' : undefined}
                                             // this field only appears after the user asks to enter a location, so focusing it is expected
                                             // eslint-disable-next-line jsx-a11y/no-autofocus
                                             autoFocus
@@ -436,27 +509,26 @@ export default function MillFilters({
                                         </InputGroupAddon>
                                     </InputGroup>
                                     {geocodeError && (
-                                        <p className="text-sm text-red-400">{geocodeError}</p>
+                                        <p id="customLocation-error" role="alert" className="text-sm text-red-400">{geocodeError}</p>
                                     )}
                                     <Button
                                         type="button"
-                                        onClick={() => setIsChoosingLocation(false)}
+                                        onClick={handleCancelChooseLocationClick}
                                         className="text-beluga border font-bold hover:bg-beluga hover:text-velvet text-sm text-left w-fit"
                                     >
                                         Cancel
                                     </Button>
                                 </form>
                             ) : (
+                                <>
                                 <div className="flex flex-col gap-2 md:flex-row">
                                     <Button
                                         type="button"
-                                        onClick={onRequestLocationClick}
-                                        disabled={
-                                            geolocationStatus === 'requesting' ||
-                                            geolocationStatus === 'denied' ||
-                                            geolocationStatus === 'unavailable'
-                                        }
-                                        className="bg-coupe text-beluga border hover:text-beluga w-full justify-center gap-2 font-bold md:max-w-1/2 md:flex-1 relative"
+                                        id="use-my-location"
+                                        onClick={handleUseMyLocationClick}
+                                        aria-disabled={isUseMyLocationUnavailable || undefined}
+                                        aria-describedby={geolocationFailureReason ? 'use-my-location-reason' : undefined}
+                                        className="bg-coupe text-beluga border hover:text-beluga w-full justify-center gap-2 font-bold md:max-w-1/2 md:flex-1 relative aria-disabled:opacity-50 aria-disabled:cursor-not-allowed"
                                     >
                                         {geolocationStatus === 'requesting' ? (
                                             <Loader2 className="h-4 w-4 animate-spin absolute left-3" />
@@ -467,6 +539,7 @@ export default function MillFilters({
                                     </Button>
                                     <Button
                                         type="button"
+                                        id="choose-location"
                                         onClick={() => setIsChoosingLocation(true)}
                                         className="bg-beluga text-velvet border hover:bg-velvet hover:text-beluga w-full justify-center gap-2 font-bold md:max-w-1/2 md:flex-1 relative"
                                     >
@@ -474,6 +547,15 @@ export default function MillFilters({
                                         Choose location
                                     </Button>
                                 </div>
+                                {/**
+                                 * Always rendered, so the reason is announced when a request fails. Out of the flex flow
+                                 * while empty (no gap), but not display:none, which would take it out of the accessibility
+                                 * tree and make the announcement unreliable.
+                                 */}
+                                <p id="use-my-location-reason" role="status" className="text-sm text-beluga empty:absolute">
+                                    {geolocationFailureReason}
+                                </p>
+                                </>
                             )}
                         </div>
                     </Field>

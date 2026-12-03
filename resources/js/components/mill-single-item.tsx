@@ -25,7 +25,9 @@ import {
 import {
     edit as editMill
 } from '@/routes/mills';
-
+import {
+    ensureUrlSchema
+} from '@/lib/utils';
 // MillSingleMap pulls in react-leaflet/leaflet, which touch window/document
 // at import time and crash SSR. Lazy-loading it (and gating rendering with
 // ClientOnly below) keeps that module out of the server render entirely.
@@ -189,15 +191,14 @@ export default function MillSingleItem ({
                                 <>
                                     <dt className="font-bold">Web Site</dt>
                                     <dd className="col-span-2">
-                                        <Link
-                                            viewTransition
+                                        <a
                                             className="underline hover:no-underline"
-                                            href={mill.web_site}
+                                            href={ensureUrlSchema(mill.web_site)}
                                             target="_blank"
                                             title="(Opens in a new tab)"
                                         >
                                             {mill.web_site}
-                                        </Link>
+                                        </a>
                                     </dd>
                                 </>
                             )}

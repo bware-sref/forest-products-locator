@@ -107,7 +107,7 @@ export function AppFooter() {
                             >
                                 <img 
                                     src={sgsfLogo}
-                                    alt={sGSF.title + ' logo'}
+                                    alt={sGSF.title}
                                     title={sGSF.title}
                                     className="w-full h-full"
                                 />

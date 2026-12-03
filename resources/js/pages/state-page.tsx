@@ -366,7 +366,12 @@ export default function StatePage() {
                                     {categories.map(category => (
                                         <Card key={category.id} className="border-white bg-aircraft border text-white">
                                             <CardHeader>
-                                                <CardTitle className="font-bold text-3xl">{category.title}</CardTitle>
+                                                <CardTitle className="font-bold text-3xl">
+                                                    <h4>
+                                                    {category.title}
+                                                    </h4>
+                                                    </CardTitle>
+                                                    
                                                 {category.description && (
                                                     <p className="text-lg text-white/75">{category.description}</p>
                                                 )}

@@ -1,6 +1,6 @@
 # Tester Scripts: UAT and VoiceOver
 
-As of 2026-11-02. This is the copy to keep. Testers can also use the online copy, which has pick-lists in the results table: https://claude.ai/artifact/RGx1j5otDhJh4ZvGkXeCdn
+As of 2026-12-03. This is the copy to keep. Testers can also use the online copy, which has pick-lists in the results table: https://claude.ai/artifact/RGx1j5otDhJh4ZvGkXeCdn
 
 ## Before you start
 
@@ -8,7 +8,7 @@ These scripts walk you through the Forest Products Network site task by task: wh
 
 | Part             | What it covers                                                               | Who                                | Time                                       |
 | ---------------- | ---------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------ |
-| 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us | Anyone                             | About 60 minutes                           |
+| 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us | Anyone                             | About 75 minutes                           |
 | 2. Admin review  | Approving and rejecting what visitors submit, and checking the result        | Testers with a reviewer account    | About 30 minutes                           |
 | 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in               | Anyone with a Mac; iPhone optional | About 90 minutes, can be split across days |
 
@@ -82,7 +82,7 @@ What you should see:
 
 ### 1.3 Search by location
 
-1. On the mill list, under **Filter by Location**, click **Use my location** and allow the browser to share your location.
+1. On the mill list, under **Filter by Location and Distance**, click **Use my location** and allow the browser to share your location.
 2. Open **Maximum distance** and pick a different distance.
 3. Click **Reset Location**.
 4. Click **Choose location**, type a city or ZIP code into **Enter an address, city, or zip...**, and look it up.
@@ -90,10 +90,10 @@ What you should see:
 
 What you should see:
 
-- Right after allowing location, the list narrows to mills within 50 miles, without picking a distance. The panel says "Showing mills within 50 miles of your current location", and on a computer "Within 50 mi of your location" is listed under the page title.
+- Right after allowing location, the list narrows to mills within 25 miles, without picking a distance. The panel says "Showing mills within 25 miles of your current location", and on a computer "Within 25 mi of your location" is listed under the page title.
 - Changing **Maximum distance** updates the list and the message. The distance list has no option to clear it.
 - **Reset Location** brings back all mills and the **Use my location** and **Choose location** buttons.
-- A looked-up place filters right away too, and the message names it, such as "Showing mills within 50 miles of Athens, GA".
+- A looked-up place filters right away too, and the message names it, such as "Showing mills within 25 miles of Athens, GA".
 - A made-up address shows "We couldn't find that location. Try a different address."
 
 ### 1.4 Use the map
@@ -177,6 +177,42 @@ What you should see:
 - The FAQ search lists the questions whose question or answer contains your words. Clicking one scrolls the page to it, and your search stays in the box.
 - The empty contact form shows an error beside each required field; the filled-in one shows "Thank you for submitting a contact request."
 - The missing page shows a friendly not-found page with a way back to the site.
+
+### 1.10 When location doesn't work
+
+This script changes your browser's location settings on purpose. Put them back as described at the end. If your browser asks again whether to share your location in a later step, that's expected. Do steps 1-9 in Chrome or Safari on a computer; steps 10-11 need Firefox and are optional.
+
+**Blocked location**
+
+1. On the mill list, click **Use my location**. When the browser asks, choose **Block** (Chrome) or **Don't Allow** (Safari).
+2. Click **Use my location** again.
+3. Allow location for the site again: in Chrome, click the icon at the left end of the address bar and turn **Location** on; in Safari, go to **Safari > Settings > Websites > Location** and set the site to **Allow**. Go back to the mill list without reloading it.
+4. Click **Use my location**.
+5. Click **Reset Location**.
+
+**A request nobody answers**
+
+6. Reset the site's location setting so the browser asks again: in Chrome, click the icon at the left end of the address bar and choose **Reset permission**; in Safari, set the site to **Ask** in the same settings as step 3. Reload the mill list.
+7. Click **Use my location**, but don't answer the browser's question, and don't click anything else. Wait 25 seconds.
+8. Now allow location in the browser's question.
+9. Click **Reset Location**.
+
+**Location turned off, or not supported (optional, Firefox)**
+
+10. On a Mac, open **System Settings > Privacy & Security > Location Services** and turn location off for your browser. Click **Use my location**. Turn it back on afterwards.
+11. In Firefox, type `about:config` in the address bar, accept the warning, search for `geo.enabled` and set it to **false**. Load the mill list. Set it back to **true** afterwards.
+
+What you should see:
+
+- Step 1: the list doesn't change, and a message under the buttons says "Location access is blocked. Allow it in your browser's site settings and try again, or use Choose location to enter an address." **Use my location** still works.
+- Step 2: the same message appears again, without the browser asking.
+- Step 3: the message goes away by itself once location is allowed. In some browsers it stays until the next step; note which.
+- Step 4: the list narrows to mills within 25 miles, as in script 1.3.
+- Step 7: the button says "Requesting location…" and can't be clicked. After about 20 seconds the button works again and a message says "Your location request timed out. If your browser is asking for permission, please answer it, or try again."
+- Step 8: the location is used anyway, and the list narrows to mills within 25 miles.
+- Step 10: a message says "Your location could not be determined. Check your browser or device location settings and try again, or use Choose location to enter an address." **Use my location** still works. Some browsers report this as blocked instead (the step 1 message); note which you saw.
+- Step 11: right after loading, a message says "Your browser can't share your location. Use Choose location to enter an address instead." **Use my location** looks greyed out and does nothing; **Choose location** still works.
+- In every case, **Choose location** still works.
 
 ## Part 2: Admin review
 
@@ -335,6 +371,10 @@ Put the mouse or trackpad out of reach. Do this on the home page, mill list, mil
 5. On the mill map, Tab to the map and use the arrow keys and **+ / -**. Tab to a mill pin and press Return.
 6. On the mill list in a full-size window, the Filters panel is open beside the list. Tab to its close button (×) and press Return. Then press Return on **Filters** to open it again.
 7. Make the window narrow (or zoom to 200%), open **Filters**, and press Escape.
+8. On the mill list, in the Filters panel, Tab to **Use my location** and press Space, allowing location if the browser asks.
+9. Press Space to open **Maximum distance**, use the arrow keys to pick a distance, and press Return.
+10. Tab to **Reset Location** and press Return.
+11. Tab to **Choose location** and press Return, then Tab to **Cancel** and press Return.
 
 What you should see:
 
@@ -345,6 +385,8 @@ What you should see:
 - The map pans and zooms with keys; a pin's pop-up opens with Return and closes with Escape.
 - In a full-size window, the × hides the Filters panel and focus goes to the **Filters** button, which opens it again. Escape doesn't close this panel, since it isn't a pop-up.
 - In a narrow window, Escape closes Filters and the menu, and focus goes back to the button that opened them.
+- In steps 8-11, focus stays in the Filters panel as the location controls change: after the location is used, it lands on **Maximum distance**; after Reset Location, on **Use my location**; after Choose location, in the address box; after Cancel, on **Choose location**. It never jumps to the top of the page, including while the browser asks for permission.
+- In step 9, Return picks the highlighted distance. Space types a space into the list's search box instead, which is expected.
 
 ### 3.2 VoiceOver: page structure
 
@@ -386,6 +428,8 @@ What you should hear:
 3. Type `zzzz` and wait.
 4. Move to **Clear filters** in the message and press **VO-Space**.
 5. Repeat steps 1-3 on the mill map, then find a mill pin with VO-Right Arrow.
+6. Back on the mill list, move to **Use my location** and press **VO-Space**, allowing location if asked.
+7. Click **Reset Location**. Then block location for the site (see script 1.10, step 1) and press VO-Space on **Use my location** twice.
 
 What you should hear:
 
@@ -393,6 +437,10 @@ What you should hear:
 - After `zzzz`: "0 mills found."
 - After Clear filters: you land on the page title, such as "Mill List, heading level 1", then hear the new count.
 - On the map, each pin reads as the mill's name, and VO-Space opens its pop-up.
+- After step 6, you land on the distance list and hear something like "Maximum distance, 25 miles, pop-up button, Showing mills within 25 miles of your current location", then the new count.
+- After step 7, "Location access is blocked…" is read out each time, and you stay on **Use my location**. If the second time is silent, note it.
+
+Afterwards, allow location for the site again (see script 1.10, step 3).
 
 ### 3.5 VoiceOver: searching the FAQs
 
@@ -460,6 +508,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 1.7 Submit a new business                    | Not done |                    |               |
 | 1.8 Suggest an edit to a mill                | Not done |                    |               |
 | 1.9 Other pages                              | Not done |                    |               |
+| 1.10 When location doesn't work              | Not done |                    |               |
 | 2.1 Approve a suggested edit                 | Not done |                    |               |
 | 2.2 Reject a suggested edit                  | Not done |                    |               |
 | 2.3 Approve a new business                   | Not done |                    |               |

@@ -191,6 +191,114 @@ describe('desktop', function () {
             ->assertSourceHas('<span role="status" class="sr-only">7 mills found.</span>');
     });
 
+    test('focus follows the location controls as they replace each other, instead of dropping to the page', function () {
+        $page = visit('/mill-list')
+            ->geolocation(40, -140)
+            ->wait(FILTERS_FADE_IN_SECONDS)
+            ->click('Use my location')
+            ->wait(2)
+            // focus skips the "Showing mills within…" sentence, so the select carries it
+            ->assertAttribute('#radius', 'aria-describedby', 'location-summary');
+        expect($page->script('document.activeElement.id'))->toBe('radius');
+
+        $page->click('Reset Location')->wait(2);
+        expect($page->script('document.activeElement.id'))->toBe('use-my-location');
+
+        $page->click('Choose location');
+        expect($page->script('document.activeElement.id'))->toBe('customLocation');
+
+        $page->click('Cancel');
+        expect($page->script('document.activeElement.id'))->toBe('choose-location');
+    });
+
+    test('a refused location request keeps focus on the button, says why, and can be tried again', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        // stands in for the visitor saying no to the browser's permission prompt
+        $page->script(<<<'JS'
+            navigator.geolocation.getCurrentPosition = (success, error) =>
+                setTimeout(() => error({ code: 1, PERMISSION_DENIED: 1 }), 100)
+        JS);
+
+        $page->click('Use my location')
+            ->wait(1)
+            ->assertSeeIn('#use-my-location-reason', 'Location access is blocked')
+            ->assertSeeIn('#use-my-location-reason', 'use Choose location to enter an address')
+            // a dismissed prompt or a since-changed setting lets a retry ask again
+            ->assertAttributeMissing('#use-my-location', 'aria-disabled')
+            ->assertAttribute('#use-my-location', 'aria-describedby', 'use-my-location-reason');
+        expect($page->script('document.activeElement.id'))->toBe('use-my-location');
+
+        // the same text again isn't announced unless the message is cleared in between
+        $page->script(<<<'JS'
+            window.reasonTexts = [];
+            new MutationObserver(() => window.reasonTexts.push(document.getElementById('use-my-location-reason').textContent))
+                .observe(document.getElementById('use-my-location-reason'), { childList: true, characterData: true, subtree: true })
+        JS);
+        $page->click('Use my location')->wait(1);
+        $texts = $page->script('window.reasonTexts');
+
+        expect($texts)->toContain('')
+            ->and(end($texts))->toContain('Location access is blocked');
+        expect($page->script('document.activeElement.id'))->toBe('use-my-location');
+    });
+
+    test('a location the device can\'t determine can be tried again, or entered instead', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        // stands in for location services being off for the device or the browser
+        $page->script(<<<'JS'
+            navigator.geolocation.getCurrentPosition = (success, error) =>
+                setTimeout(() => error({ code: 2, POSITION_UNAVAILABLE: 2 }), 100)
+        JS);
+
+        $page->click('Use my location')
+            ->wait(1)
+            ->assertSeeIn('#use-my-location-reason', 'Your location could not be determined')
+            ->assertSeeIn('#use-my-location-reason', 'use Choose location to enter an address')
+            ->assertAttributeMissing('#use-my-location', 'aria-disabled');
+        expect($page->script('document.activeElement.id'))->toBe('use-my-location');
+    });
+
+    test('a browser without location support says so, and points to Choose location', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        // stands in for a browser without the Geolocation API; the search re-renders the filters so they notice
+        $page->script('delete Navigator.prototype.geolocation');
+        $page->type('#q', 'a')->wait(1);
+
+        $page->assertSeeIn('#use-my-location-reason', "Your browser can't share your location")
+            ->assertSeeIn('#use-my-location-reason', 'Use Choose location to enter an address instead')
+            ->assertAttribute('#use-my-location', 'aria-disabled', 'true')
+            ->assertAttribute('#use-my-location', 'aria-describedby', 'use-my-location-reason')
+            ->assertEnabled('#choose-location');
+    });
+
+    test('a location request that times out can be tried again', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        $page->script(<<<'JS'
+            navigator.geolocation.getCurrentPosition = (success, error) =>
+                setTimeout(() => error({ code: 3, TIMEOUT: 3 }), 100)
+        JS);
+
+        $page->click('Use my location')
+            ->wait(1)
+            ->assertSeeIn('#use-my-location-reason', 'Your location request timed out')
+            ->assertAttributeMissing('#use-my-location', 'aria-disabled');
+        expect($page->script('document.activeElement.id'))->toBe('use-my-location');
+    });
+
+    test('an unanswered permission prompt stops blocking the button after 20 seconds', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        // stands in for a permission prompt the visitor never answers
+        $page->script('navigator.geolocation.getCurrentPosition = () => {}');
+
+        $page->click('Use my location')
+            ->wait(1)
+            ->assertSee('Requesting location…')
+            ->assertAttribute('#use-my-location', 'aria-disabled', 'true')
+            ->wait(20)
+            ->assertSeeIn('#use-my-location-reason', 'Your location request timed out')
+            ->assertAttributeMissing('#use-my-location', 'aria-disabled');
+    });
+
     test('a location saved without a distance gets the default one', function () {
         // saved before a location filtered right away
         $saved = json_encode([

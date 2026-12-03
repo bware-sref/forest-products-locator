@@ -72,3 +72,11 @@ export const countDecimals = (num : number) => {
   return numStr.includes('.') ? numStr.split('.')[1].length : 0;
 }
 
+// Ensure an alleged URL has a schema so it doesn't get treated like an internal link
+// Note: neutral schema ("://") doesn't work so I used http://
+export const ensureUrlSchema = (url : string) => {
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        return url;
+    }
+    return 'http://' + url;
+}
