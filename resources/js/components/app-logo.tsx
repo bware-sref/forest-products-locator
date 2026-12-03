@@ -8,18 +8,15 @@ import logoImage from '@img/forest-products-locator_logo@2x.png';
 export default function AppLogo() {
     // get application name from page properties
     const { name } = usePage<SharedData>().props;
-    const alt = name + ' logo';
-    // let lbName = name.split(' ');
-    // let zomg = name;
-    // if (lbName.length === 4) {
-    //     zomg = lbName[0] + ' ' + lbName[1] + '<br>' + lbName[2] + lbName[3];
-    // }
+
     return (
         <>
             <div className="flex aspect-square size-20 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
                 <HtmlImage 
                     src={logoImage}
-                    alt={alt}
+                    // decorative: the site name is right beside it, so a text alternative would just repeat it
+                    // in the home link's name ("Forest Products Locator logo Forest Products Locator")
+                    alt=""
                     className="size-16 lg:size-18 fill-current text-velvet dark:text-velvet" />
             </div>
             <div className="ml-0.5 Xlg:ml-px xl:m-1 grid text-left text-xl  xl:text-2xl text-wrap lg:max-w-48.75">

@@ -166,6 +166,7 @@ export const InputSelectTrigger = React.forwardRef<
     children?: (v: SelectOption) => React.ReactNode;
     style?: React.CSSProperties;
     id?: string;
+    "aria-describedby"?: string;
   }
 >(
   (
@@ -185,6 +186,7 @@ export const InputSelectTrigger = React.forwardRef<
       style,
       children,
       id,
+      "aria-describedby": ariaDescribedBy,
     },
     ref,
   ) => {
@@ -207,6 +209,7 @@ export const InputSelectTrigger = React.forwardRef<
         )}
         style={style}
         {...(id ? {id: id}: {})}
+        aria-describedby={ariaDescribedBy}
       >
         {selectedValue ? (
           <div className="flex items-center justify-between w-full">

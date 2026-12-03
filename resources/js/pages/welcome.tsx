@@ -118,7 +118,7 @@ export default function Welcome() {
                         <CardTitle className="text-beluga">
                             <Link
                                 href={card.href}
-                                className="text-beluga flex justify-between text-[27px]"
+                                className="text-beluga flex justify-between text-[27px] items-center-safe"
                             >
                                 <span className="underline inline hover:no-underline">{card.title}</span>
                                 <CircleArrowRight 
