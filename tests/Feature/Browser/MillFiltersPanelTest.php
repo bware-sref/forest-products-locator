@@ -299,6 +299,40 @@ describe('desktop', function () {
             ->assertAttributeMissing('#use-my-location', 'aria-disabled');
     });
 
+    test('a second export within the rate limit says when to try again, instead of downloading the error page', function () {
+        // whatever the configured limit, one a minute makes the second export the one that's refused
+        config(['rate-limits.export.per_minute' => 1]);
+
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+
+        $page->click('#export-trigger')
+            ->wait(2)
+            ->assertSeeNothingIn('#export-error');
+
+        $page->click('#export-trigger')
+            ->wait(2)
+            ->assertSeeIn('#export-error', 'Too many exports in a row. Please try again in')
+            ->assertAttribute('#export-trigger', 'aria-describedby', 'export-error')
+            ->assertAttributeMissing('#export-trigger', 'aria-disabled');
+        expect($page->script('document.activeElement.id'))->toBe('export-trigger');
+    });
+
+    test('an export that can\'t reach the server says so, and the button works again', function () {
+        $page = visit('/mill-list')->wait(FILTERS_FADE_IN_SECONDS);
+        $page->script(<<<'JS'
+            const realFetch = window.fetch;
+            window.fetch = (url, options) => String(url).includes('/mills/export')
+                ? Promise.reject(new TypeError('Failed to fetch'))
+                : realFetch(url, options);
+        JS);
+
+        $page->click('#export-trigger')
+            ->wait(1)
+            ->assertSeeIn('#export-error', "The export didn't work. Check your connection and try again.")
+            ->assertAttributeMissing('#export-trigger', 'aria-disabled');
+        expect($page->script('document.activeElement.id'))->toBe('export-trigger');
+    });
+
     test('a location saved without a distance gets the default one', function () {
         // saved before a location filtered right away
         $saved = json_encode([

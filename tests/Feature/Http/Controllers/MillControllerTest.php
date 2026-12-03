@@ -101,6 +101,16 @@ describe('browsing', function () {
 
         Excel::assertDownloaded('mills.xlsx');
     });
+
+    test('the export downloads a spreadsheet when posted, as the Export button does', function () {
+        // POST /mills/{mill:match_id} once took this as an update to a mill named "export"
+        Excel::fake();
+        Mill::factory()->for($this->state)->count(2)->create();
+
+        $this->postJson('/mills/export', ['state' => (string) $this->state->id])->assertOk();
+
+        Excel::assertDownloaded('mills.xlsx');
+    });
 });
 
 describe('adding a business', function () {

@@ -63,6 +63,15 @@ Route::get('/add-business', [MillController::class, 'create'])
 Route::get('/mills/{mill:match_id}/edit', [MillController::class, 'edit'])
     ->name('mills.edit');
 
+/**
+ * Export Mills!
+ * Has its own rate limit. Registered before POST /mills/{mill:match_id}: routes match in the order they're
+ * registered (unless cached), so after it, a POST to /mills/export was taken as an update to a mill named "export".
+ */
+Route::match(['get', 'post'], '/mills/export/', [MillController::class, 'export'])
+    ->name('mills.export')
+    ->middleware(['throttle:export']);
+
 Route::middleware(['throttle:mills'])->group(function () {
     Route::post('/mills', [MillController::class, 'store'])
         ->name('mills.store');
@@ -73,14 +82,6 @@ Route::middleware(['throttle:mills'])->group(function () {
     Route::post('/mills/{mill:match_id}', [MillController::class, 'update'])
         ->name('mills.update');
 });
-
-/**
- * Export Mills!
- * Export probably deserves its own rate limit.
- */
-Route::match(['get', 'post'], '/mills/export/', [MillController::class, 'export'])
-    ->name('mills.export')
-    ->middleware(['throttle:export']);
 
 /**
  * Show new Mill or MillEdit for review + approve + reject

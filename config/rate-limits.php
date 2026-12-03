@@ -18,7 +18,7 @@ return [
 
     // export mills
     'export' => [
-        'per_minute' => env('RATE_LIMIT_EXPORT_PER_MINUTE', 1),
+        'per_minute' => env('RATE_LIMIT_EXPORT_PER_MINUTE', 5),
         'per_day' => env('RATE_LIMIT_EXPORT_PER_DAY', 20),
     ],
 
