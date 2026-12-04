@@ -49,8 +49,8 @@ class TexasMillMapper extends AbstractMillMapper
             'web_site' => $this->clean($props['Homepage'] ?? null),
             'type' => $this->mapType($props['SpecificIndustryType'] ?? null),
             'species' => $species,
-            'extended_attributes' => !empty($extended) ? $extended : null,
-        ], fn($v) => $v !== null);
+            'extended_attributes' => ! empty($extended) ? $extended : null,
+        ], fn ($v) => $v !== null);
     }
 
     // -------------------------------------------------------------------------

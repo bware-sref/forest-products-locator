@@ -35,7 +35,7 @@ class NorthCarolinaMillMapper extends AbstractMillMapper
             'physical_state' => 'NC',
             'type' => $this->mapType($props['OP1'] ?? null),
             'modification_date' => $this->fromUnixMs($props['EditDate'] ?? null),
-        ], fn($v) => $v !== null);
+        ], fn ($v) => $v !== null);
     }
 
     private function mapType(?string $raw): ?string
@@ -78,8 +78,6 @@ class NorthCarolinaMillMapper extends AbstractMillMapper
     /**
      * Maps the Lat column to latitude.
      * Falls back to parent method (coordinates[1]) if Lat column empty.
-     * @param array $feature
-     * @return float|null
      */
     protected function latitude(array $feature): ?float
     {
@@ -89,8 +87,6 @@ class NorthCarolinaMillMapper extends AbstractMillMapper
     /**
      * Maps the Long column to longitude.
      * Falls back to parent method (coordinates[0]) if Long column empty.
-     * @param array $feature
-     * @return float|null
      */
     protected function longitude(array $feature): ?float
     {
@@ -100,12 +96,11 @@ class NorthCarolinaMillMapper extends AbstractMillMapper
     /**
      * Probably a cleaner way to handle this.
      * Basically, if the mill doesn't have a name, or it's missing lat & long, we can't do much with it.
-     * @param array $feature
-     * @return bool
      */
     public function shouldImport(array $feature): bool
     {
-        $shouldImport = !blank($feature['properties']['Company']) && !blank($this->latitude($feature)) && !blank($this->longitude($feature));
+        $shouldImport = ! blank($feature['properties']['Company']) && ! blank($this->latitude($feature)) && ! blank($this->longitude($feature));
+
         /**
          * FFS, parent::shouldImport() always returns true.
          * Why does this mapper do this but none of the others?

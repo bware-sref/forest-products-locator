@@ -115,7 +115,6 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Forest Products Locator'),
     ],
 
-
     /***
      * Specific to testing
      */

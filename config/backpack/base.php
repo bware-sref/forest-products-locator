@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Middleware\BackpackAuthenticateSession;
+use App\Http\Middleware\BlockIncompleteStateAgents;
+use App\Http\Middleware\CheckIfAdmin;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 
 return [
 
@@ -112,10 +115,10 @@ return [
     // The classes for the middleware to check if the visitor is an admin
     // Can be a single class or an array of classes
     'middleware_class' => [
-        App\Http\Middleware\CheckIfAdmin::class,
+        CheckIfAdmin::class,
         // State Agents with no valid state would otherwise go unscoped; see the class
-        App\Http\Middleware\BlockIncompleteStateAgents::class,
-        \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        BlockIncompleteStateAgents::class,
+        ConvertEmptyStringsToNull::class,
         /**
          * @TODO: check for updates to Backpack!!!
          * 2026-09-30: Backpack's extension of AuthenticateSession started breaking login.
@@ -124,7 +127,7 @@ return [
          * Backpack hasn't caught up yet, so we comment out AuthenticateSession.
          * And/or we can patch the class ourselves instead of waiting.
          */
-        App\Http\Middleware\BackpackAuthenticateSession::class,
+        BackpackAuthenticateSession::class,
         // \Backpack\CRUD\app\Http\Middleware\AuthenticateSession::class,
         // \Backpack\CRUD\app\Http\Middleware\UseBackpackAuthGuardInsteadOfDefaultAuthGuard::class,
     ],

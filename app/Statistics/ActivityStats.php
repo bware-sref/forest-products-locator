@@ -7,6 +7,7 @@ use App\Models\Import;
 use App\Models\State;
 use App\Support\ActivitySource;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -42,7 +43,7 @@ final class ActivityStats
         'FAQs' => [Models\Faq::class, Models\FaqCategory::class],
         'Mill types & species' => [Models\MillType::class, Models\WoodSpecies::class],
         'Users & roles' => [Models\User::class, Models\Role::class, Models\Permission::class],
-        'Other' => [Models\State::class, Models\County::class, Models\PageSeo::class, Import::class],
+        'Other' => [State::class, Models\County::class, Models\PageSeo::class, Import::class],
     ];
 
     public function __construct(public readonly ?int $stateId = null) {}
@@ -216,11 +217,11 @@ final class ActivityStats
     /**
      * The date of the first logged change, or null.
      */
-    public static function firstEntry(): ?\Illuminate\Support\Carbon
+    public static function firstEntry(): ?Carbon
     {
         $first = DB::table('activity_log')->min('created_at');
 
-        return $first ? \Illuminate\Support\Carbon::parse($first) : null;
+        return $first ? Carbon::parse($first) : null;
     }
 
     /**

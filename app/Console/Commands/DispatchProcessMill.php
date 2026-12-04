@@ -27,7 +27,7 @@ class DispatchProcessMill extends Command
             'success' => 0,
             'failed' => 0,
             'missing' => [],
-        ];        
+        ];
 
         /**
          * We could search all mill ids up front, but that might not help us identify granular failure as easily...
@@ -38,11 +38,12 @@ class DispatchProcessMill extends Command
              * Otherwise, you'll get an empty result.
              */
             $mill = Mill::withoutGlobalScope(ApprovedScope::class)->find($millId, '*');
-            if (!$mill) {
+            if (! $mill) {
                 $this->error("No Mill found with id '{$millId}'. Continuing...");
                 $audit['missing'][] = $millId;
                 // missing technically lets us skip counting failures...
-                $audit['failed']++;                
+                $audit['failed']++;
+
                 continue;
             }
 
@@ -53,11 +54,13 @@ class DispatchProcessMill extends Command
 
         if ($audit['total'] !== $audit['success']) {
             $this->warn("Only dispatched {$job} jobs for {$audit['success']} Mills instead of {$audit['total']} as expected.");
-            $this->warn("Mills with the following ids were not found: " . print_r($audit['missing'], true));
+            $this->warn('Mills with the following ids were not found: '.print_r($audit['missing'], true));
+
             return parent::FAILURE;
         }
 
         $this->info("Dispatched {$audit['success']} {$job} jobs for {$audit['total']} Mills.");
-        return parent::SUCCESS;        
+
+        return parent::SUCCESS;
     }
 }

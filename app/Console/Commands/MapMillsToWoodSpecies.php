@@ -27,7 +27,7 @@ class MapMillsToWoodSpecies extends Command
 
     /**
      * maximum errors before aborting
-     * 
+     *
      * @var int
      */
     protected $maxErrors = 10;
@@ -46,7 +46,7 @@ class MapMillsToWoodSpecies extends Command
         $this->info(\sprintf(
             '%d mills without wood species out of %d total mills.',
             $millsWithoutSpecies,
-            $totalMills
+            $totalMills,
         ));
 
         /**
@@ -73,10 +73,11 @@ class MapMillsToWoodSpecies extends Command
                         $msg = \sprintf(
                             'Mill #%d (%s) has an empty species field.',
                             $mill->id,
-                            $mill->mill_name
+                            $mill->mill_name,
                         );
                         $this->warn($msg);
                         Log::warning($msg);
+
                         continue;
                     }
 
@@ -88,7 +89,7 @@ class MapMillsToWoodSpecies extends Command
                                 'Mill %d (%s) has an unknown wood species "%s".',
                                 $mill->id,
                                 $mill->mill_name,
-                                $species
+                                $species,
                             );
                             throw new Exception($msg);
                         }
@@ -102,7 +103,7 @@ class MapMillsToWoodSpecies extends Command
                             'Attached WoodSpecies "%s" to Mill #%d (%s)!',
                             $species,
                             $mill->id,
-                            $mill->mill_name
+                            $mill->mill_name,
                         );
                         $this->info($msg);
                         Log::info($msg);
@@ -121,10 +122,11 @@ class MapMillsToWoodSpecies extends Command
                     $msg = \sprintf(
                         'Aborting because too many errors: %d of %d allowed.',
                         $audit['fail'],
-                        $this->maxErrors
+                        $this->maxErrors,
                     );
                     $this->error($msg);
                     Log::error($msg);
+
                     return false;
                 }
             }

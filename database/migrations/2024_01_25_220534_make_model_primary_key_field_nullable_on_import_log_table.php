@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('import_log', function(Blueprint $table){
+        Schema::table('import_log', function (Blueprint $table) {
             $table->string('model_primary_key')->nullable()->default(null)->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('import_log', function(Blueprint $table){
+        Schema::table('import_log', function (Blueprint $table) {
             $table->string('model_primary_key')->default('id')->change();
         });
     }

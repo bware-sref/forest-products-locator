@@ -6,6 +6,7 @@ use App\Enums\PublicationStatus;
 use App\Helpers\Geo;
 use App\Models\County;
 use App\Models\Import;
+use App\Models\Mill;
 use App\Models\State;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\File;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\File;
  * Default: an approved (publicly visible) mill with a full physical address, matching mailing address, and
  * coordinates. See the state methods below for pending/imported/incomplete variants.
  *
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Mill>
+ * @extends Factory<Mill>
  */
 class MillFactory extends Factory
 {
@@ -106,7 +107,7 @@ class MillFactory extends Factory
         return $this->pending()->state(fn () => array_filter([
             'import_id' => $import->id,
             'state_id' => $import->state_id,
-        ], fn ($value) => null !== $value));
+        ], fn ($value) => $value !== null));
     }
 
     /**
@@ -186,7 +187,7 @@ class MillFactory extends Factory
     private static function countiesByState(): array
     {
         return self::$countiesByState ??= collect(
-            json_decode(File::get(database_path('data/us-counties-by-state__only-south.json')), true)
+            json_decode(File::get(database_path('data/us-counties-by-state__only-south.json')), true),
         )->groupBy('state_name')->map->all()->all();
     }
 
@@ -196,7 +197,7 @@ class MillFactory extends Factory
     private static function stateCenters(): array
     {
         return self::$stateCenters ??= collect(
-            json_decode(File::get(database_path('data/states-with-coordinates.json')), true)
+            json_decode(File::get(database_path('data/states-with-coordinates.json')), true),
         )->keyBy('name')->all();
     }
 }

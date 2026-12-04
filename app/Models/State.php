@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasCoordinates;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Database\Factories\StateFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -11,23 +12,26 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @mixin IdeHelperState
  */
 class State extends Model
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\StateFactory> */
-    use HasFactory;
     use Concerns\AuditsChanges;
+
+    use CrudTrait;
+
     use HasCoordinates;
+    /** @use HasFactory<StateFactory> */
+    use HasFactory;
 
     /**
      * Southeastern state names and abbreviations.
      * These are our primary area of focus, though we are open to expanding to other states in the future.
+     *
      * @var array
      */
     public const array SOUTHEAST = [
@@ -72,14 +76,14 @@ class State extends Model
         return Attribute::make(
             // casting the value attribute to a string here might have saved us some headache earlier on
             // except normalizeStates broke when I removed the string cast it contained/s
-            get: fn() => (string) $this->id,
+            get: fn () => (string) $this->id,
         );
     }
 
     protected function label(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->name,
+            get: fn () => $this->name,
         );
     }
 
@@ -171,9 +175,9 @@ class State extends Model
             ->select('mill_types.id', 'mill_types.name')
             ->distinct()
             ->get();
+
         return $millTypes;
     }
-
 
     /**
      * Simple-ish way to query woodSpecies by State via Eloquent.
@@ -191,6 +195,7 @@ class State extends Model
             ->select('wood_species.id', 'wood_species.name')
             ->distinct()
             ->get();
+
         return $woodSpecies;
     }
 
@@ -202,7 +207,6 @@ class State extends Model
      * getMillStates()
      * Fetches States which have Mills along with their Counties (which have Mills)
      * The latter portions may end up being optional...via options!
-     * 
      */
     public static function getMillStates(?bool $withCounties = true): Collection
     {
@@ -213,9 +217,10 @@ class State extends Model
                     $query->select('id', 'name', 'state_id')
                         ->has('mills')
                         ->orderBy('name', 'asc');
-                }
+                },
             ]);
         }
+
         return $states->get(['id', 'name', 'abbreviation'])
             ->append(['value', 'label']);
     }
@@ -236,12 +241,13 @@ class State extends Model
                 'counties' => function ($query) use ($countyCols) {
                     $query->select($countyCols)
                         ->orderBy('name', 'asc');
-                }
+                },
             ])->get();
 
         if ($keyForSelect) {
             $states->append(['value', 'label']);
         }
+
         return $states;
     }
 
@@ -251,12 +257,12 @@ class State extends Model
             ->where('abbreviation', $name, null, 'and')
             ->orWhere('name', $name);
 
-        if (null !== $countyName) {
+        if ($countyName !== null) {
             $query = $query->with([
                 'counties' => function ($q) use ($countyName) {
                     $q->select(['id', 'name', 'type', 'state_id'])
                         ->where('name', $countyName);
-                }
+                },
             ]);
         }
 
@@ -269,8 +275,6 @@ class State extends Model
 
     /**
      * Only the 13 Southeastern states
-     * @param Builder $query
-     * @return void
      */
     #[Scope]
     protected function southeast(Builder $query): void
@@ -278,14 +282,11 @@ class State extends Model
         $query->whereIn('abbreviation', self::southeastPostal());
     }
 
-
     /**
      * Seeders were the primary consumers of State::$southernStates
      * This method exists for anything that still needs uppercase state abbreviations.
      * I always want to make functions like this memoize.
      * And after seeing how the original was used, I realize we just need a scope.
-     *
-     * @return array
      */
     public static function southeastPostal(): array
     {

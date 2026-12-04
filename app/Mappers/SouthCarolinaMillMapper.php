@@ -49,8 +49,8 @@ class SouthCarolinaMillMapper extends AbstractMillMapper
             'type' => $type,
             'species' => $this->mapSpecies($props['Species'] ?? null),
             'size' => $size,
-            'extended_attributes' => !empty($extended) ? $extended : null,
-        ], fn($v) => $v !== null);
+            'extended_attributes' => ! empty($extended) ? $extended : null,
+        ], fn ($v) => $v !== null);
     }
 
     // -------------------------------------------------------------------------
@@ -69,7 +69,7 @@ class SouthCarolinaMillMapper extends AbstractMillMapper
 
         /**
          * Okay, this one's (almost) totally legit.
-         * Even though these are the only values present in the latest data from SC, 
+         * Even though these are the only values present in the latest data from SC,
          * we still need to account for values not in the crosswalk.
          */
         $crosswalk = [
@@ -91,7 +91,7 @@ class SouthCarolinaMillMapper extends AbstractMillMapper
          * Broken record!
          * Why return nothing instead of using the original value?
          */
-        if (!isset($crosswalk[$cleaned])) {
+        if (! isset($crosswalk[$cleaned])) {
             // return [null, null];
             return [[$cleaned], null];
         }
@@ -135,7 +135,7 @@ class SouthCarolinaMillMapper extends AbstractMillMapper
 
         $parts = array_filter([$first, $last]);
 
-        return !empty($parts) ? implode(' ', $parts) : null;
+        return ! empty($parts) ? implode(' ', $parts) : null;
     }
 
     private function buildExtendedAttributes(array $props): array

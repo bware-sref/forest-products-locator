@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\MillType;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\File;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\MillType>
+ * @extends Factory<MillType>
  */
 class MillTypeFactory extends Factory
 {
@@ -16,10 +17,9 @@ class MillTypeFactory extends Factory
     {
         return self::$types ??= json_decode(
             File::get(database_path('data/getMillTypes.json')),
-            true
+            true,
         )['types'];
     }
-
 
     /**
      * Define the model's default state.

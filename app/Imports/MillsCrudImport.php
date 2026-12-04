@@ -5,25 +5,25 @@ namespace App\Imports;
 use App\Enums\PublicationStatus;
 use App\Http\Requests\ImportMillRequest;
 use App\Models\Mill;
+use Exception;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Maatwebsite\Excel\Concerns\Importable;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\OnEachRow;
-use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\RemembersRowNumber;
-use Maatwebsite\Excel\Concerns\RegistersEventListeners;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\SkipsOnError;
 use Maatwebsite\Excel\Concerns\SkipsErrors;
-use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
+use Maatwebsite\Excel\Concerns\SkipsOnError;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Events\AfterChunk;
 use Maatwebsite\Excel\Events\AfterImport;
@@ -31,16 +31,15 @@ use Maatwebsite\Excel\Events\BeforeImport;
 use Maatwebsite\Excel\Events\ImportFailed;
 use Maatwebsite\Excel\Reader;
 use Maatwebsite\Excel\Row;
-use RedSquirrelStudio\LaravelBackpackImportOperation\Imports\CrudImport;
+use Maatwebsite\Excel\Validators\Failure;
+use Override;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportCompleteEvent;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportRowProcessedEvent;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportRowSkippedEvent;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportStartedEvent;
+use RedSquirrelStudio\LaravelBackpackImportOperation\Imports\CrudImport;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Interfaces\WithCrudSupport;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
-use Exception;
-use Maatwebsite\Excel\Validators\Failure;
-use Override;
 use Throwable;
 
 /**
@@ -50,30 +49,33 @@ use Throwable;
 // class MillsCrudImport extends CrudImport implements ShouldQueue, SkipsEmptyRows, WithChunkReading, SkipsOnFailure, SkipsOnError, WithValidation
 /**
  * without SkipsEmptyRows
- * 
  */
 // class MillsCrudImport extends CrudImport implements ShouldQueue, WithChunkReading, SkipsOnFailure, SkipsOnError, WithValidation
 /**
  * Without ShouldQueue
  */
-class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkReading, SkipsOnFailure, SkipsOnError, WithValidation
+class MillsCrudImport extends CrudImport implements SkipsEmptyRows, SkipsOnError, SkipsOnFailure, WithChunkReading, WithValidation
 {
     use RemembersRowNumber;
     use SkipsErrors;
     use SkipsFailures;
 
     protected $bulkRules = [];
+
     protected $bulkMessages = [];
+
     protected $bulkAttributes = [];
 
     protected $mappedRules = [];
+
     protected $bulkMappedRules = [];
+
     protected $bulkMappedAttributes = [];
 
     /**
      * Keys are DB fields
      * Values are mapped import column headings
-     * 
+     *
      * @var array
      */
     protected $fieldMap = [];
@@ -86,13 +88,13 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         if ($validator !== ImportMillRequest::class) {
             $oldValidator = $validator;
             $validator = ImportMillRequest::class;
-            Log::debug(self::class . '::__construct(), changing validator.', [
+            Log::debug(self::class.'::__construct(), changing validator.', [
                 'validator' => $validator,
                 'oldValidator' => $oldValidator,
             ]);
         }
 
-        //Find the import log
+        // Find the import log
         // $model = config('backpack.operations.import.import_log_model') ?? ImportLog::class;
         // $import_log = $model::find($import_log_id);
         // if (!$import_log) {
@@ -112,12 +114,12 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
          * That's why I added makeConfig() and crudlate().
          */
         if (empty($this->import_log->config)) {
-            Log::debug(self::class . "::__construct(), making config for import #{$this->import_log->id} because it was empty.");
+            Log::debug(self::class."::__construct(), making config for import #{$this->import_log->id} because it was empty.");
             $this->import_log->config = $this->makeConfig();
             // Log::debug('import_log->config: ', ['config' => $this->import_log->config]);
             $this->import_log->save();
         }
-        
+
         /**
          * This is essentially the same as the original since we set $validator to ImportMillRequest.
          */
@@ -125,27 +127,27 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             /**
              * We should just be able to do (new $validator())->rules();
              */
-            $this->rules = (new ImportMillRequest())->rules();
+            $this->rules = (new ImportMillRequest)->rules();
             // Log::debug('CustomCrud: adding rules where there were none.', ['rules' => $this->rules]);
         } else {
             // Log::debug('we have rules: ', ['rules' => $this->rules]);
-        }        
+        }
         /**
          * This is where we should create mappedRules if we even need to
          */
 
         /**
-         * Okay, if the import has a state_id, let's grab and store the state abbreviation (or name) so we can use it to fill in 
+         * Okay, if the import has a state_id, let's grab and store the state abbreviation (or name) so we can use it to fill in
          * physical_state in the event that the data doesn't include it (looking at most of y'all)
          */
-        if (!empty($this->import_log->state_id)) {
+        if (! empty($this->import_log->state_id)) {
             $this->stateAbbreviation = $this->import_log->state->abbreviation;
         }
     }
 
     protected function makeConfig(): array
     {
-        Log::debug(self::class ."::makeConfig() is happening for import #{$this->import_log->id}.", [
+        Log::debug(self::class."::makeConfig() is happening for import #{$this->import_log->id}.", [
             'when' => now()->format('Y-m-d H:i:s.v'),
         ]);
         /**
@@ -160,18 +162,17 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         foreach ($columns as $heading => $dbColumn) {
             $config[$heading] = $this->crudulate($dbColumn, $priority++);
         }
+
         return $config;
     }
 
     /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
+     * @return Model|null
+     */
     public function model(array $row)
     {
         // dd($row);
-        Log::debug('in model(), importing from ' . $this->import_log->file_name . '...', [
+        Log::debug('in model(), importing from '.$this->import_log->file_name.'...', [
             'row' => $row,
             'import_log' => $this->import_log,
         ]);
@@ -180,12 +181,12 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
          * We can do that later, if need be.
          * The one thing we need to do is change the key 'county' to 'county_name' and unset 'county'
          */
-        if (!empty($row['county'])) {
+        if (! empty($row['county'])) {
             $row['county_name'] = $row['county'];
             unset($row['county']);
         }
 
-        $row['species'] = $this->replaceNewlines($row['species'] ?? ''); //Str::trim(Str::replace("\n", "|", Str::trim($row['species'] ?? '')));
+        $row['species'] = $this->replaceNewlines($row['species'] ?? ''); // Str::trim(Str::replace("\n", "|", Str::trim($row['species'] ?? '')));
         $row['type'] = $this->replaceNewlines($row['type']); // Str::trim(Str::replace("\n", "|", Str::trim($row['type'] ?? '')));
 
         Log::debug('in model()(still), modified row as shown:', ['row' => $row]);
@@ -201,8 +202,6 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
     /**
      * Implement OnEachRow
-     * @param Row $row
-     * @return void
      */
     public function onRow(Row $row): void
     {
@@ -211,7 +210,6 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         //     'if so, we should see that here' => 'dunno',
         //     'when' => Carbon::now()->format('Y-m-d H:i:s.v'),
         // ]);
-
 
         $rowArray = $row->toArray();
 
@@ -238,25 +236,25 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         if (collect($rowArray)->filter()->isEmpty()) {
             Log::debug(self::class.'::onRow(), skipping empty row #'.$rowIndex);
             ImportRowSkippedEvent::dispatch($this->import_log, $rowArray);
+
             return;
         }
 
-        //Get the current model entry based on the primary key field
+        // Get the current model entry based on the primary key field
         $entry = $this->getEntry($rowArray);
 
-        
-        //Filter the spreadsheet row down to mapped columns, exclude the primary key
+        // Filter the spreadsheet row down to mapped columns, exclude the primary key
         /**
          * make sure import_log->config isn't empty before attempting to filter
          */
-        if (!empty($this->import_log->config)) {
+        if (! empty($this->import_log->config)) {
             $rowArray = $this->filterRow($rowArray);
         } else {
             // Log::debug('import_log->config is empty!', ['import_log' => $this->import_log]);
         }
         // FFS, what does the import config do if not map spreadsheet columns to db fields?
 
-        //If validation is set, we need to map the file columns to our model fields
+        // If validation is set, we need to map the file columns to our model fields
         /**
          * For some reason, our only rule is for "file"
          * That's because the original validation ends up being for the file upload rather than the import itself.
@@ -307,6 +305,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
                     ]);
 
                     ImportRowSkippedEvent::dispatch($this->import_log, $rowArray);
+
                     return;
                 }
             } else {
@@ -319,12 +318,12 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
          * It also probably only needs to be run once instead of for every row.
          * Well, much of it only needs to run once per import.
          * Mapping the headings to configs, and the configs to handler_classses seems like it only needs to happen once per import.
-         * 
+         *
          * Loop through row headings to map import data to DB columns.
          */
         foreach ($rowArray as $heading => $value) {
             $data = null;
-            //Get the config that matches the current column heading
+            // Get the config that matches the current column heading
             $matched_config = $this->getMatchedConfig($heading);
             $handler_classes = $this->getColumnHandlerClasses($matched_config);
 
@@ -340,11 +339,11 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
                 //     'how many handlers?' => \count($handler_classes),
                 // ]);
                 foreach ($handler_classes as $index => $handler_class) {
-                    //Instantiate handler class, process data from column
+                    // Instantiate handler class, process data from column
                     $handler = new $handler_class($value, $matched_config[$index], $this->import_log->model);
                     $data = $handler->output();
 
-                    //Assign the data to the model field specified in config
+                    // Assign the data to the model field specified in config
                     $model_field = $matched_config[$index]['name'];
                     $entry->{$model_field} = $data;
                 }
@@ -369,10 +368,10 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
          */
         $entry->status = PublicationStatus::Pending;
 
-        //Save the entry
+        // Save the entry
         $entry->save();
 
-        Log::debug(self::class."::onRow(): entry #{$entry->id} created for \"{$entry->mill_name}\" from row #".($rowIndex).".", [
+        Log::debug(self::class."::onRow(): entry #{$entry->id} created for \"{$entry->mill_name}\" from row #".($rowIndex).'.', [
             'imported_so_far (not counting this one)' => $this->import_log->imported_rows,
         ]);
 
@@ -381,7 +380,6 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
     /**
      * Implement WithEvents
-     * @return array
      */
     public function registerEvents(): array
     {
@@ -404,13 +402,13 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
              * @var Reader $reader
              */
             $reader = $event->getDelegate();
-            $totalRows = array_reduce($reader->getTotalRows(), fn($carry, $item) => $carry + $item, 0);
+            $totalRows = array_reduce($reader->getTotalRows(), fn ($carry, $item) => $carry + $item, 0);
             if ($importer instanceof WithHeadingRow) {
                 $totalRows--;
             }
             // $spreadsheet = $reader->getDelegate();
             // $props = $spreadsheet->getProperties();
-            Log::debug(self::class . '::BeforeImport() for ImportLog #'.$log->id.': ', [
+            Log::debug(self::class.'::BeforeImport() for ImportLog #'.$log->id.': ', [
                 'totalRows' => $totalRows,
                 'importClass' => class_basename($importer),
                 'when' => now()->format('Y-m-d H:i:s.v'),
@@ -422,7 +420,6 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
             ImportStartedEvent::dispatch($log);
         };
-
 
         /**
          * Hold the phone, ImportFailed doesn't extend Event...
@@ -448,7 +445,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             $log = $importer->getImportLog();
             // $reader = $event->getDelegate();
 
-            Log::debug(self::class.'::AfterChunkHandler() starting on row #' . $event->getStartRow(), [
+            Log::debug(self::class.'::AfterChunkHandler() starting on row #'.$event->getStartRow(), [
                 'importId' => $log->id,
                 'processedRows' => $log->processed_rows,
                 'importedRows' => $log->imported_rows,
@@ -466,7 +463,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
              * Okay!
              * Turns out that Excel::toArray() dispatches an AfterImport event.
              * Hilariously, there doesn't seem to be a corresponding BeforeImport event.
-             * 
+             *
              * On the other hand, we could use that to determine whether or not to proceed with deleting
              * other mills in this state (if that's what we're actually spozta do).
              * Actually, we perhaps should not delete the old mills before fully processing these.
@@ -476,14 +473,13 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
              * That seems like it actually makes the whole damn thing easier.
              * I could be wrong though.
              * In any case, what needs to happen now is that we set status = pending for all the mills we import here.
-             * Then, once the import actually completes (as evidenced by having both started_at and completed_at), we can 
+             * Then, once the import actually completes (as evidenced by having both started_at and completed_at), we can
              * queue a job to finish filling in the data for the mills in this import.
              * After that job finishes, then we can delete old mills from this state.
-             * Start a transaction, delete mills in this state with import_id not null (meaning the mill was added manually 
-             * instead of as part of an import) and lower than this import_id, then update mills.status for this import to 
+             * Start a transaction, delete mills in this state with import_id not null (meaning the mill was added manually
+             * instead of as part of an import) and lower than this import_id, then update mills.status for this import to
              * approved.
-             */    
-
+             */
             $importer = $event->getConcernable();
             $log = $importer->getImportLog();
             $log->completed_at = Carbon::now();
@@ -529,6 +525,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         $label = Str::ucwords(Str::replace('_', ' ', $key));
         $format = '{"name":"%1$s","label":"%3$s","type":"text","key":"%1$s","priority":%2$d,"tableColumn":true,"orderable":true,"searchLogic":true}';
         $json = \sprintf($format, $key, $priority, $label);
+
         return [json_decode($json, associative: true)];
     }
 
@@ -552,6 +549,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
                 'when' => Carbon::now()->format('Y-m-d H:i:s.v'),
             ]);
         }
+
         return $isEmpty;
         // return empty($row['match_id']);
     }
@@ -559,18 +557,15 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
     /**
      * Removes newline characters from haystack and replaces them with replacement
      * Also trims whitespace before and after removing new lines.
-     * @param string $haystack
-     * @param string $replacement
-     * @return string
      */
-    public function replaceNewlines(string $haystack, string $replacement = "|"): string
+    public function replaceNewlines(string $haystack, string $replacement = '|'): string
     {
         return Str::trim(Str::replace("\n", $replacement, Str::trim($haystack)));
     }
 
     /**
      * Implment SkipsOnError
-     * @param Throwable $e
+     *
      * @return void
      */
     public function onError(Throwable $e)
@@ -585,8 +580,8 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
     /**
      * Implement SkipsOnFailure
-     * @param Failure[] $failures
-     * @return void
+     *
+     * @param  Failure[]  $failures
      */
     public function onFailure(Failure ...$failures): void
     {
@@ -598,14 +593,10 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
     /**
      * Optional when implementing WithValidation
-     * 
+     *
      * BTW, this method gets called multiple times per row.
      * Some of those calls result from the Preview step we added.
      * The onRow() method causes it to execute, as does the Import::toArray() method.
-     * 
-     * @param array $data
-     * @param int $rowIndex
-     * @return array
      */
     public function prepareForValidation(array $data, int $rowIndex): array
     {
@@ -634,16 +625,17 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             empty($data[$this->mapField('species')]) && // may need new lines removed
             empty($data[$this->mapField('web_site')]) && // may need http://
             empty($data[$this->mapField('physical_zip')]) && // may need to be cast to string
-            empty($data[$this->mapField('mailing_zip')])  && // may need to be cast to string
+            empty($data[$this->mapField('mailing_zip')]) && // may need to be cast to string
             empty($data[$this->mapField('latitude')]) &&    // may need to be cast to string
             empty($data[$this->mapField('longitude')]) &&  // may need to be cast to string
             empty($data[$this->mapField('physical_address')]) && // we may need to fill in "SAME" values, a la Florida's data
             empty($data[$this->mapField('mailing_address')]) &&
-            !empty($data[$this->mapField('physical_state')])
+            ! empty($data[$this->mapField('physical_state')])
         ) {
             Log::debug('MillsCrudImport::prepareForValidation(): no fields need attention.', [
                 'rowIndex' => $rowIndex,
             ]);
+
             return $data;
         }
 
@@ -659,7 +651,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         }
 
         $webSite = $this->mapField('web_site');
-        if (!empty($data[$webSite]) && 
+        if (! empty($data[$webSite]) &&
             /**
              * If website doesn't even resemble a URL, we shouldn't prepend http://.
              * Or does it even matter?
@@ -667,7 +659,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
              */
             // parse_url($data[$webSite], PHP_URL_HOST) &&
             Str::doesntStartWith($data[$webSite], ['http://', 'https://'])) {
-            $data[$webSite] = 'http://' . $data[$webSite];
+            $data[$webSite] = 'http://'.$data[$webSite];
         }
 
         /**
@@ -686,7 +678,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
          */
         foreach (['physical_zip', 'mailing_zip'] as $field) {
             $field = $this->mapField($field);
-            if (!empty($data[$field]) && !\is_string($data[$field])) {
+            if (! empty($data[$field]) && ! \is_string($data[$field])) {
                 $data[$field] = (string) $data[$field];
             }
         }
@@ -694,19 +686,19 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         /**
          * if physical_address is populated, and it contains 'same', we need to overwrite that value with mailing_address
          */
-        if (!empty($data[$this->mapField('physical_address')]) && !empty($data[$this->mapField('mailing_address')])) {
+        if (! empty($data[$this->mapField('physical_address')]) && ! empty($data[$this->mapField('mailing_address')])) {
             $paKey = $this->mapField('physical_address');
             $maKey = $this->mapField('mailing_address');
             $phys = Str::of($data[$paKey])->trim();
             $mail = Str::of($data[$maKey])->trim();
-            if ('same' === $phys->lower()->toString()) {
+            if ($phys->lower()->toString() === 'same') {
                 $data[$paKey] = $data[$maKey];
                 Log::debug(self::class." filling in same physical address for Mill '{$data[$this->mapField('mill_name')]}'", [
                     'phys' => $phys->toString(),
                     'physical_address' => $data[$paKey],
                     'mailing_address' => $data[$maKey],
                 ]);
-            } else if ('same' === $mail->lower()->toString()) {
+            } elseif ($mail->lower()->toString() === 'same') {
                 $data[$maKey] = $data[$paKey];
                 Log::debug(self::class." filling in same mailing address for Mill '{$data[$this->mapField('mill_name')]}'", [
                     'mail' => $mail->toString(),
@@ -719,17 +711,16 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         /**
          * Now make sure we have a damn physical_state
          */
-        if (empty($data[$this->mapField('physical_state')]) && !empty($this->stateAbbreviation)) {
+        if (empty($data[$this->mapField('physical_state')]) && ! empty($this->stateAbbreviation)) {
             $data[$this->mapField('physical_state')] = $this->stateAbbreviation;
         }
-        
+
         // Log::debug('After CustomCrudImport::prepareForValidation(): ', ['data' => $data, 'row' => $rowIndex]);
         return $data;
     }
 
     /**
      * Implement WithValidation
-     * @return array
      */
     public function rules(): array
     {
@@ -745,12 +736,13 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             }
             $bulk[$k] = $v;
         }
+
         return $bulk;
     }
 
     public function bulkRules(): array
     {
-        if (empty($this->bulkRules) && !empty($this->rules)) {
+        if (empty($this->bulkRules) && ! empty($this->rules)) {
             // foreach ($this->rules as $k => $rule) {
             //     if (Str::doesntStartWith('*.', $k)) {
             //         $k = '*.'.$k;
@@ -759,6 +751,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             // }
             $this->bulkRules = $this->bulkUp($this->rules);
         }
+
         return $this->bulkRules;
     }
 
@@ -766,10 +759,11 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
     {
         if (empty($this->bulkMessages)) {
             foreach ($this->bulkRules() as $k => $v) {
-            // foreach ($this->rules() as $k => $v) {
+                // foreach ($this->rules() as $k => $v) {
                 $this->bulkMessages[$k] = 'There is an issue with :attribute on row #:position.';
             }
         }
+
         return $this->bulkMessages;
     }
 
@@ -780,6 +774,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
                 $this->bulkAttributes[$k] = Str::ucwords(Str::replace(['*.', '_'], ['', ' '], $k));
             }
         }
+
         return $this->bulkAttributes;
     }
 
@@ -788,15 +783,13 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
      * This method was created to handle prepareForValidation() being invoked before we hit onRow()
      * However, mapping when prepareForValidation executes results in the mapped validation in onRow() having the wrong fields.
      * It's a pickle.
-     * 
-     * @param array $row
-     * @return array
      */
     protected function mapRowKeysToDBColumns(array $row): array
     {
         if (empty($this->import_log->config)) {
             // do something drastic?
             Log::error(self::class.'::mapRowKeysToDBColumns() invoked without an import_log->config!');
+
             return $row;
         }
         $configs = collect($this->import_log->config);
@@ -804,7 +797,8 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
         $mapped = [];
         foreach ($row as $heading => $value) {
             if (empty($configs[$heading])) {
-                Log::debug(self::class.'::mapRowKeysToDBColumns(): No config for '. $heading);
+                Log::debug(self::class.'::mapRowKeysToDBColumns(): No config for '.$heading);
+
                 continue;
             }
             /**
@@ -818,13 +812,12 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
 
             $mapped[$config['name']] = $value;
         }
+
         return $mapped;
     }
 
     /**
      * Input a DB field, get a mapped column heading back
-     * @param string $field
-     * @return string
      */
     public function mapFieldToHeading(string $field): string
     {
@@ -832,6 +825,7 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             // if nothing else found, use the original field name
             $this->fieldMap[$field] = $this->getMatchedHeading($field) ?? $field;
         }
+
         return $this->fieldMap[$field]; // $this->getMatchedHeading($field) ?? $field;
     }
 
@@ -848,25 +842,27 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
                 $this->fieldMap[$k] = $this->getMatchedHeading($k) ?? $k;
             }
         }
+
         return $this->fieldMap;
     }
 
     public function mappedRules(): array
     {
-        if (empty($this->mappedRules) && !empty($this->rules)) {
+        if (empty($this->mappedRules) && ! empty($this->rules)) {
             foreach ($this->rules as $key => $rule) {
                 $matchedHeading = $this->getMatchedHeading($key);
-                if (!empty($matchedHeading)) {
+                if (! empty($matchedHeading)) {
                     $this->mappedRules[$matchedHeading] = $rule;
                 }
             }
         }
+
         return $this->mappedRules;
     }
 
     public function bulkMappedRules(): array
     {
-        if (empty($this->bulkMappedRules) && !empty($this->mappedRules())) {
+        if (empty($this->bulkMappedRules) && ! empty($this->mappedRules())) {
             // foreach ($this->mappedRules as $key => $rule) {
             //     if (Str::doesntStartWith('*.', $key)) {
             //         $key = '*.' . $key;
@@ -875,16 +871,18 @@ class MillsCrudImport extends CrudImport implements SkipsEmptyRows, WithChunkRea
             // }
             $this->bulkMappedRules = $this->bulkUp($this->mappedRules());
         }
+
         return $this->bulkMappedRules;
     }
 
     public function bulkMappedAttributes(): array
     {
-        if (empty($this->bulkMappedAttributes) && !empty($this->bulkMappedRules())) {
+        if (empty($this->bulkMappedAttributes) && ! empty($this->bulkMappedRules())) {
             foreach ($this->bulkMappedRules() as $k => $rule) {
                 $this->bulkMappedAttributes[$k] = Str::ucwords(Str::replace(['*.', '_'], ['', ' '], $k));
             }
         }
+
         return $this->bulkMappedAttributes;
     }
 }

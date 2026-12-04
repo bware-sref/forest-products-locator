@@ -49,8 +49,8 @@ class CensusGeocoderService
      * Look up a single free-form address.
      *
      * @return array{query: string, latitude: float|null, longitude: float|null, state: string, city: string, zip: string, street_address: string, addressComponents: array}|array{input: array, addressMatches: array}|null
-     *         The formatted first match (see formatGeocodeResult()), or the API's raw `result` when $rawOutput is true.
-     *         Null when the API returns no addressMatches, in either mode.
+     *                                                                                                                                                                                                                       The formatted first match (see formatGeocodeResult()), or the API's raw `result` when $rawOutput is true.
+     *                                                                                                                                                                                                                       Null when the API returns no addressMatches, in either mode.
      *
      * @throws RuntimeException on connection failure, a non-2xx response, or an unexpected response shape.
      */
@@ -58,8 +58,7 @@ class CensusGeocoderService
         string $address,
         ?string $benchmark = null,
         ?bool $rawOutput = false,
-    ): ?array
-    {
+    ): ?array {
         $result = $this->request('locations/onelineaddress', [
             'address' => $address,
             'benchmark' => $benchmark ?? $this->benchmark(),
@@ -68,11 +67,11 @@ class CensusGeocoderService
         $result = $this->nullIfEmpty($result, 'addressMatches');
 
         // no match: return null before formatting, which would otherwise turn it into []
-        if (null === $result) {
+        if ($result === null) {
             return null;
         }
 
-        if (true === $rawOutput) {
+        if ($rawOutput === true) {
             return $result;
         }
 
@@ -82,7 +81,7 @@ class CensusGeocoderService
     /**
      * Reverse-geocode a coordinate pair to its Census geographies.
      *
-     * @param string|string[]|null $layers Comma-delimited layer ids/names, an array of them, "all", or null for the API default.
+     * @param  string|string[]|null  $layers  Comma-delimited layer ids/names, an array of them, "all", or null for the API default.
      * @return array{input: array, geographies: array}|null Null when the API returns no geographies.
      *
      * @throws RuntimeException on connection failure, a non-2xx response, or an unexpected response shape.
@@ -93,8 +92,7 @@ class CensusGeocoderService
         ?string $benchmark = null,
         ?string $vintage = null,
         string|array|null $layers = null,
-    ): ?array
-    {
+    ): ?array {
         $params = [
             // remember: x is longitude, y is latitude
             'x' => (float) $longitude,
@@ -115,8 +113,8 @@ class CensusGeocoderService
     /**
      * Batch geocode up to 10,000 addresses in a single request.
      *
-     * @param array<int, array{0: int|string, 1: string, 2?: string, 3?: string, 4?: string}> $rows Each row: [id, street, city, state, zip] — per the API, either zip or city+state is required alongside street.
-     * @param 'locations'|'geographies' $returnType
+     * @param  array<int, array{0: int|string, 1: string, 2?: string, 3?: string, 4?: string}>  $rows  Each row: [id, street, city, state, zip] — per the API, either zip or city+state is required alongside street.
+     * @param  'locations'|'geographies'  $returnType
      * @return array<int, array<int, string>> Parsed CSV rows (the API returns no header row). Columns for 'locations': id, input address, match ("Match"/"No_Match"/"Tie"), match type, matched address, coordinates ("lon,lat"), tigerLine id, side. 'geographies' appends geography columns per the resolved layers.
      *
      * @throws RuntimeException
@@ -126,11 +124,10 @@ class CensusGeocoderService
         string $returnType = 'locations',
         ?string $benchmark = null,
         ?string $vintage = null,
-    ): array
-    {
+    ): array {
         $params = ['benchmark' => $benchmark ?? $this->benchmark()];
 
-        if ('geographies' === $returnType) {
+        if ($returnType === 'geographies') {
             $params['vintage'] = $vintage ?? $this->vintage();
         }
 
@@ -148,7 +145,7 @@ class CensusGeocoderService
     /**
      * Batch reverse-geocode up to 10,000 coordinate pairs in a single request.
      *
-     * @param array<int, array{0: int|string, 1: int|float|string, 2: int|float|string}> $rows Each row: [id, longitude, latitude].
+     * @param  array<int, array{0: int|string, 1: int|float|string, 2: int|float|string}>  $rows  Each row: [id, longitude, latitude].
      * @return array<int, array<int, string>> Parsed CSV rows (the API returns no header row): id, input longitude, input latitude, then geography columns per the resolved layers.
      *
      * @throws RuntimeException
@@ -157,8 +154,7 @@ class CensusGeocoderService
         array $rows,
         ?string $benchmark = null,
         ?string $vintage = null,
-    ): array
-    {
+    ): array {
         $params = [
             'benchmark' => $benchmark ?? $this->benchmark(),
             'vintage' => $vintage ?? $this->vintage(),
@@ -245,7 +241,7 @@ class CensusGeocoderService
 
         if ($response->failed()) {
             throw new RuntimeException(
-                "Census Geocoder returned HTTP {$response->status()} for \"{$path}\". Body: {$response->body()}"
+                "Census Geocoder returned HTTP {$response->status()} for \"{$path}\". Body: {$response->body()}",
             );
         }
 
@@ -272,8 +268,7 @@ class CensusGeocoderService
         string $fileField,
         string $fileName,
         string $fileContents,
-    ): string
-    {
+    ): string {
         try {
             $response = Http::timeout($this->timeoutSeconds())
                 ->attach($fileField, $fileContents, $fileName)
@@ -287,7 +282,7 @@ class CensusGeocoderService
 
         if ($response->failed()) {
             throw new RuntimeException(
-                "Census Geocoder returned HTTP {$response->status()} for \"{$path}\". Body: {$response->body()}"
+                "Census Geocoder returned HTTP {$response->status()} for \"{$path}\". Body: {$response->body()}",
             );
         }
 
@@ -295,7 +290,7 @@ class CensusGeocoderService
     }
 
     /**
-     * @param array<int, array<int, int|float|string>> $rows
+     * @param  array<int, array<int, int|float|string>>  $rows
      *
      * @throws \InvalidArgumentException When $rows exceeds MAX_BATCH_ROWS.
      */
@@ -303,7 +298,7 @@ class CensusGeocoderService
     {
         if (\count($rows) > self::MAX_BATCH_ROWS) {
             throw new \InvalidArgumentException(
-                'Census Geocoder batch requests are limited to '.self::MAX_BATCH_ROWS.' rows, got '.\count($rows).'.'
+                'Census Geocoder batch requests are limited to '.self::MAX_BATCH_ROWS.' rows, got '.\count($rows).'.',
             );
         }
 
@@ -327,7 +322,7 @@ class CensusGeocoderService
     {
         $lines = preg_split('/\r\n|\r|\n/', trim($csv));
 
-        return array_map('str_getcsv', array_filter($lines, fn (string $line) => '' !== $line));
+        return array_map('str_getcsv', array_filter($lines, fn (string $line) => $line !== ''));
     }
 
     /**
@@ -378,10 +373,10 @@ class CensusGeocoderService
     protected function streetFromMatchedAddress(string $matchedAddress, string $city, string $state, string $zip): string
     {
         $street = Str::of($matchedAddress)->trim();
-        $parts = array_filter([$city, $state, $zip], fn(string $part) => '' !== $part);
-        $suffix = ', ' . implode(', ', $parts);
+        $parts = array_filter([$city, $state, $zip], fn (string $part) => $part !== '');
+        $suffix = ', '.implode(', ', $parts);
 
-        if ([] !== $parts && $street->endsWith($suffix)) {
+        if ($parts !== [] && $street->endsWith($suffix)) {
             $street = $street->beforeLast($suffix);
         }
 
@@ -400,7 +395,7 @@ class CensusGeocoderService
 
         $bits = $matches['addressComponents'] ?? [];
         $xy = $matches['coordinates'] ?? [];
-        
+
         $city = $bits['city'] ?? '';
         $state = $bits['state'] ?? '';
         $zip = $bits['zip'] ?? '';

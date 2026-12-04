@@ -2,9 +2,9 @@
 
 namespace App\Jobs;
 
+use App\Models\County;
 use App\Models\Import;
 use App\Models\Mill;
-use App\Models\County;
 use App\Models\State;
 use Illuminate\Bus\Batchable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -67,30 +67,31 @@ class ProcessMillState implements ShouldQueue
          *      - mailing_state_id
          *      - mill_types
          *      - wood_species
-         * 
+         *
          * We need to be sure we have a usable address at this point.
-         * 
+         *
          * Note: don't check for physical_state yet because lack of physical_state should emit an error.
          * If this mill was added via import, the import record might have a state_id.
          */
         $needsStateId = empty($this->mill->state_id);
         /**
          * However, make sure we have things we need before fooling with the optional items.
-         * 
+         *
          * Okay.
          * Clearly we might still the county despite not having that info here.
          */
-        $needsCountyId = (empty($this->mill->county_id) && !empty($this->mill->county_name));
-        $needsMailingStateId = (empty($this->mill->mailing_state_id) && !empty($this->mill->mailing_state));
+        $needsCountyId = (empty($this->mill->county_id) && ! empty($this->mill->county_name));
+        $needsMailingStateId = (empty($this->mill->mailing_state_id) && ! empty($this->mill->mailing_state));
 
         /**
          * If this Mill has all its fields full, there's nothing for us to do!
          */
         if (! $needsStateId && ! $needsCountyId && ! $needsMailingStateId) {
             Log::debug(
-                self::class.": Mill #{$this->mill->id} already has state_id, county_id, and mailing_state_id.", 
-                collect($this->mill->toArray())->only(['state_id', 'county_name', 'county_id', 'mailing_state_id'])->toArray()
+                self::class.": Mill #{$this->mill->id} already has state_id, county_id, and mailing_state_id.",
+                collect($this->mill->toArray())->only(['state_id', 'county_name', 'county_id', 'mailing_state_id'])->toArray(),
             );
+
             return;
         }
 
@@ -99,11 +100,11 @@ class ProcessMillState implements ShouldQueue
          * physical_state
          * county_name
          * mailing_state
-         * 
+         *
          * Let's go ahead and create the state variable so we may be able to reuse it for mailing_state_id.
          * Except...we need to pull the county lookup out of the state lookup.
          * Otherwise, we'll only get county_id when need state_id
-         * 
+         *
          * Fetching state with only the one county we want is not working as expected.
          * However, instead of chasing bugs that aren't show stoppers, we're just going to search the returned counties.
          */
@@ -131,7 +132,6 @@ class ProcessMillState implements ShouldQueue
         if ($needsStateId) {
             /**
              * This should never be the case because already used mill->physical_state to lookup the state.
-             * 
              */
             if (empty($this->mill->physical_state)) {
                 /**
@@ -151,20 +151,20 @@ class ProcessMillState implements ShouldQueue
             /**
              * At present, physical_state only has state postal abbreviation values.
              * However, in future it might have full state names, so we'll look for both.
-             * 
+             *
              * It's tempting to use firstOrFail() but if we can't find the state, it seems more useful to have a more specific
              * indicator of that situation.
              * Also, let's set up the basic query then check to see if we need to also look up the county
              */
             // $stateQuery = State::where('abbreviation', $this->mill->physical_state, null, 'and')
             //     ->orWhere('name', $this->mill->physical_state);
-            
+
             // if ($needsCountyId) {
             //     $stateQuery = $stateQuery->with(['counties' => function ($query) {
             //         $query->where('name', $this->mill->county_name);
             //     }]);
             // }
-                
+
             // $state = $stateQuery->first();
 
             // $state = State::byNameOrAbbreviation($this->mill->physical_state, $this->mill->county_name ?? null);
@@ -178,7 +178,7 @@ class ProcessMillState implements ShouldQueue
              * If no county found, it's only a warning.
              * In any case, county assignment needs to be wholely independent of needStateId
              */
-            if (empty($state->counties) || 1 > \count($state->counties)) {
+            if (empty($state->counties) || \count($state->counties) < 1) {
                 Log::warning(self::class.": Mill #{$this->mill->id}, county '{$this->mill->county_name}' not found in {$state->name}.");
             } else {
                 /**
@@ -187,8 +187,8 @@ class ProcessMillState implements ShouldQueue
                  * However, if there's only one county, use it.
                  * Otherwise, look the fucker up by name.
                  */
-                $county = (1 === \count($state->counties)) ? 
-                    $state->counties->first() : // [0] : 
+                $county = (\count($state->counties) === 1) ?
+                    $state->counties->first() : // [0] :
                     $state->counties()->where('name', $this->mill->county_name)->first();
 
                 /**

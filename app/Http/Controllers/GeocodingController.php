@@ -7,12 +7,10 @@ use App\Services\GeocodingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-
 class GeocodingController extends Controller
 {
     //
-    public function __construct(protected GeocodingService $geocoding)
-    {}
+    public function __construct(protected GeocodingService $geocoding) {}
 
     public function geocode(Request $request): JsonResponse
     {
@@ -21,7 +19,7 @@ class GeocodingController extends Controller
          * params that are only required if both are present
          */
         $request->validate([
-            'address' => 'required|string|max:500'
+            'address' => 'required|string|max:500',
         ]);
 
         $results = $this->geocoding->geocode(
@@ -42,7 +40,7 @@ class GeocodingController extends Controller
         ]);
 
         /**
-         * I changed the type of longitude and latitude from float to int|float|string so we can let reverse() 
+         * I changed the type of longitude and latitude from float to int|float|string so we can let reverse()
          * handle casting them to floats so we don't have to do it everywhere
          */
         $result = $this->geocoding->reverse(

@@ -101,7 +101,7 @@ return [
 
     'previous_keys' => [
         ...array_filter(
-            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
+            explode(',', (string) env('APP_PREVIOUS_KEYS', '')),
         ),
     ],
 
@@ -129,7 +129,7 @@ return [
      */
     'trust_proxies' => [
         ...array_filter(
-	        explode(',', (string) env('TRUST_PROXIES', ''))
-    	),
+            explode(',', (string) env('TRUST_PROXIES', '')),
+        ),
     ],
 ];

@@ -7,15 +7,18 @@ use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 // use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Log;
 // use Laravel\Fortify\TwoFactorAuthenticatable;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Contracts\Role;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -23,15 +26,16 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable implements FilamentUser
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    // use HasFactory, Notifiable, TwoFactorAuthenticatable, HasApiTokens;
-    use HasFactory, Notifiable, HasApiTokens;
-    use HasRoles {
-        assignRole as protected spatieAssignRole;
-    }
     use Concerns\AuditsChanges {
         attributeValuesToBeLogged as auditedAttributeValues;
+    }
+
+    use CrudTrait;
+    /** @use HasFactory<UserFactory> */
+    // use HasFactory, Notifiable, TwoFactorAuthenticatable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
+    use HasRoles {
+        assignRole as protected spatieAssignRole;
     }
 
     protected function attributesNotAudited(): array
@@ -49,7 +53,7 @@ class User extends Authenticatable implements FilamentUser
     {
         $changes = $this->auditedAttributeValues($processingEvent);
 
-        if ('updated' === $processingEvent && $this->wasChanged('password')) {
+        if ($processingEvent === 'updated' && $this->wasChanged('password')) {
             $changes['old']['password'] = '';
             $changes['attributes']['password'] = self::PASSWORD_CHANGED;
         }
@@ -142,11 +146,14 @@ class User extends Authenticatable implements FilamentUser
          */
         if ($hasRole && ! $hasState) {
             Log::warning("\n".self::class."::isStateAgent():\nuser #{$this->id} has the StateAgent role, but does not have a state_id.");
+
             return false;
-        } else if (! $hasRole && $hasState) {
+        } elseif (! $hasRole && $hasState) {
             Log::warning("\n".self::class."::isStateAgent():\nuser #{$this->id} has a state_id but does not have the StateAgent role.");
+
             return false;
         }
+
         return $hasRole && $hasState;
     }
 
@@ -171,7 +178,7 @@ class User extends Authenticatable implements FilamentUser
      * first, then calls this. (The admin user form saves through Eloquent's roles()->sync() instead, so its own
      * rule, ValidatesUserRoles, covers that path.)
      *
-     * @param  string|int|array|\Spatie\Permission\Contracts\Role|\Illuminate\Support\Collection|\BackedEnum  ...$roles
+     * @param  string|int|array|Role|Collection|\BackedEnum  ...$roles
      * @return $this
      *
      * @throws \DomainException
@@ -253,6 +260,6 @@ class User extends Authenticatable implements FilamentUser
      */
     public function isAgentFor(Model $model, string $key = 'state_id'): bool
     {
-        return !empty($model->$key) && ($this->state_id === $model->$key);
+        return ! empty($model->$key) && ($this->state_id === $model->$key);
     }
 }

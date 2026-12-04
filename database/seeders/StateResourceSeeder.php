@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Enums\PublicationStatus;
 use App\Models\State;
 use App\Models\StateResource;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class StateResourceSeeder extends Seeder

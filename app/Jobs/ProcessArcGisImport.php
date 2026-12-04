@@ -50,7 +50,7 @@ class ProcessArcGisImport implements ShouldQueue
 
         try {
             $features = $this->loadFeatures();
-            $mapper   = ArcGisEndpointConfig::fromKey($this->endpoint)->mapper();
+            $mapper = ArcGisEndpointConfig::fromKey($this->endpoint)->mapper();
 
             $jobs = collect($features)
                 ->filter(fn (array $feature) => $mapper->shouldImport($feature))
@@ -73,7 +73,7 @@ class ProcessArcGisImport implements ShouldQueue
                 ->catch(static function (Batch $batch, Throwable $e) use ($importId) {
                     Log::error(self::class.": ArcGIS raw import Batch #{$batch->id} for Import #{$importId} failed", [
                         'import_id' => $importId,
-                        'error'     => $e->getMessage(),
+                        'error' => $e->getMessage(),
                     ]);
 
                     /**
@@ -112,7 +112,7 @@ class ProcessArcGisImport implements ShouldQueue
 
             Log::error('ProcessArcGisImport: top-level failure', [
                 'import_id' => $importId,
-                'error'     => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             throw $e;
@@ -134,14 +134,14 @@ class ProcessArcGisImport implements ShouldQueue
 
         if ($raw === null) {
             throw new RuntimeException(
-                "GeoJSON file not found: {$this->import->file_path}"
+                "GeoJSON file not found: {$this->import->file_path}",
             );
         }
 
         $decoded = json_decode($raw, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new RuntimeException('Failed to decode GeoJSON: ' . json_last_error_msg());
+            throw new RuntimeException('Failed to decode GeoJSON: '.json_last_error_msg());
         }
 
         return $decoded['features'] ?? [];

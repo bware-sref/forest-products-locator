@@ -4,8 +4,8 @@ namespace App\Services;
 
 use App\Enums\AwsLocationIntendedUse;
 use App\Enums\Environment;
-use Aws\Laravel\AwsFacade as AWS;
 use Aws\GeoPlaces\GeoPlacesClient;
+use Aws\Laravel\AwsFacade as AWS;
 use Illuminate\Support\Str;
 
 class GeocodingService
@@ -14,11 +14,15 @@ class GeocodingService
      * If max and min have the same absolute value, do we need both?
      */
     public const float X_MAX = 180;
+
     public const float X_MIN = -180;
+
     public const float Y_MAX = 90;
+
     public const float Y_MIN = -90;
 
     protected GeoPlacesClient $client;
+
     /**
      * Create a new class instance.
      */
@@ -42,11 +46,7 @@ class GeocodingService
      * Basically, anything except false or a valid substitute value means use the defaults.
      * What about null?
      * Defaults.
-     * 
-     * @param string $queryText
-     * @param int $maxResults
-     * @param string|AwsLocationIntendedUse $intendedUse
-     * @param array|bool $biasPosition
+     *
      * @return array{city: mixed, country: mixed, country_code: mixed, county: mixed, label: mixed, latitude: mixed, longitude: mixed, state: mixed, state_code: mixed, street: mixed, street_address: string, street_number: mixed, zip: mixed[]|null}
      */
     public function geocode(
@@ -54,8 +54,7 @@ class GeocodingService
         int $maxResults = 1,
         string|AwsLocationIntendedUse $intendedUse = AwsLocationIntendedUse::Default,
         array|bool $biasPosition = [],
-    ): ?array
-    {
+    ): ?array {
         /**
          * ensure $intendedUse is a valid value
          * If we use an enum instead, we don't really need the resolveIntendedUse method anymore.
@@ -74,11 +73,12 @@ class GeocodingService
 
         /**
          * Good grief.
-         * After all this, I'm not sure we even want to use BiasPosition by default because it makes Mississippi results 
+         * After all this, I'm not sure we even want to use BiasPosition by default because it makes Mississippi results
+         *
          * @var bool|array
          */
         $biasPosition = self::resolveBiasPosition($biasPosition);
-        if (false !== $biasPosition) {
+        if ($biasPosition !== false) {
             $params['BiasPosition'] = $biasPosition;
         }
 
@@ -112,12 +112,12 @@ class GeocodingService
                 'street' => $item['Address']['Street'] ?? null,
                 'street_number' => $item['Address']['AddressNumber'] ?? null,
                 // make it easier-ish by doing all this mess here
-                'street_address' => Str::trim((($item['Address']['AddressNumber'] ?? '') . ' ' . ($item['Address']['Street'] ?? ''))),
-                /**
-                 * I'm omitting SecondaryAddressComponents for now because I don't think we need it.
-                 * It's a 2D array, with inner keys 'Number' and 'Designator' in the example I made up.
-                 * In any case, it seems messy to deal with unless we need it.
-                 */
+                'street_address' => Str::trim((($item['Address']['AddressNumber'] ?? '').' '.($item['Address']['Street'] ?? ''))),
+            /**
+             * I'm omitting SecondaryAddressComponents for now because I don't think we need it.
+             * It's a 2D array, with inner keys 'Number' and 'Designator' in the example I made up.
+             * In any case, it seems messy to deal with unless we need it.
+             */
                 // 'address_line2' => $item['Address']['SecondaryAddressComponents']
             ];
         }, $results['ResultItems']);
@@ -128,17 +128,15 @@ class GeocodingService
         int|float|string $latitude,
         int $maxResults = 1,
         string|AwsLocationIntendedUse $intendedUse = AwsLocationIntendedUse::Default,
-    ): ?array
-    {
+    ): ?array {
         /**
          * ensure $intendedUse is a valid value
          */
         $intendedUse = static::resolveIntendedUse($intendedUse);
-        
+
         /**
          * Hmm...I might rather handle casting longitude and latitude to floats here instead of requiring them to be passed that way
          */
-
         $results = $this->client->reverseGeocode([
             'QueryPosition' => [
                 /**
@@ -177,7 +175,7 @@ class GeocodingService
                 /**
                  * Wrap null coalescing in parentheses to make sure every possibly missing array key is accounted for.
                  */
-                'street_address' => Str::trim((($item['Address']['AddressNumber'] ?? '') . ' ' . ($item['Address']['Street'] ?? ''))),
+                'street_address' => Str::trim((($item['Address']['AddressNumber'] ?? '').' '.($item['Address']['Street'] ?? ''))),
             ];
         }, $results['ResultItems']);
     }
@@ -187,7 +185,7 @@ class GeocodingService
      * However, as you might guess, they all accept an array as their only argument, so we'll have to refer to AWS Location API
      * (or Claude) to see what data needs to be in each methods array.
      * Since we don't if we need them, skipping them for now.
-     * 
+     *
      * autocomplete
      * getPlace
      * searchNearby
@@ -198,8 +196,6 @@ class GeocodingService
     /**
      * Resolves string or enum value and returns the string backing the enum's corresponding value.
      * If the value passed is invalid, returns the default intended use is returned.
-     * @param string|AwsLocationIntendedUse $value
-     * @return string
      */
     protected static function resolveIntendedUse(string|AwsLocationIntendedUse $value): string
     {
@@ -215,12 +211,13 @@ class GeocodingService
          * If we're in production, try to find the appropriate value's value.
          * Default to SingleUse if $value isn't found.
          */
-        return AwsLocationIntendedUse::tryFrom($value)?->value ?? AwsLocationIntendedUse::Default->value;        
+        return AwsLocationIntendedUse::tryFrom($value)?->value ?? AwsLocationIntendedUse::Default->value;
     }
 
     /**
      * Reads the default bias position from configs, casts them to floats, and returns an [x, y] coordinate array.
      * Remember kids, x is longitude, y is latitude.
+     *
      * @return float[]
      */
     public static function defaultBiasPosition(): array
@@ -233,7 +230,7 @@ class GeocodingService
          */
         return [
             (float) config('geocoding.bias_position.x'),
-            (float) config('geocoding.bias_position.y')
+            (float) config('geocoding.bias_position.y'),
         ];
     }
 
@@ -241,7 +238,6 @@ class GeocodingService
      * Resolves BiasPosition values to either false or a valid, 2-member array of floats.
      * A return value of false indicates BiasPosition should not be included in the location API request.
      *
-     * @param bool|array $bp
      * @return bool|float[]
      */
     public static function resolveBiasPosition(bool|array $bp): array|bool
@@ -249,7 +245,7 @@ class GeocodingService
         /**
          * False means false, bro!
          */
-        if (false === $bp) {
+        if ($bp === false) {
             return false;
         }
 
@@ -273,7 +269,7 @@ class GeocodingService
         if (
             empty($bp) ||
             ! \is_array($bp) ||
-            2 > \count($bp)
+            \count($bp) < 2
         ) {
             return static::defaultBiasPosition();
         }
@@ -316,12 +312,12 @@ class GeocodingService
         return [
             'IncludeCountries' => config('geocoding.filter.countries', ['USA']),
             'IncludePlaceTypes' => config(
-                'geocoding.filter.place_types', 
+                'geocoding.filter.place_types',
                 [
                     'PointAddress',
                     'PointOfInterest',
                     'InterpolatedAddress',
-                ]
+                ],
             ),
         ];
     }

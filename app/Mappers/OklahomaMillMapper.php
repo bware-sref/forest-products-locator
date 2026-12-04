@@ -54,26 +54,26 @@ class OklahomaMillMapper extends AbstractMillMapper
 
     public function map(array $feature): array
     {
-        $props    = $feature['properties'] ?? [];
+        $props = $feature['properties'] ?? [];
         $extended = $this->buildExtendedAttributes($props);
 
         return array_filter([
-            'mill_name'           => $this->stripTrailingAsterisks($props['Company_Name'] ?? null),
-            'latitude'            => $this->latitude($feature),
-            'longitude'           => $this->longitude($feature),
-            'physical_address'    => $this->clean($props['Physical_Address'] ?? null),
-            'physical_city'       => $this->clean($props['City'] ?? null),
-            'physical_state'      => $this->stateCode($props['State'] ?? 'OK'),
-            'physical_zip'        => $this->zip($props['Zip'] ?? null),
-            'mailing_address'     => $this->clean($props['Mailing_Address'] ?? null),
-            'county_name'         => $this->clean($props['County'] ?? null),
-            'telephone'           => $this->clean($props['Telephone_Number'] ?? null),
-            'email'               => $this->clean($props['Email_Address'] ?? null),
-            'web_site'            => $this->clean($props['Website'] ?? null),
-            'contact_name'        => $this->clean($props['Contact'] ?? null),
+            'mill_name' => $this->stripTrailingAsterisks($props['Company_Name'] ?? null),
+            'latitude' => $this->latitude($feature),
+            'longitude' => $this->longitude($feature),
+            'physical_address' => $this->clean($props['Physical_Address'] ?? null),
+            'physical_city' => $this->clean($props['City'] ?? null),
+            'physical_state' => $this->stateCode($props['State'] ?? 'OK'),
+            'physical_zip' => $this->zip($props['Zip'] ?? null),
+            'mailing_address' => $this->clean($props['Mailing_Address'] ?? null),
+            'county_name' => $this->clean($props['County'] ?? null),
+            'telephone' => $this->clean($props['Telephone_Number'] ?? null),
+            'email' => $this->clean($props['Email_Address'] ?? null),
+            'web_site' => $this->clean($props['Website'] ?? null),
+            'contact_name' => $this->clean($props['Contact'] ?? null),
             // type intentionally omitted — Products_Produced is free-text
-            'species'             => $this->mapSpecies($props['Species_Type'] ?? null, $extended),
-            'modification_date'   => $this->fromUnixMs($props['EditDate'] ?? null),
+            'species' => $this->mapSpecies($props['Species_Type'] ?? null, $extended),
+            'modification_date' => $this->fromUnixMs($props['EditDate'] ?? null),
             'extended_attributes' => ! empty($extended) ? $extended : null,
         ], fn ($v) => $v !== null);
     }
@@ -94,7 +94,7 @@ class OklahomaMillMapper extends AbstractMillMapper
         }
 
         $remainder = null;
-        $resolved  = $this->inferSpecies($cleaned, $remainder);
+        $resolved = $this->inferSpecies($cleaned, $remainder);
 
         if ($remainder !== null) {
             $extended['species_type'] = $remainder;

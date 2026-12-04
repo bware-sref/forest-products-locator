@@ -33,8 +33,9 @@ class CensusCoordinates extends Command
         $this->newLine();
 
         if (empty($results)) {
-            $this->error("Empty Results?!?");
+            $this->error('Empty Results?!?');
             dump($results);
+
             return parent::FAILURE;
         }
 

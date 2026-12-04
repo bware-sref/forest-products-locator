@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -23,13 +22,13 @@ class PermissionSeeder extends Seeder
          *  - approve (or is this MillEdits model?)
          *  - import
          * Also, triggering emails to mills needs permission, so maybe mills.email?
-         * Further, mills.import may need to be split...although if admins can import from spreadsheets and external sites, 
+         * Further, mills.import may need to be split...although if admins can import from spreadsheets and external sites,
          * they don't need to be differentiated in permissions.
          * What models need to have permissions assigned?
          * What permissions does each model need?
-         * 
+         *
          * Also also, since model.see is included in model.edit, do we need to use canAny()?
-         * 
+         *
          * Also also also, Spatie PermissionsManager docs suggest another approach to seeding permissions and roles.
          */
 
@@ -51,7 +50,7 @@ class PermissionSeeder extends Seeder
             $permission['updated_at'] = now();
             DB::table('permissions')->updateOrInsert(
                 ['name' => $permission['name']], // lookup via
-                 $permission // values to updateOrInsert
+                $permission, // values to updateOrInsert
             );
         }
     }

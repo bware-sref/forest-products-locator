@@ -1,8 +1,13 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\FilamentPanelProvider;
+use App\Providers\FortifyServiceProvider;
+use Aws\Laravel\AwsServiceProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\Filament\FilamentPanelProvider::class,
-    App\Providers\FortifyServiceProvider::class,
-    Aws\Laravel\AwsServiceProvider::class,
+    AppServiceProvider::class,
+    FilamentPanelProvider::class,
+    FortifyServiceProvider::class,
+    AwsServiceProvider::class,
 ];

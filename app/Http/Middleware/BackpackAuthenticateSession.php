@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\AuthenticateSession as LaravelAuthenticateSession;
 
 /**
@@ -12,6 +14,7 @@ use Illuminate\Session\Middleware\AuthenticateSession as LaravelAuthenticateSess
  * Backpack's version compares the raw password hash from the DB, getAuthPassword(), to the session's
  * password_hash_<guard>. Laravel's SessionGuard::login() now stores an HMAC of that hash instead, so
  * Backpack's comparison never matched and every admin login was immediately logged out (2026-09-30).
+ *
  * @TODO: check whether Backpack has caught up, and switch back to its middleware if so.
  *
  * Differences from Backpack's version:
@@ -30,8 +33,7 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
+     * @param  Request  $request
      * @return mixed
      */
     public function handle($request, Closure $next)
@@ -60,7 +62,7 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
         }
 
         return tap($next($request), function () use ($request) {
-            if (null !== $this->guard()->user()) {
+            if ($this->guard()->user() !== null) {
                 $this->storePasswordHashInSession($request);
             }
         });
@@ -69,7 +71,7 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
     /**
      * Store the user's current password hash in the session, in the same HMAC form SessionGuard::login() uses.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return void
      */
     protected function storePasswordHashInSession($request)
@@ -88,10 +90,10 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
     /**
      * Log the user out of the application.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Request  $request
      * @return void
      *
-     * @throws \Illuminate\Auth\AuthenticationException
+     * @throws AuthenticationException
      */
     protected function logout($request)
     {
@@ -107,7 +109,7 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
     /**
      * The Backpack guard (a SessionGuard), not the auth manager.
      *
-     * @return \Illuminate\Auth\SessionGuard
+     * @return SessionGuard
      */
     protected function guard()
     {
@@ -116,6 +118,6 @@ class BackpackAuthenticateSession extends LaravelAuthenticateSession
 
     protected function sessionKey(): string
     {
-        return 'password_hash_' . backpack_guard_name();
+        return 'password_hash_'.backpack_guard_name();
     }
 }

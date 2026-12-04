@@ -20,9 +20,9 @@ class ArcGisFeatureService
      * over these, so any key here can be overridden per endpoint.
      */
     private const DEFAULT_PARAMS = [
-        'where'         => '1=1',
-        'outFields'     => '*',
-        'f'             => 'geojson',
+        'where' => '1=1',
+        'outFields' => '*',
+        'f' => 'geojson',
         'orderByFields' => 'OBJECTID',
     ];
 
@@ -54,17 +54,17 @@ class ArcGisFeatureService
     public function fetchAll(): Collection
     {
         $features = [];
-        $offset   = 0;
+        $offset = 0;
 
         do {
-            $page     = $this->fetchPage($offset);
+            $page = $this->fetchPage($offset);
             $features = [...$features, ...$page];
-            $offset  += self::PAGE_SIZE;
+            $offset += self::PAGE_SIZE;
 
             Log::info('ArcGisFeatureService: page fetched', [
-                'endpoint'      => $this->config->key,
-                'offset'        => $offset - self::PAGE_SIZE,
-                'page_count'    => \count($page),
+                'endpoint' => $this->config->key,
+                'offset' => $offset - self::PAGE_SIZE,
+                'page_count' => \count($page),
                 'running_total' => \count($features),
             ]);
         } while (\count($page) === self::PAGE_SIZE);
@@ -87,7 +87,7 @@ class ArcGisFeatureService
             self::DEFAULT_PARAMS,
             $this->config->params,
             [
-                'resultOffset'      => $offset,
+                'resultOffset' => $offset,
                 'resultRecordCount' => self::PAGE_SIZE,
             ],
         );
@@ -104,15 +104,15 @@ class ArcGisFeatureService
 
         if ($response->failed()) {
             throw new RuntimeException(
-                "ArcGIS returned HTTP {$response->status()} at offset {$offset}. Body: {$response->body()}"
+                "ArcGIS returned HTTP {$response->status()} at offset {$offset}. Body: {$response->body()}",
             );
         }
 
         $data = $response->json();
 
         if (isset($data['error'])) {
-            $msg  = $data['error']['message'] ?? 'Unknown error';
-            $code = $data['error']['code']    ?? 0;
+            $msg = $data['error']['message'] ?? 'Unknown error';
+            $code = $data['error']['code'] ?? 0;
             throw new RuntimeException("ArcGIS API error: {$msg} (code {$code})");
         }
 

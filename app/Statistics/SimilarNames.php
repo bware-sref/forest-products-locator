@@ -268,7 +268,7 @@ class SimilarNames
      */
     private function abbreviates(array $short, array $long): bool
     {
-        return 1 === count($short['words']) && count($long['words']) >= 2
+        return count($short['words']) === 1 && count($long['words']) >= 2
             && $short['words'][0] === $long['initials'];
     }
 
@@ -312,12 +312,12 @@ class SimilarNames
         $mentions = [];
         foreach (glob(app_path('Mappers/*MillMapper.php')) ?: [] as $file) {
             $label = Str::of(basename($file, '.php'))->beforeLast('MillMapper')->headline()->toString();
-            $label = 'Abstract' === $label ? 'All (shared)' : $label;
+            $label = $label === 'Abstract' ? 'All (shared)' : $label;
 
             foreach (token_get_all((string) file_get_contents($file)) as $token) {
-                if (is_array($token) && T_CONSTANT_ENCAPSED_STRING === $token[0]) {
+                if (is_array($token) && $token[0] === T_CONSTANT_ENCAPSED_STRING) {
                     $value = Str::lower(trim(stripcslashes(substr($token[1], 1, -1))));
-                    if ('' !== $value) {
+                    if ($value !== '') {
                         $mentions[$value][$label] = $label;
                     }
                 }

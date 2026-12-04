@@ -31,7 +31,7 @@ final class ActivitySource
 
     public static function current(): string
     {
-        if (null !== self::$current) {
+        if (self::$current !== null) {
             return self::$current;
         }
 

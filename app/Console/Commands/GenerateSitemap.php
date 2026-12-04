@@ -25,6 +25,7 @@ class GenerateSitemap extends Command
 
         if (empty($file)) {
             $this->error('The argument "outfile" is required. Exiting...');
+
             return parent::FAILURE;
         }
 
@@ -38,13 +39,12 @@ class GenerateSitemap extends Command
          * At minimum, I'd split regular pages and mills, but it also seems useful to split mills by state.
          * Both are easy enough since we already have to query the DB to include any mill pages.
          * Except...the package includes a contract named Sitemappable that can be used to make models...Sitemappable.
-         * 
+         *
          * Should we wrap this in a try/catch block?
          * Why not?
-         * 
+         *
          * Also, I'm not sure if we care about adding last modified to the pages.
          */
-
         try {
             SitemapGenerator::create($url)
                 ->getSitemap()
@@ -52,6 +52,7 @@ class GenerateSitemap extends Command
                 ->writeToFile($file);
         } catch (Throwable $e) {
             $this->error($e->getMessage());
+
             return parent::FAILURE;
         }
 

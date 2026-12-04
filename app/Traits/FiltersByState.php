@@ -3,10 +3,10 @@
 namespace App\Traits;
 
 use App\Models\State;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Log;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Log;
 
 trait FiltersByState
 {
@@ -14,7 +14,7 @@ trait FiltersByState
      * prefixed with STATE_ to avoid non-existent method collisions
      */
     public const string STATE_FILTER_KEY = 'state_id';
-    
+
     /**
      * Adds a State filter to Backpack CRUD list pages.
      * Hmm...we may want to add a check to be sure we're on a list page.
@@ -26,6 +26,7 @@ trait FiltersByState
         if (backpack_user()->isStateAgent()) {
             // Log::debug("\n".self::class."::doFilterByState(): doing for a StateAgent!");
             self::doFilterForAgent($fn);
+
             return;
         }
 
@@ -48,6 +49,7 @@ trait FiltersByState
          */
         if ($fn instanceof \Closure) {
             $this->crud->addClause($fn);
+
             return;
         }
 
@@ -62,8 +64,6 @@ trait FiltersByState
      * Adds a State filter widget into the CRUD view.
      * We may extract options, but I'm not sure why we'd need them at present.
      * Renamed obnoxiously to avoid method name collisions.
-     *
-     * @return void
      */
     protected function addStateFilterWidget(): void
     {
@@ -83,8 +83,6 @@ trait FiltersByState
 
     /**
      * Determine if we need to add a subquery to affect filtering by State.
-     *
-     * @return bool
      */
     public function shouldApplyStateFilter(): bool
     {
@@ -110,8 +108,6 @@ trait FiltersByState
 
     /**
      * Returns an array of States which have Mills.
-     *
-     * @return array
      */
     protected static function getStateOptions(): array
     {
@@ -123,9 +119,6 @@ trait FiltersByState
      * Intended for use in CrudControllers for Models with a direct relation to state_id and thus which do not need a
      * complex filter query.
      * Composing class which need a more complex query for filtering by state should override this method.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function applyStateFilterQuery(Builder $query): Builder
     {
@@ -141,8 +134,8 @@ trait FiltersByState
      * On the other other hand, adding setupForStateAgent() to this
      * trait seems like mixing concerns...
      * Additionally, for all the state entities that there can only be one of, we need to remove the add button
-     * @param mixed $fn
-     * @return void
+     *
+     * @param  mixed  $fn
      */
     public function doFilterForAgent(?callable $fn = null): void
     {
@@ -175,12 +168,12 @@ trait FiltersByState
             ->type('script')
             ->content(asset('assets/js/admin/forms/mill-list.js'));
 
-
         /**
          * If we received a Closure, apply it and return.
          */
         if ($fn instanceof \Closure) {
             $this->crud->addClause($fn);
+
             return;
         }
 

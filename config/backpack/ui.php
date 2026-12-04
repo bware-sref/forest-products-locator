@@ -76,7 +76,7 @@ return [
     'developer_name' => 'Cristian Tabacitu',
 
     // Developer website. Link in footer. Type false if you want to hide it.
-    'developer_link' => false, //'http://tabacitu.ro',
+    'developer_link' => false, // 'http://tabacitu.ro',
 
     // Show powered by Laravel Backpack in the footer? true/false
     'show_powered_by' => false,
@@ -86,7 +86,7 @@ return [
     // ---------
 
     // Show "Getting Started with Backpack" info block?
-    'show_getting_started' => false, //env('APP_ENV') == 'local',
+    'show_getting_started' => false, // env('APP_ENV') == 'local',
 
     // -------------
     // GLOBAL STYLES

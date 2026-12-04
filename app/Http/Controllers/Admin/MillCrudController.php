@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublicationStatus;
-use App\Jobs\GeocodeMill;
 use App\Http\Controllers\Admin\Operations\MillImportOperation;
 use App\Http\Requests\ImportMillRequest;
 use App\Http\Requests\MillRequest;
-use App\Imports\FloridaMills;
 use App\Imports\MillsCrudImport;
+use App\Jobs\GeocodeMill;
 use App\Models\Mill;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\User;
@@ -16,43 +15,50 @@ use App\Traits\CrudPermissionTrait;
 use App\Traits\FiltersByState;
 use App\Traits\SetsUpForStateAgents;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
+use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Class MillCrudController
- * @package App\Http\Controllers\Admin
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ *
+ * @property-read CrudPanel $crud
  */
 class MillCrudController extends CrudController
 {
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use Concerns\LogsRelationChanges;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation { store as traitStore; }
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation { update as traitUpdate; }
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+    use CreateOperation { store as traitStore; }
     use CrudPermissionTrait;
+    use DeleteOperation;
+    use FiltersByState;
+    use ListOperation;
     // use \RedSquirrelStudio\LaravelBackpackImportOperation\ImportOperation;
     use MillImportOperation;
-    use FiltersByState;
+
     use SetsUpForStateAgents;
+    use ShowOperation;
+    use UpdateOperation { update as traitUpdate; }
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
-     * 
+     *
      * @return void
      */
     public function setup()
     {
-        CRUD::setModel(\App\Models\Mill::class);
+        CRUD::setModel(Mill::class);
         /**
          * The public site only shows approved mills (ApprovedScope). Admins need all of them,
          * or a mill set to Pending can't be found again to approve it.
          * Backpack carries removed scopes into list, show, edit, update and delete lookups.
          */
         CRUD::addClause('withoutGlobalScope', ApprovedScope::class);
-        CRUD::setRoute(config('backpack.base.route_prefix') . '/mill');
+        CRUD::setRoute(config('backpack.base.route_prefix').'/mill');
         CRUD::setEntityNameStrings('mill', 'mills');
 
         $this->setAccessUsingPermissions();
@@ -60,6 +66,7 @@ class MillCrudController extends CrudController
         $this->doSetupForStateAgent();
         /**
          * Restrict State Agent actions to Mills in their state
+         *
          * @var mixed
          */
         // $user = backpack_user();
@@ -109,8 +116,9 @@ class MillCrudController extends CrudController
 
     /**
      * Define what happens when the List operation is loaded.
-     * 
+     *
      * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
+     *
      * @return void
      */
     protected function setupListOperation()
@@ -128,7 +136,7 @@ class MillCrudController extends CrudController
         /**
          * Apply order if it's in the request
          */
-        if (!$this->crud->getRequest()->has('order')) {
+        if (! $this->crud->getRequest()->has('order')) {
             $this->crud->orderBy('mill_name', 'asc');
         }
 
@@ -176,8 +184,9 @@ class MillCrudController extends CrudController
 
     /**
      * Define what happens when the Create operation is loaded.
-     * 
+     *
      * @see https://backpackforlaravel.com/docs/crud-operation-create
+     *
      * @return void
      */
     protected function setupCreateOperation()
@@ -201,7 +210,7 @@ class MillCrudController extends CrudController
 
         // basic info fields
         // match_id is a unique identifier that will be used to link mills to mill edits. It should be generated automatically and not editable by the user.
-        // arguably, it shouldn't even be shown to the user 
+        // arguably, it shouldn't even be shown to the user
         // CRUD::field('match_id')
         //     ->label('Match ID')
         //     ->type('text')
@@ -228,7 +237,6 @@ class MillCrudController extends CrudController
             ->type('enum')
             ->enum_class(PublicationStatus::class)
             ->tab('Basic Information');
-
 
         /**
          * physical address fields
@@ -292,7 +300,6 @@ class MillCrudController extends CrudController
             ->tab('Mailing Address');
 
         // omitting county_id for the time being because it really should be limited by state_id and that would require a custom field type
-
 
         // contact info fields
         CRUD::field('contact_name')
@@ -374,8 +381,9 @@ class MillCrudController extends CrudController
 
     /**
      * Define what happens when the Update operation is loaded.
-     * 
+     *
      * @see https://backpackforlaravel.com/docs/crud-operation-update
+     *
      * @return void
      */
     protected function setupUpdateOperation()
@@ -483,7 +491,6 @@ class MillCrudController extends CrudController
             'type' => 'text',
         ]);
 
-
         // omitting county_id for the time being because it really should be limited by state_id and that would require a custom field type
 
         // mailing address fields
@@ -571,7 +578,6 @@ class MillCrudController extends CrudController
             'label' => 'Size',
             'type' => 'text',
         ]);
-
 
         CRUD::addColumn([
             'name' => 'modification_date',

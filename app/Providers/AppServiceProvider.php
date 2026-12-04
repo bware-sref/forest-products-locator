@@ -3,14 +3,16 @@
 namespace App\Providers;
 
 use App\Enums\Environment;
+use App\Http\Controllers\Admin\UserCrudController;
+use Aws\Laravel\AwsFacade;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Inertia\Inertia;
 use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,14 +40,14 @@ class AppServiceProvider extends ServiceProvider
          * I'm leaving it for now, but making this note.
          */
         $loader = AliasLoader::getInstance();
-        $loader->alias('AWS', \Aws\Laravel\AwsFacade::class);
+        $loader->alias('AWS', AwsFacade::class);
 
         /**
          * Bind our UserCrudController to Backpack Permission Manager's UserCrudController
          */
         $this->app->bind(
             \Backpack\PermissionManager\app\Http\Controllers\UserCrudController::class,
-            \App\Http\Controllers\Admin\UserCrudController::class
+            UserCrudController::class,
         );
 
         /**
@@ -116,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
          * Add an Inertia exception handler
          * But don't use it in local environments (unless APP_DEBUG is false)
          */
-        if (config('app.env') !== Environment::Local->value || false === config('app.debug')) {
+        if (config('app.env') !== Environment::Local->value || config('app.debug') === false) {
             Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
                 if (\in_array($response->statusCode(), config('inertia.error_codes', []))) {
                     return $response->render('error', [
@@ -124,6 +126,6 @@ class AppServiceProvider extends ServiceProvider
                     ])->withSharedData();
                 }
             });
-        } 
+        }
     }
 }

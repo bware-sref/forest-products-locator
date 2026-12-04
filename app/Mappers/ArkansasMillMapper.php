@@ -22,7 +22,7 @@ class ArkansasMillMapper extends AbstractMillMapper
     {
         throw new \LogicException(
             'ArkansasMillMapper::map() is not yet implemented. '
-            . 'Obtain the AR ArcGIS data file, inspect its schema, and implement this method.'
+            .'Obtain the AR ArcGIS data file, inspect its schema, and implement this method.',
         );
     }
 }

@@ -22,9 +22,8 @@ class SendMillAddNotification implements ShouldQueue
      * Create a new job instance.
      */
     public function __construct(
-        public MillEdit $millEdit
-    )
-    {
+        public MillEdit $millEdit,
+    ) {
         //
     }
 
@@ -42,6 +41,7 @@ class SendMillAddNotification implements ShouldQueue
         if (! $sent) {
             Log::debug("\n".self::class.":\nFailed to send MillAddNotification for MillEdit #{$this->millEdit->id}. Releasing job to attempt resending later.");
             $this->release(10);
+
             return;
         }
 

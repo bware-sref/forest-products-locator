@@ -146,7 +146,7 @@ final class MillStats
         $selects = ['COUNT(*) AS total'];
         $bindings = [];
         foreach (self::AGE_BUCKETS as $i => [, $days]) {
-            if (null !== $days) {
+            if ($days !== null) {
                 $selects[] = "SUM(CASE WHEN mills.updated_at >= ? THEN 1 ELSE 0 END) AS newer_{$i}";
                 $bindings[] = now()->subDays($days);
             }
@@ -163,7 +163,7 @@ final class MillStats
         $buckets = [];
         $previous = 0;
         foreach (self::AGE_BUCKETS as $i => [$label, $days]) {
-            $newer = null === $days ? (int) ($row->total ?? 0) : (int) ($row->{"newer_{$i}"} ?? 0);
+            $newer = $days === null ? (int) ($row->total ?? 0) : (int) ($row->{"newer_{$i}"} ?? 0);
             $buckets[$label] = $newer - $previous;
             $previous = $newer;
         }
@@ -386,7 +386,7 @@ final class MillStats
             'SUM(CASE WHEN mills.needs_review = 1 THEN 1 ELSE 0 END) AS needs_review, '
             .'SUM(CASE WHEN mills.needs_geocode = 1 THEN 1 ELSE 0 END) AS needs_geocode, '
             .'SUM(CASE WHEN mills.latitude IS NULL OR mills.longitude IS NULL THEN 1 ELSE 0 END) AS no_location, '
-            .'SUM(CASE WHEN mills.county_id IS NULL THEN 1 ELSE 0 END) AS no_county'
+            .'SUM(CASE WHEN mills.county_id IS NULL THEN 1 ELSE 0 END) AS no_county',
         )->first();
 
         return [

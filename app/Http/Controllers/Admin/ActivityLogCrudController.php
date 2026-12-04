@@ -25,9 +25,7 @@ class ActivityLogCrudController extends BaseActivityLogCrudController
      * The add-on's list filters (by user, by record) need Backpack Pro, which we don't have; without this override
      * the list page fails to render. The list can still be searched and sorted.
      */
-    public function setupFilters()
-    {
-    }
+    public function setupFilters() {}
 
     /**
      * The list's causer and subject filters load their options from these, outside any CRUD operation.
