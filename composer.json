@@ -22,6 +22,7 @@
         "backpack/crud": "^7.0",
         "backpack/permissionmanager": "^7.3",
         "backpack/theme-tabler": "^2.0",
+        "filament/filament": "^5.12",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.30",
         "laravel/framework": "^13.0",
@@ -89,7 +90,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\UserRoles;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +21,7 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @mixin IdeHelperUser
  */
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use CrudTrait;
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -199,6 +201,14 @@ class User extends Authenticatable
     public function hasAdminAccess(): bool
     {
         return $this->roles()->exists() || $this->permissions()->exists();
+    }
+
+    /**
+     * Filament trial panel: same rule as Backpack's CheckIfAdmin middleware.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->hasAdminAccess();
     }
 
     /**
