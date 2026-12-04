@@ -3,15 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Enums\PublicationStatus;
+use App\Jobs\ProcessMill;
+use App\Jobs\SendMillEditApprovalNotice;
+use App\Jobs\SendMillEditRejectionNotice;
 use App\Mail\MillAddNotification;
 use App\Mail\MillEditNotification;
 use App\Models\MillEdit;
-use App\Jobs\SendMillEditApprovalNotice;
-use App\Jobs\SendMillEditRejectionNotice;
-use App\Jobs\ProcessMill;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 use Throwable;
 
 class MillEditController extends Controller
@@ -27,15 +28,14 @@ class MillEditController extends Controller
          * I think it might be as simple as using fill(), then looping over the N_to_N relations.
          * In any case, that stuff should go in a model method.
          * I suppose we should wrap this in try{}
-         * 
+         *
          * Hmm...we need to send this to ProcessMill if the address changed, or if it's a new Mill.
          */
-
         try {
             $millEdit->approve();
         } catch (Throwable $e) {
             $msg = "Failed to process approval of MillEdit #{$millEdit->id}!";
-            Log::error("\n" . self::class . "::approve():\n{$msg}", [
+            Log::error("\n".self::class."::approve():\n{$msg}", [
                 "\nerror\n" => $e->getMessage(),
                 "\nmillEdit\n" => $millEdit->toArray(),
             ]);
@@ -43,11 +43,13 @@ class MillEditController extends Controller
                 'type' => 'error',
                 'message' => $msg,
             ]);
+
             return to_route('mill-edits.show', $millEdit);
         }
 
         /**
          * Dispatch a ProcessMill job to make sure coordinates, et al, are filled in.
+         *
          * @todo test it
          * Yeah, I think we need to refresh the $millEdit before dispatching.
          */
@@ -55,7 +57,7 @@ class MillEditController extends Controller
         ProcessMill::dispatch($millEdit->mill);
 
         $msg = "Approved MillEdit #{$millEdit->id} for Mill #{$millEdit->mill->id}.";
-        Log::debug("\n" . self::class . "::approve():\n{$msg}");
+        Log::debug("\n".self::class."::approve():\n{$msg}");
 
         /**
          * trigger sending MillEditApprovalNotice
@@ -76,21 +78,22 @@ class MillEditController extends Controller
 
         $reason = $request->input('rejection_reason', null);
 
-        if (!$millEdit->reject($reason)) {
+        if (! $millEdit->reject($reason)) {
             /**
              * What to do if it fails?
              */
             $msg = "Failed to reject MillEdit #{$millEdit->id}";
-            Log::error("\n" . self::class . "::rejected():\n{$msg}");
+            Log::error("\n".self::class."::rejected():\n{$msg}");
             Inertia::flash([
                 'type' => 'error',
                 'message' => $msg,
             ]);
+
             return to_route('mill-edits.show', $millEdit);
         }
 
         $msg = "Rejected MillEdit #{$millEdit->id}.";
-        Log::debug("\n" . self::class . "::rejected():\n{$msg}\n");
+        Log::debug("\n".self::class."::rejected():\n{$msg}\n");
 
         /**
          * trigger sending rejection notice.
@@ -119,8 +122,8 @@ class MillEditController extends Controller
 
     /**
      * show() shows the differences along with approve and reject buttons.
-     * @param MillEdit $millEdit
-     * @return \Inertia\Response
+     *
+     * @return Response
      */
     public function show(MillEdit $millEdit)
     {
@@ -158,7 +161,6 @@ class MillEditController extends Controller
      * Preview a MillEdit notification email.
      * Note: this route is only defined when the environment is 'local'.
      *
-     * @param MillEdit $millEdit
      * @return MillAddNotification | MillEditNotification
      */
     public function previewNotification(MillEdit $millEdit)
@@ -166,12 +168,13 @@ class MillEditController extends Controller
         if ($millEdit->isNewMill()) {
             return new MillAddNotification($millEdit);
         }
+
         return new MillEditNotification($millEdit);
     }
 
     /**
      * Should we just pass the status?
-     * @param MillEdit $millEdit
+     *
      * @return void
      */
     protected static function pendingOrDie(MillEdit $millEdit)
@@ -179,7 +182,7 @@ class MillEditController extends Controller
         if ($millEdit->status === PublicationStatus::Pending) {
             return;
         }
-        Log::error("\n" . self::class . "::pendingOrDie():\nattempt to approve, reject, or review MillEdits which are no longer pending?!?\n", [
+        Log::error("\n".self::class."::pendingOrDie():\nattempt to approve, reject, or review MillEdits which are no longer pending?!?\n", [
             'millEdit' => $millEdit->toArray(),
         ]);
         /**

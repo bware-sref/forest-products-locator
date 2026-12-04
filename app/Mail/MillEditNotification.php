@@ -5,7 +5,6 @@ namespace App\Mail;
 use App\Jobs\Concerns\SendsMailFromMultipleEnvironments;
 use App\Models\MillEdit;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -22,7 +21,7 @@ class MillEditNotification extends Mailable
      * Create a new message instance.
      */
     public function __construct(
-        protected MillEdit $millEdit
+        protected MillEdit $millEdit,
     ) {
         //
     }
@@ -34,6 +33,7 @@ class MillEditNotification extends Mailable
     {
         $addy = new Address(config('mail.from.address'), config('mail.from.name'));
         $subject = $this->applyEnvironmentPrefix("Mill Edit Submitted (#{$this->millEdit->id})");
+
         // $subject = "Mill Edit Submitted (#{$this->millEdit->id})";
         // if (Environment::Production->value !== config('app.env')) {
         //     $subject = config('mail.test.subject.prefix').$subject;
@@ -43,7 +43,7 @@ class MillEditNotification extends Mailable
             subject: $subject,
             replyTo: [
                 $addy,
-            ]
+            ],
         );
     }
 
@@ -77,7 +77,7 @@ class MillEditNotification extends Mailable
                 'ip' => $this->millEdit->submitter_ip,
                 'now' => now(),
                 'url' => route('mill-edits.show', ['mill_edit' => $this->millEdit]),
-            ]
+            ],
         );
     }
 

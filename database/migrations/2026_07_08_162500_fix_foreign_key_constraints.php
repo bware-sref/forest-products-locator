@@ -28,7 +28,7 @@ return new class extends Migration
             // We dropped the foreignKey index but then the migration failed.
             // So when we re-ran it, the FK index was gone and thus that error.
             // $table->dropForeign('mill_mill_type_mill_id_foreign');
-            
+
             $fks = [
                 'mill_mill_type_mill_id_foreign',
                 'mill_mill_type_mill_type_id_foreign',
@@ -76,11 +76,11 @@ return new class extends Migration
             $table->foreign('mill_id')
                 ->references('id')
                 ->on('mills');
-            
+
             $table->foreign('mill_type_id')
                 ->references('id')
                 ->on('mill_types');
-            
+
         });
     }
 };

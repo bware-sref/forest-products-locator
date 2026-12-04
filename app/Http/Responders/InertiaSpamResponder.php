@@ -11,7 +11,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class InertiaSpamResponder implements SpamResponder
 {
-
     protected const string SESSION_KEY = 'spamRedirect';
 
     public function respond(Request $request, Closure $next): Response
@@ -26,7 +25,6 @@ class InertiaSpamResponder implements SpamResponder
         /**
          * Do we maybe want to log the IPs of spammers?
          */
-
         $flash = [
             'type' => 'success',
             'message' => 'Thank you for your submission.',
@@ -49,9 +47,10 @@ class InertiaSpamResponder implements SpamResponder
          * If a redirect location was specified in teh session, use it!
          */
         if (self::hasSessionRedirect()) {
-            Log::debug("\n".self::class."::respond():\nfound session ".self::SESSION_KEY."!", [
+            Log::debug("\n".self::class."::respond():\nfound session ".self::SESSION_KEY.'!', [
                 self::SESSION_KEY => self::getSessionRedirect(),
             ]);
+
             return self::doSessionRedirect();
         }
 
@@ -78,6 +77,7 @@ class InertiaSpamResponder implements SpamResponder
     protected function doSessionRedirect(): Response
     {
         $route = session()->pull(self::SESSION_KEY);
+
         // session()->forget(self::SESSION_KEY);
         return redirect()->to($route);
     }
@@ -89,7 +89,7 @@ class InertiaSpamResponder implements SpamResponder
      * For now, we just need a single redirect for each user session.
      * The main thing these methods offer is an easy way to avoid using our session key elsewhere.
      *
-     * @param string $url URL to which to redirect
+     * @param  string  $url  URL to which to redirect
      * @return bool
      */
     public static function setRedirect(string $url): void

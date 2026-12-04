@@ -19,6 +19,7 @@ class ReverseGeocode extends Command implements PromptsForMissingInput
     {
         if (empty($this->option('lng')) || empty($this->option('lat'))) {
             $this->error('"lng" and "lat" are required parameters. Exiting...');
+
             return parent::FAILURE;
         }
 

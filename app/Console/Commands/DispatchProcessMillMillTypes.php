@@ -28,7 +28,7 @@ class DispatchProcessMillMillTypes extends Command
             'success' => 0,
             'failed' => 0,
             'missing' => [],
-        ];        
+        ];
 
         /**
          * We could search all mill ids up front, but that might not help us identify granular failure as easily...
@@ -43,11 +43,12 @@ class DispatchProcessMillMillTypes extends Command
             /**
              * if we didn't find the mill, output that situation and continue...
              */
-            if (!$mill) {
+            if (! $mill) {
                 $this->error("No Mill found with id '{$millId}'. Continuing...");
                 $audit['missing'][] = $millId;
                 // missing technically lets us skip counting failures...
-                $audit['failed']++;                
+                $audit['failed']++;
+
                 continue;
             }
 
@@ -55,7 +56,6 @@ class DispatchProcessMillMillTypes extends Command
              * We could also check for empty mills.type here, but if we're doing it in the job as well, then we can just let it
              * handle all the logging and error reporting for that.
              */
-
             ProcessMillMillTypes::dispatch($mill);
             $this->info("Dispatched {$job} job for Mill #{$millId}.");
             $audit['success']++;
@@ -63,11 +63,13 @@ class DispatchProcessMillMillTypes extends Command
 
         if ($audit['total'] !== $audit['success']) {
             $this->warn("Only dispatched {$job} jobs for {$audit['success']} Mills instead of {$audit['total']} as expected.");
-            $this->warn("Mills with the following ids were not found: " . print_r($audit['missing'], true));
+            $this->warn('Mills with the following ids were not found: '.print_r($audit['missing'], true));
+
             return parent::FAILURE;
         }
 
         $this->info("Dispatched {$audit['success']} {$job} jobs for {$audit['total']} Mills.");
+
         return parent::SUCCESS;
     }
 }

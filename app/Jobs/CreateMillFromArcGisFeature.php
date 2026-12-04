@@ -39,15 +39,16 @@ class CreateMillFromArcGisFeature implements ShouldQueue
     {
         if ($this?->batch()?->cancelled()) {
             Log::debug(self::class.': Apparently the job batch for Import #'.$this->import->id.' was cancelled?');
+
             return;
         }
 
         $rawImport = null;
 
         try {
-            $mapper    = $this->resolveMapper();
+            $mapper = $this->resolveMapper();
             $rawImport = $this->createRawImport();
-            $mill      = $this->createMill($mapper, $rawImport);
+            $mill = $this->createMill($mapper, $rawImport);
 
             /**
              * Do we need to check for successful insert?
@@ -58,10 +59,9 @@ class CreateMillFromArcGisFeature implements ShouldQueue
                 throw new \Exception($msg);
             }
 
-
             $rawImport->update([
                 'mill_id' => $mill->id,
-                'status'  => MillRawImportStatus::Processed,
+                'status' => MillRawImportStatus::Processed,
             ]);
             /**
              * We need to increment $import->imported_rows after we create the mill record.
@@ -70,9 +70,9 @@ class CreateMillFromArcGisFeature implements ShouldQueue
         } catch (Throwable $e) {
             $this->import->increment('failed_rows');
             Log::error('CreateMillFromArcGisFeature: failed to process feature', [
-                'import_id'      => $this->import->id,
+                'import_id' => $this->import->id,
                 'raw_feature_id' => $this->rawFeatureId(),
-                'error'          => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             /**
@@ -85,6 +85,7 @@ class CreateMillFromArcGisFeature implements ShouldQueue
             ]);
 
             $this->fail($e);
+
             return;
         }
     }
@@ -99,11 +100,11 @@ class CreateMillFromArcGisFeature implements ShouldQueue
     private function createRawImport(): MillRawImport
     {
         return MillRawImport::create([
-            'import_id'      => $this->import->id,
+            'import_id' => $this->import->id,
             'raw_feature_id' => $this->rawFeatureId(),
-            'geojson'        => $this->feature,
-            'mill_id'        => null,
-            'status'         => MillRawImportStatus::Pending,
+            'geojson' => $this->feature,
+            'mill_id' => null,
+            'status' => MillRawImportStatus::Pending,
         ]);
     }
 
@@ -111,10 +112,10 @@ class CreateMillFromArcGisFeature implements ShouldQueue
     {
         $attributes = $mapper->map($this->feature);
 
-        $attributes['state_id']           = $this->import->state_id;
-        $attributes['import_id']          = $this->import->id;
+        $attributes['state_id'] = $this->import->state_id;
+        $attributes['import_id'] = $this->import->id;
         $attributes['mill_raw_import_id'] = $rawImport->id;
-        $attributes['status']             = PublicationStatus::Pending;
+        $attributes['status'] = PublicationStatus::Pending;
 
         return Mill::create($attributes);
     }

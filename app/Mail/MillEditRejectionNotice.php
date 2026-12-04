@@ -5,7 +5,6 @@ namespace App\Mail;
 use App\Jobs\Concerns\SendsMailFromMultipleEnvironments;
 use App\Models\MillEdit;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -22,7 +21,7 @@ class MillEditRejectionNotice extends Mailable
      * Create a new message instance.
      */
     public function __construct(
-        public MillEdit $millEdit
+        public MillEdit $millEdit,
     ) {
         //
     }
@@ -39,7 +38,7 @@ class MillEditRejectionNotice extends Mailable
             subject: $this->resolveSubject(applyEnvironmentPrefix: true),
             replyTo: [
                 $addy,
-            ]
+            ],
         );
     }
 
@@ -52,7 +51,7 @@ class MillEditRejectionNotice extends Mailable
             markdown: 'mail.mill-edit-rejection-notice',
             with: [
                 /**
-                 * Finding the mill name is now a MillEdit model 
+                 * Finding the mill name is now a MillEdit model
                  * method.
                  */
                 'mill_name' => $this->millEdit->millName(),
@@ -64,7 +63,7 @@ class MillEditRejectionNotice extends Mailable
                 'ip' => $this->millEdit->submitter_ip,
                 'now' => now(),
                 // 'url' => route('mills.show', ['mill' => $this->millEdit->mill_id]),
-            ]
+            ],
         );
     }
 
@@ -85,6 +84,7 @@ class MillEditRejectionNotice extends Mailable
             "Your new mill submission for \"{$millName}\" has been rejected."
             :
             "Your edits for \"{$millName}\" have been rejected.";
+
         return $applyEnvironmentPrefix ?
             $this->applyEnvironmentPrefix($subject)
             :

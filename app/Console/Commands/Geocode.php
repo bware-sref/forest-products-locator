@@ -28,12 +28,13 @@ class Geocode extends Command implements PromptsForMissingInput
 
         if (empty($this->option('query'))) {
             $this->error('The "query" option cannot be empty. Exiting...');
+
             return parent::FAILURE;
         }
 
         /**
          * We only need to add options for BiasPosition because this usage is always SingleUse since we never store these results.
-         * 
+         *
          * Put params in an array so we can pass them with spread operator.
          * That's useful because we may or may not have biasPosition.
          */
@@ -73,6 +74,7 @@ class Geocode extends Command implements PromptsForMissingInput
         if (empty($result)) {
             $this->error('Empty result?!?');
             dump($params);
+
             return parent::FAILURE;
         }
 
@@ -91,10 +93,11 @@ class Geocode extends Command implements PromptsForMissingInput
     {
         if (
             $this->option('noBias') ||
-            !$this->option('x') ||
-            !$this->option('y')
+            ! $this->option('x') ||
+            ! $this->option('y')
         ) {
             $this->comment('Omitting BiasPosition...');
+
             return false;
         }
 

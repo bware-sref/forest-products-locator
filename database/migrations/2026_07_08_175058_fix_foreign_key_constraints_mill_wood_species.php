@@ -54,7 +54,7 @@ return new class extends Migration
 
             $table->foreign('wood_species_id')
                 ->references('id')
-                ->on('wood_species');            
+                ->on('wood_species');
         });
     }
 };

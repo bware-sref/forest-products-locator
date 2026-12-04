@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCoordinates;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Database\Factories\CountyFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Models\Concerns\HasCoordinates;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,12 +16,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class County extends Model
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\CountyFactory> */
-    use HasFactory;
     use Concerns\AuditsChanges;
-    use HasCoordinates;
 
+    use CrudTrait;
+
+    use HasCoordinates;
+    /** @use HasFactory<CountyFactory> */
+    use HasFactory;
 
     protected $fillable = [
         'name', // e.g., Clarke
@@ -54,7 +56,7 @@ class County extends Model
     protected function label(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->name,
+            get: fn () => $this->name,
         );
     }
 

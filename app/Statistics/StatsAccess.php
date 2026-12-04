@@ -53,7 +53,7 @@ final class StatsAccess
     {
         $states = $this->states();
 
-        if (null === $key || '' === $key) {
+        if ($key === null || $key === '') {
             return $states->firstWhere('id', $this->user->state_id) ?? $states->first();
         }
 
@@ -67,7 +67,7 @@ final class StatsAccess
      */
     public function filterState(?string $key): ?State
     {
-        if (null === $key || '' === $key) {
+        if ($key === null || $key === '') {
             return null;
         }
 

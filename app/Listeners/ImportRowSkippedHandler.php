@@ -2,8 +2,6 @@
 
 namespace App\Listeners;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportRowSkippedEvent as ImportRowSkipped;
 
@@ -30,7 +28,7 @@ class ImportRowSkippedHandler
 
         /**
          * Phucking Intelephense phailing to discern default values...
-         */        
+         */
         $event->import_log->increment('failed_rows', amount: 1);
 
         Log::debug('ImportRowSkipped after incrementing!', [

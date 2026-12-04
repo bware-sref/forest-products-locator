@@ -22,7 +22,7 @@ class KentuckyMillMapper extends AbstractMillMapper
     {
         throw new \LogicException(
             'KentuckyMillMapper::map() is not yet implemented. '
-            . 'Obtain the KY ArcGIS data file, inspect its schema, and implement this method.'
+            .'Obtain the KY ArcGIS data file, inspect its schema, and implement this method.',
         );
     }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Scopes\OrderedScope;
 use App\Models\Scopes\PublishedDateScope;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Database\Factories\FaqFactory;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,10 +20,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ScopedBy(OrderedScope::class)]
 class Faq extends Model
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\FaqFactory> */
-    use HasFactory;
     use Concerns\AuditsChanges;
+
+    use CrudTrait;
+
+    /** @use HasFactory<FaqFactory> */
+    use HasFactory;
 
     protected $fillable = [
         'question',
@@ -51,7 +54,7 @@ class Faq extends Model
              * Also, maybe we should put this on creating instead?
              * Otherwise this will happen every time we save.
              */
-            if (null === $faq->published_at) {
+            if ($faq->published_at === null) {
                 $faq->published_at = now();
             }
         });

@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('approve_hash')
                 ->nullable(true);
             $table->string('reject_hash')
-                ->nullable(true);                
+                ->nullable(true);
 
             // timestamp when mill was approved or rejected
             $table->timestamp('reviewed_at')

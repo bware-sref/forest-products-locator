@@ -4,8 +4,8 @@ namespace App\Helpers;
 
 class Geo
 {
-
     public const LAT_DEG_TO_MILES = 69.172; // miles = 1 degree of latitude
+
     public const LAT_DEG_TO_KM = 111.32; // km = 1 degree of latitude
 
     private static function getUnit(string $unit): float
@@ -19,6 +19,7 @@ class Geo
     public static function longitudeDistanceAtLatitude(float $latitude, ?string $unit = 'miles'): float
     {
         $d = self::getUnit($unit) * cos(deg2rad($latitude));
+
         return $d;
     }
 
@@ -34,7 +35,7 @@ class Geo
      * Given a distance in miles (or km), returns the number of degrees latitude spanned by that distance.
      */
     public static function distanceToDegreesLatitude(float $d, ?string $unit = 'miles'): float
-    {        
+    {
         return $d / self::getUnit($unit);
     }
 }

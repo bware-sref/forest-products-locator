@@ -40,8 +40,9 @@ class MapMillsToCounties extends Command
             ->whereNull('county_id', boolean: 'and', not: false)
             ->count(columns: '*');
 
-        if (1 > $millCount) {
+        if ($millCount < 1) {
             $this->info('No Mills without counties. Exiting.');
+
             return self::SUCCESS;
         }
 
@@ -52,7 +53,7 @@ class MapMillsToCounties extends Command
         $this->info(\sprintf(
             '%d Mills with county_id null across %d states.',
             $millCount,
-            \count($statesWithMills)
+            \count($statesWithMills),
         ));
 
         $totalAffected = 0;
@@ -64,7 +65,7 @@ class MapMillsToCounties extends Command
             $audit[$state->name] ??= [
                 'total' => 0,
                 'updated' => 0,
-            ];            
+            ];
 
             $stateAffected = 0;
             // get the county names from Mills so we can filter the state's counties
@@ -74,20 +75,19 @@ class MapMillsToCounties extends Command
                 ->distinct()
                 ->pluck('county_name')
                 ->transform(
-                    fn($countyName) => Str::of($countyName)
+                    fn ($countyName) => Str::of($countyName)
                         ->lower()
                         ->trim()
                         ->replaceEnd(' county', '')
                         ->replaceEnd(' city', '')
                         ->ucwords()
-                        ->toString()
+                        ->toString(),
                 )
                 ->unique()
                 ->sort();
-                // ->toArray();
+            // ->toArray();
             // dd($millCountyNames);
             // let's check to see where we go awry
-            
 
             // this is all mills in the state, regardless of their county status
             $totalMillsInState = \count($state->mills);
@@ -103,14 +103,14 @@ class MapMillsToCounties extends Command
             // maybe do it for states that have significant mismatches
             // $audit[$state->name]['mills.county_names'] = $millCountyNames->toArray();
             $millCountyNamesCount = \count($millCountyNames);
-            $audit[$state->name]['mills.countyNamesCount'] = $millCountyNamesCount; 
+            $audit[$state->name]['mills.countyNamesCount'] = $millCountyNamesCount;
 
             $this->info(\sprintf(
                 '%s has %d mills with no county_id across %d counties.',
                 $state->name,
                 // $totalMillsInState,
                 $millsInStateNoCounty,
-                $millCountyNamesCount
+                $millCountyNamesCount,
             ));
 
             // this might be where we went wrong
@@ -135,7 +135,7 @@ class MapMillsToCounties extends Command
                     '%d mills.county_name values for %s, but only %d from state match.',
                     $millCountyNamesCount,
                     $state->name,
-                    $stateCountiesCount
+                    $stateCountiesCount,
                 ));
 
                 // $this->warn(sprintf(
@@ -143,7 +143,7 @@ class MapMillsToCounties extends Command
                 //     print_r($millCountyNames->toArray(), true)
                 // ));
 
-                if (0 < $stateCountiesCount) {
+                if ($stateCountiesCount > 0) {
                     $stateCountyNames = array_keys($counties->toArray());
                     // $this->warn(sprintf(
                     //     '%s stateCountyNames filtered by mill.county_name: %s',
@@ -155,13 +155,13 @@ class MapMillsToCounties extends Command
                     $this->warn(\sprintf(
                         '%s Counties in mill.county_name that are not in state.county.name: %s',
                         $state->name,
-                        print_r($millCountyDiff, true)
+                        print_r($millCountyDiff, true),
                     ));
                     $stateCountyDiff = array_diff($stateCountyNames, $millCountyNames->toArray());
                     $this->warn(\sprintf(
                         '%s state.county.name not in mill.county_name: %s',
                         $state->name,
-                        print_r($stateCountyDiff, true)
+                        print_r($stateCountyDiff, true),
                     ));
                 }
 
@@ -179,7 +179,6 @@ class MapMillsToCounties extends Command
                 //     print_r($allStateCountyNamesONLY, true)
                 // ));
 
-
                 // $diffAllStateAndMills = array_diff($millCountyNames->toArray(), $allStateCountyNamesONLY);
                 // $this->warn(sprintf(
                 //     'diff of %s mill counties and all state counties: %s',
@@ -195,9 +194,9 @@ class MapMillsToCounties extends Command
                     ->select('mill_name', 'county_name', 'physical_state')
                     ->where('state_id', $state->id)
                     ->whereNull('county_id')
-                    ->get()                  
+                    ->get()
                     ->toArray();
-                
+
                 // only add the number of orphans to the audit
                 $audit[$state->name]['orphanMillCount'] = \count($millsWithoutCounty);
 
@@ -206,7 +205,7 @@ class MapMillsToCounties extends Command
                     '%d Orphan mills in %s: %s',
                     $audit[$state->name]['orphanMillCount'],
                     $state->name,
-                    print_r($millsWithoutCounty, true)
+                    print_r($millsWithoutCounty, true),
                 ));
 
                 /**
@@ -227,7 +226,7 @@ class MapMillsToCounties extends Command
                     'Updated %d Mills in %s, %s.',
                     $countyAffected,
                     $county->full_name,
-                    $state->name
+                    $state->name,
                 ));
 
                 $stateAffected += $countyAffected;
@@ -236,7 +235,7 @@ class MapMillsToCounties extends Command
             $this->info(\sprintf(
                 'Updated %d Mills total in %s.',
                 $stateAffected,
-                $state->name
+                $state->name,
             ));
 
             $audit[$state->name]['updated'] = $stateAffected;
@@ -247,7 +246,7 @@ class MapMillsToCounties extends Command
         $this->info(\sprintf(
             'Updated %d Mills across %d states.',
             $totalAffected,
-            \count($statesWithMills)
+            \count($statesWithMills),
         ));
 
         dump($audit);

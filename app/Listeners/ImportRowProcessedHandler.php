@@ -2,8 +2,6 @@
 
 namespace App\Listeners;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportRowProcessedEvent as ImportRowProcessed;
 
@@ -27,14 +25,13 @@ class ImportRowProcessedHandler
          * Use refresh() because fresh() returns a separate instance which must be assigned to a variable.
          */
         $event->import_log->refresh();
-        
+
         /**
          * Phucking Intelephense phailing to discern default values...
          * Changing this to imported_rows.
          * processed_rows will be used for keeping track of post-import processing instead.
          */
         $event->import_log->increment('imported_rows', amount: 1);
-
 
         // Log::debug('ImportRowProcessedHandler: ', [
         //     'importId' => $event->import_log->id,

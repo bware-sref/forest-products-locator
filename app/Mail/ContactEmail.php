@@ -5,7 +5,6 @@ namespace App\Mail;
 use App\Enums\Environment;
 use App\Models\Contact;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -36,6 +35,7 @@ class ContactEmail extends Mailable
         if (Environment::Production->value !== config('app.env')) {
             $subject = config('mail.test.subject.prefix').$subject;
         }
+
         return new Envelope(
             from: $addy,
             subject: $subject,

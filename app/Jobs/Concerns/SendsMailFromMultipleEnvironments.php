@@ -11,7 +11,7 @@ trait SendsMailFromMultipleEnvironments
     protected function applyEnvironmentPrefix(string $subject): string
     {
         if (Environment::Production->value !== config('app.env')) {
-            $subject = config('mail.test.subject.prefix') . $subject;
+            $subject = config('mail.test.subject.prefix').$subject;
         }
 
         return $subject;

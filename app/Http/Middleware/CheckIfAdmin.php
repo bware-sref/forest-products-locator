@@ -2,7 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class CheckIfAdmin
 {
@@ -22,7 +26,7 @@ class CheckIfAdmin
      * does not have a '/home' route, use something you've built for your users
      * (again - users, not admins).
      *
-     * @param  ?\App\Models\User  $user
+     * @param  ?User  $user
      * @return bool
      */
     private function checkIfUserIsAdmin($user)
@@ -33,7 +37,7 @@ class CheckIfAdmin
          * Every user is an admin-panel user, but only with at least one role or direct permission:
          * a user with neither is suspended (User::hasAdminAccess()).
          */
-        return null !== $user && $user->hasAdminAccess();
+        return $user !== null && $user->hasAdminAccess();
     }
 
     public const string NO_ACCESS_MESSAGE = 'Your account doesn\'t have access to the admin panel. Ask a site administrator if you think it should.';
@@ -42,8 +46,8 @@ class CheckIfAdmin
      * A logged-in user without access. Sending them to the login page alone would loop (Backpack redirects
      * logged-in users from there to the dashboard), so log them out and explain there.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     * @param  Request  $request
+     * @return Response|RedirectResponse
      */
     private function respondToUserWithoutAccess($request)
     {
@@ -62,8 +66,8 @@ class CheckIfAdmin
     /**
      * Answer to unauthorized access request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
+     * @param  Request  $request
+     * @return Response|RedirectResponse
      */
     private function respondToUnauthorizedRequest($request)
     {
@@ -77,8 +81,7 @@ class CheckIfAdmin
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
+     * @param  Request  $request
      * @return mixed
      */
     public function handle($request, Closure $next)

@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Import;
 use App\Jobs\ProcessImportedMills;
+use App\Models\Import;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -17,7 +17,7 @@ class DispatchProcessImportedMills extends Command
      * Execute the console command.
      */
     public function handle()
-    {        
+    {
         $importId = $this->argument('import');
         $job = ProcessImportedMills::class;
 
@@ -36,6 +36,7 @@ class DispatchProcessImportedMills extends Command
         ProcessImportedMills::dispatch($import);
 
         $this->info("Dispatched {$job} for Import #{$importId}.");
+
         return parent::SUCCESS;
     }
 }

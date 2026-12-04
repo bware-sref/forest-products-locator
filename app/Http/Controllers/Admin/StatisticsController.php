@@ -102,7 +102,7 @@ class StatisticsController extends Controller
         $state ??= request()->query('state');
         $selected = $access->resolveState($state);
         if (! $selected) {
-            abort(null === $state ? 404 : 403);
+            abort($state === null ? 404 : 403);
         }
         Snapshots::ensureToday();
 
@@ -126,7 +126,7 @@ class StatisticsController extends Controller
                 [
                     'label' => 'Published mills',
                     'value' => $completeness['total'],
-                    'detail' => null === $millsThen ? null : self::signed($completeness['total'] - $millsThen).' vs 30 days ago',
+                    'detail' => $millsThen === null ? null : self::signed($completeness['total'] - $millsThen).' vs 30 days ago',
                     'link' => $millListUrl,
                 ],
                 ['label' => 'Mills with every key field', 'value' => MillStats::percent($completeness['complete'], $completeness['total']).'%',
@@ -184,7 +184,7 @@ class StatisticsController extends Controller
                 ['label' => 'Approved', 'value' => $totals['approved']],
                 ['label' => 'Rejected', 'value' => $totals['rejected']],
                 ['label' => 'New mills suggested', 'value' => $totals['new'], 'detail' => number_format($totals['edits']).' '.Str::plural('correction', $totals['edits'])],
-                ['label' => 'Typical time to review', 'value' => null === $times['median'] ? '–' : Chart::format($times['median']).' days',
+                ['label' => 'Typical time to review', 'value' => $times['median'] === null ? '–' : Chart::format($times['median']).' days',
                     'detail' => $times['reviews'] ? 'median of '.$times['reviews'].' '.Str::plural('review', $times['reviews']).' in the last year' : 'no reviews in the last year'],
             ],
             'received' => Chart::bar('received', 'Submissions received')
@@ -434,7 +434,7 @@ class StatisticsController extends Controller
                 'state' => $state,
                 'mills' => $now,
                 'then' => $then,
-                'change' => null === $then ? null : $now - $then,
+                'change' => $then === null ? null : $now - $then,
                 'link' => $this->stateLink($access, $state),
                 'sparkline' => Chart::sparkline('trend-'.$state->abbreviation, $state->name.' mills, last 90 days')
                     ->days($rows->map(fn ($s) => $s->captured_on->toDateString())->all())

@@ -111,7 +111,7 @@ class StateHubController extends Controller
         /**
          * Everyone else picks a state first.
          */
-        if (!$state) {
+        if (! $state) {
             return view('admin.state-hub.index', [
                 'title' => 'State Hub',
                 'breadcrumbs' => [
@@ -134,7 +134,7 @@ class StateHubController extends Controller
                 // agents can't pick another state, so don't offer the picker
                 'State Hub' => $user->isStateAgent() ? null : route('admin.page.state-hub.show'),
                 $state->name => false,
-            ], fn($url) => $url !== null),
+            ], fn ($url) => $url !== null),
             'state' => $state,
             'sections' => self::SECTIONS,
             'segments' => self::SEGMENTS,
@@ -150,7 +150,7 @@ class StateHubController extends Controller
     {
         return collect(self::SEGMENTS)
             ->keys()
-            ->flatMap(fn($table) => ["{$table}.see", "{$table}.edit"])
+            ->flatMap(fn ($table) => ["{$table}.see", "{$table}.edit"])
             ->all();
     }
 }

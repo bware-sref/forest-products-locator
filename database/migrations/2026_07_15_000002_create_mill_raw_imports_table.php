@@ -18,7 +18,7 @@ return new class extends Migration
                  * index() is not necessary on FKs in MySQL because it handles it automatically, but it's required for PostgreSQL.
                  * Gemini claims it's safe to include when using MySQL and that this is the correct way
                  * to write DB-agnostic migrations.
-                 * We'll see. 
+                 * We'll see.
                  */
                 ->index()
                 ->constrained('imports')
@@ -48,7 +48,7 @@ return new class extends Migration
                  * index() is not necessary on FKs in MySQL because it handles it automatically, but it's required for PostgreSQL.
                  * Gemini claims it's safe to include when using MySQL and that this is the correct way
                  * to write DB-agnostic migrations.
-                 * We'll see. 
+                 * We'll see.
                  */
                 ->index()
                 ->constrained('mills')

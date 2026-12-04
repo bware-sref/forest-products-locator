@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Spatie\Permission\Models\Permission;
@@ -22,7 +21,6 @@ class RoleHasPermissionSeeder extends Seeder
         /**
          * We need ids to use attach or sync
          */
-
         foreach ($data as $roleName => $permissionNames) {
             if (empty($permissionNames)) {
                 continue;
@@ -34,7 +32,7 @@ class RoleHasPermissionSeeder extends Seeder
             $pIds = collect($permissions->toArray())
                 ->flatten()
                 ->toArray();
-            
+
             $role->permissions()->sync($pIds);
         }
     }

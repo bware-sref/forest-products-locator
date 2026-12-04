@@ -14,12 +14,13 @@ use Throwable;
 
 class GeocodeMill implements ShouldQueue
 {
-    use Queueable, Batchable;
+    use Batchable, Queueable;
 
     /**
      * Lookups lookupNeeded() can ask for.
      */
     public const string GEOCODE = 'geocode';
+
     public const string REVERSE = 'reverse';
 
     /**
@@ -67,7 +68,7 @@ class GeocodeMill implements ShouldQueue
     {
         /**
          * What all needs to happen?
-         * 
+         *
          * AWS Geocode lookup!
          * if the mill has a physical address field but no lat & long
          *      if physical address (or mailing address) doesn't include the city state and zip, add them to the query
@@ -88,8 +89,9 @@ class GeocodeMill implements ShouldQueue
 
         $lookup = $this->lookupNeeded();
 
-        if (null === $lookup) {
+        if ($lookup === null) {
             Log::debug(self::class.": Mill #{$this->mill->id} already has a street address and coordinates that match it. Skipping.");
+
             return;
         }
 
@@ -99,7 +101,7 @@ class GeocodeMill implements ShouldQueue
         $results = [];
         $censusResults = [];
 
-        if (self::GEOCODE === $lookup) {
+        if ($lookup === self::GEOCODE) {
             $rawAddress = $this->mill->getRawAddress();
             Log::debug(self::class.":\nabout to do a geocode lookup for mill #{$this->mill->id} in import #{$this->mill->import_id}:\n", [
                 "\nrawAddress:\n" => $rawAddress,
@@ -120,15 +122,16 @@ class GeocodeMill implements ShouldQueue
         // check for empty results?
         if (empty($results)) {
             Log::debug(self::class.": no results for Mill #{$this->mill->id}?!?\nNot sure why this would happen...", [
-                "\nmill\n" => $this->mill->toArray()
+                "\nmill\n" => $this->mill->toArray(),
             ]);
+
             return;
         }
 
         /**
          * peel off the outer array
          */
-        $results = !empty($results[0]) ? $results[0] : $results;
+        $results = ! empty($results[0]) ? $results[0] : $results;
 
         Log::debug(self::class.": Mill #{$this->mill->id} geocode results: \n", [
             'results' => $results,
@@ -157,7 +160,7 @@ class GeocodeMill implements ShouldQueue
 
         $diff = array_diff_assoc($updates, $original);
 
-        if (!empty($censusResults)) {
+        if (! empty($censusResults)) {
             $censusUpdates = [
                 'physical_address' => $censusResults['street_address'] ?? $this->mill->physical_address,
                 'physical_city' => $censusResults['city'] ?? $this->mill->physical_city,
@@ -194,6 +197,7 @@ class GeocodeMill implements ShouldQueue
             if ($this->mill->needs_geocode) {
                 $this->mill->applyGeocodeResults([]);
             }
+
             return;
         }
 
@@ -205,7 +209,6 @@ class GeocodeMill implements ShouldQueue
 
         $this->mill->applyGeocodeResults($updates);
 
-        return;
     }
 
     protected function invalidateMillAndDie()

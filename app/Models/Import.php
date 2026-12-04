@@ -3,9 +3,10 @@
 namespace App\Models;
 
 use App\Enums\ImportStatus;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
 
@@ -25,16 +26,17 @@ use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
  * @property int $failed_rows
  * @property int|null $state_id The state in which the mills in this import are located.
  * @property bool $delete_from_state Should any existing mills in this state be deleted?
- * @property \Illuminate\Support\Carbon|null $started_at
- * @property \Illuminate\Support\Carbon|null $completed_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read int $duration
  * @property-read string|null $file_url
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Mill> $mills
+ * @property-read Collection<int, Mill> $mills
  * @property-read int|null $mills_count
- * @property-read \App\Models\State|null $state
- * @property-read \App\Models\User|null $user
+ * @property-read State|null $state
+ * @property-read User|null $user
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import query()
@@ -57,6 +59,7 @@ use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import whereTotalRows($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Import whereUserId($value)
+ *
  * @mixin \Eloquent
  * @mixin IdeHelperImport
  */
@@ -64,12 +67,17 @@ class Import extends ImportLog
 {
     /**
      * Yoinked from ImportLog so we can adapt the values for our purposes.
+     *
      * @var string
      */
     protected $table = 'imports';
+
     protected $primaryKey = 'id';
+
     public $timestamps = true;
+
     protected $guarded = ['id'];
+
     protected $fillable = [
         'user_id',
         'file_path',
@@ -95,6 +103,7 @@ class Import extends ImportLog
         'api_url',
         'errors',
     ];
+
     protected $casts = [
         'config' => 'array',
         'started_at' => 'datetime',
@@ -107,7 +116,6 @@ class Import extends ImportLog
     /**
      * User relationship defined on the parent class.
      */
-
     public function state(): BelongsTo
     {
         return $this->belongsTo(State::class);
@@ -125,7 +133,6 @@ class Import extends ImportLog
     /**
      * Is this import still open?
      * Or has it failed or completed?
-     * @return bool
      */
     public function isOpen(): bool
     {
@@ -142,7 +149,7 @@ class Import extends ImportLog
 
     public function isArcGis(): bool
     {
-        return !empty($this->api_url) && empty($this->original_file_name);
+        return ! empty($this->api_url) && empty($this->original_file_name);
     }
 
     public function isSpreadsheet(): bool

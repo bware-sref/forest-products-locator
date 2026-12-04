@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Backpack\PermissionManager\app\Http\Requests\UserUpdateCrudRequest;
 use App\Http\Requests\Concerns\ValidatesUserRoles;
+use Backpack\PermissionManager\app\Http\Requests\UserUpdateCrudRequest;
 
 class UpdateUserRequest extends UserUpdateCrudRequest
 {
@@ -36,6 +36,7 @@ class UpdateUserRequest extends UserUpdateCrudRequest
 
         $rules['roles'] = [...$this->rolesRules(), $this->keepsLastSuperadminRule()];
         $rules['state_id'] = $this->stateIdRules();
+
         return $rules;
     }
 

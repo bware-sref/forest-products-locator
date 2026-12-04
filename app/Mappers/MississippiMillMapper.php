@@ -37,7 +37,7 @@ class MississippiMillMapper extends AbstractMillMapper
             'county_name' => $this->clean($props['county'] ?? null),
             'type' => $this->mapType($props['mill_Type'] ?? null),
             'species' => $this->mapSpecies($props['species'] ?? null),
-        ], fn($v) => $v !== null);
+        ], fn ($v) => $v !== null);
     }
 
     private function mapType(?string $raw): ?string

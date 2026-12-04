@@ -24,7 +24,7 @@ return new class extends Migration
                 ->cascadeOnUpdate()
                 ->cascaseOnDelete()
                 ->constrained();
-                
+
             /**
              * @FYI
              * constrained() must come before cascadeOnX() to work properly!!!

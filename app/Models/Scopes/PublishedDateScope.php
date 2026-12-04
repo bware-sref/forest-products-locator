@@ -14,7 +14,7 @@ class PublishedDateScope implements Scope
     public function apply(Builder $builder, Model $model): void
     {
         // store now so it's consistent
-        
+
         $builder->whereNowOrPast('published_at')
             ->where(function (Builder $query) {
                 $query->whereNowOrFuture('unpublished_at')

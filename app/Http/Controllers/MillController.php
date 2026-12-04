@@ -32,7 +32,7 @@ class MillController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'mill-list',
                 'Mill List',
-                'Browse a directory of sawmills, pulp mills, and other forest product processors.'
+                'Browse a directory of sawmills, pulp mills, and other forest product processors.',
             ),
             ...$this->getData($request),
         ]);
@@ -48,7 +48,7 @@ class MillController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'mill-map',
                 'Mill Map',
-                'Search an interactive map of sawmills, pulp mills, and other forest product processors.'
+                'Search an interactive map of sawmills, pulp mills, and other forest product processors.',
             ),
             'mapConfigs' => config('map'),
             ...$this->getData($request),
@@ -76,13 +76,13 @@ class MillController extends Controller
             ->implode(', ');
 
         return Inertia::render('mill-single', [
-            'pageTitle' => $mill->mill_name . ' | Details',
+            'pageTitle' => $mill->mill_name.' | Details',
             'pageSeo' => [
-                'title' => $mill->mill_name . ' | Details',
+                'title' => $mill->mill_name.' | Details',
                 'description' => trim(\sprintf(
                     '%s%s. Contact information, products, and location details.',
                     $mill->mill_name,
-                    $location ? " is a forest products company in {$location}" : ' is a forest products company'
+                    $location ? " is a forest products company in {$location}" : ' is a forest products company',
                 )),
             ],
             'mills' => [$mill],
@@ -93,7 +93,6 @@ class MillController extends Controller
     /**
      * Display the Mill form
      * Now with Honeypot!
-     * 
      */
     public function create(Honeypot $honeypot)
     {
@@ -102,13 +101,13 @@ class MillController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'add-business',
                 'Add Your Business',
-                'List your sawmill, pulp mill, or forest product processing business in our directory.'
+                'List your sawmill, pulp mill, or forest product processing business in our directory.',
             ),
             'states' => Inertia::once(
-                fn() => State::getWithCounties(
+                fn () => State::getWithCounties(
                     cols: ['id', 'name', 'abbreviation'],
-                    countyCols: ['id', 'name', 'state_id']
-                )->toArray()
+                    countyCols: ['id', 'name', 'state_id'],
+                )->toArray(),
             ),
             'honeypot' => $honeypot,
         ]);
@@ -117,7 +116,7 @@ class MillController extends Controller
     /**
      * Store a newly created resource in storage.
      * Accepts POST from create (mill form)
-     * 
+     *
      * We might need to modify this to store submitted data in the mill_edits table instead of mills.
      * That can happen after we figure out how to handle mill edits.
      */
@@ -133,7 +132,7 @@ class MillController extends Controller
          */
         // $data = $request->validated();
         $data = $request->all();
-        Log::debug("\n" . self::class . "::store():\nrequest->all() data\n", $data);
+        Log::debug("\n".self::class."::store():\nrequest->all() data\n", $data);
 
         /**
          * I don't think we need to wrap all this in a conditional because if the validation fails, it will automatically redirect back with errors and old input, so we won't even get to this point if the data is invalid.
@@ -143,7 +142,7 @@ class MillController extends Controller
             $newMill = MillEdit::addBusiness($data);
 
             $msg = "Successfully submitted new Mill \"{$data['mill_name']}\"!";
-            Log::debug("\n" . self::class . "::store():\n{$msg}", [
+            Log::debug("\n".self::class."::store():\n{$msg}", [
                 "\nmillData:\n" => $newMill->toArray(),
             ]);
 
@@ -180,7 +179,7 @@ class MillController extends Controller
             //     /**
             //      * As such, we don't need to create a new mill here.
             //      * @todo use make() instead so it doesn't persist the Mill. then we can use toArray() to prepare for proposed_changes
-            //      * 
+            //      *
             //      */
             //     $newMill = Mill::create($data);
 
@@ -203,7 +202,7 @@ class MillController extends Controller
             //     ]);
             // }, attempts: 3);
         } catch (\Exception $e) {
-            Log::error("\n" . self::class . "::store():\nError creating mill\n", [
+            Log::error("\n".self::class."::store():\nError creating mill\n", [
                 "\nerror\n" => $e->getMessage(),
             ]);
             Inertia::flash([
@@ -218,7 +217,6 @@ class MillController extends Controller
     /**
      * Display the Mill Edit form
      * Now with Honeypot!
-     * 
      */
     public function edit(Request $request, Mill $mill, Honeypot $honeypot)
     {
@@ -235,7 +233,7 @@ class MillController extends Controller
          * Probably overkill since this is the only place we mess with that (at present)
          */
         InertiaSpamResponder::setRedirect(
-            action([self::class, 'show'], ['mill' => $mill])
+            action([self::class, 'show'], ['mill' => $mill]),
         );
 
         return Inertia::render('add-business', [
@@ -244,7 +242,7 @@ class MillController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'mills.edit',
                 "Edit Mill {$mill->mill_name}",
-                'Submit updates for a sawmill, pulp mill, or forest product processing business in our directory.'
+                'Submit updates for a sawmill, pulp mill, or forest product processing business in our directory.',
             ),
             'mill' => $mill,
             ...$this->getData(),
@@ -253,7 +251,6 @@ class MillController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * 
      */
     public function update(UpdateMillRequest $request, Mill $mill)
     {
@@ -271,7 +268,6 @@ class MillController extends Controller
          * It has occurred to me that a single entry might not be enough, but we'll see what happens.
          */
         InertiaSpamResponder::clearRedirect();
-
 
         /**
          * Get the data without attempting validation...yet!
@@ -303,7 +299,7 @@ class MillController extends Controller
              * which made every unchanged submission look like an edit for mills that have any.
              * diff only lists fields whose values actually changed, relationships included.
              */
-            if (!empty($diff['diff'])) {
+            if (! empty($diff['diff'])) {
                 $edit = MillEdit::create([
                     'mill_id' => $mill->id,
                     'submitter_email' => $data['submitter_email'],
@@ -312,10 +308,10 @@ class MillController extends Controller
                     // No, we do not need to manually encode as json.
                     'proposed_changes' => $diff,
                     'status' => PublicationStatus::Pending,
-                    /**
-                     * Add hashes!
-                     * Hashes are added during the 'creating' model event.
-                     */
+                /**
+                 * Add hashes!
+                 * Hashes are added during the 'creating' model event.
+                 */
                 ]);
             }
 
@@ -324,7 +320,7 @@ class MillController extends Controller
              * we just don't bother the state agent.
              */
             $msg = "Successfully submitted updates for '{$mill->mill_name}' Mill #{$mill->id}!";
-            if (!empty($edit)) {
+            if (! empty($edit)) {
                 /**
                  * Tack on value for our edification.
                  * Probably should remove later.
@@ -342,12 +338,13 @@ class MillController extends Controller
                 'type' => 'success',
                 'message' => $msg,
             ]);
+
             return to_route('mills.show', $mill);
 
         } catch (\Exception $e) {
             Log::error("Error editing Mill #{$mill->id}.\n", [
                 "\nerror\n" => $e->getMessage(),
-                "\nfile:line\n" => $e->getFile() . ":" . $e->getLine(),
+                "\nfile:line\n" => $e->getFile().':'.$e->getLine(),
                 "\ntrace\n" => $e->getTraceAsString(),
             ]);
             Inertia::flash([
@@ -398,12 +395,12 @@ class MillController extends Controller
              * We can't use with() to fetch each states millTypes and woodSpecies...
              * Maybe I should just install the deep relationship package?
              */
-            'states' => Inertia::once(fn() => State::has('mills')->with([
+            'states' => Inertia::once(fn () => State::has('mills')->with([
                 'counties' => function ($query) {
                     $query->select('id', 'name', 'state_id')
                         ->has('mills')
                         ->orderBy('name', 'asc');
-                }
+                },
             ])->get(['id', 'name', 'abbreviation'])
                 ->append(['value', 'label'])
                 ->toArray()),

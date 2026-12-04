@@ -27,7 +27,7 @@ class AddSlugToStates extends Command
 
         $updated = 0;
 
-        foreach($states as $state) {
+        foreach ($states as $state) {
             $state->slug = Str::slug($state->name);
             $state->save();
             $this->info(sprintf('Updated %s with slug "%s".', $state->name, $state->slug));

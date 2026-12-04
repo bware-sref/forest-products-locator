@@ -21,9 +21,9 @@ class ResetMillEdit extends Command
 
         if (empty($millEditIds)) {
             $this->error('You must specify at least one MillEdit id.');
+
             return parent::FAILURE;
         }
-
 
         $howManyReset = 0;
 
@@ -32,7 +32,7 @@ class ResetMillEdit extends Command
                 $me = MillEdit::findOrFail($id);
                 $reset = $me->resetReviewStatus();
 
-                if (!$reset) {
+                if (! $reset) {
                     throw new \Exception("Failed to reset MillEdit #{$id}.");
                 }
 

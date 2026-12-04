@@ -1,4 +1,19 @@
 <?php
+
+use App\Mappers\AlabamaMillMapper;
+use App\Mappers\ArkansasMillMapper;
+use App\Mappers\FloridaMillMapper;
+use App\Mappers\GeorgiaMillMapper;
+use App\Mappers\KentuckyMillMapper;
+use App\Mappers\LouisianaMillMapper;
+use App\Mappers\MississippiMillMapper;
+use App\Mappers\NorthCarolinaMillMapper;
+use App\Mappers\OklahomaMillMapper;
+use App\Mappers\SouthCarolinaMillMapper;
+use App\Mappers\TennesseeMillMapper;
+use App\Mappers\TexasMillMapper;
+use App\Mappers\VirginiaMillMapper;
+
 /**
  * config/arcgis.php
  */
@@ -53,23 +68,21 @@ return [
      * I.e., each endpoint should provide a base file name (or hell, just use the fucking endpoint key).
      * The base file name gets plugged into the overall filename pattern.
      * The overall filename pattern gets prefixed with a date.
-     * 
+     *
      * Also, the default parameters assumed by the service are insufficient for all states.
      * Therefore, if we put all this crap in configs, we at least need to account for things like
      *  'orderByFields' => 'OBJECTID', // MOST STATES
      *  'orderByFields' => 'FID', // Louisiana
-     * 
+     *
      * What else?
      * Oh yeah, the Python version didn't do null checks so we probably need to check in the service.
      */
-
     'export_path' => env('ARCGIS_EXPORT_PATH', 'arcgis'),
     /**
      * or should it be endpoint.slug (or just slug)?
      */
     'file_name_pattern' => env('ARCGIS_FILE_NAME_PATTERN', ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:'),
     'timestamp_format' => env('ARCGIS_TIMESTAMP_FORMAT', 'Y-m-d\TH-i-s'),
-
 
     'endpoints' => [
 
@@ -79,7 +92,7 @@ return [
         'al' => [
             'url' => env('ARCGIS_AL_URL', 'https://gis.forestry.alabama.gov/arcgis/rest/services/AFCEnterprise/ForestIndustryDirectory/MapServer/0'),
             'description' => env('ARCGIS_AL_DESCRIPTION', 'Alabama Forest Industry Directory'),
-            'mapper'      => env('ARCGIS_AL_MAPPER', \App\Mappers\AlabamaMillMapper::class),
+            'mapper' => env('ARCGIS_AL_MAPPER', AlabamaMillMapper::class),
             'slug' => env('ARCGIS_AL_SLUG', 'alabama'),
             /**
              * There's probably a better way to handle a possible array of params
@@ -97,7 +110,7 @@ return [
          */
         'ar' => [
             'url' => env('ARCGIS_AR_URL', ''),
-            'mapper'      => env('ARCGIS_AR_MAPPER', \App\Mappers\ArkansasMillMapper::class),
+            'mapper' => env('ARCGIS_AR_MAPPER', ArkansasMillMapper::class),
             'description' => env('ARCGIS_AR_DESCRIPTION', 'Arkansas Mills'),
             'slug' => env('ARCGIS_AR_SLUG', 'arkansas'),
             'params' => json_decode(env('ARCGIS_AR_PARAMS', '{}'), true),
@@ -109,7 +122,7 @@ return [
          */
         'fl' => [
             'url' => env('ARCGIS_FL_URL', ''),
-            'mapper' => env('ARCGIS_FL_MAPPER', \App\Mappers\FloridaMillMapper::class),
+            'mapper' => env('ARCGIS_FL_MAPPER', FloridaMillMapper::class),
             'description' => env('ARCGIS_FL_DESCRIPTION', 'Florida Mills'),
             'slug' => env('ARCGIS_FL_SLUG', 'florida'),
             'params' => json_decode(env('ARCGIS_FL_PARAMS', '{}'), true),
@@ -122,7 +135,7 @@ return [
          */
         'ga' => [
             'url' => env('ARCGIS_GA_URL', 'https://services2.arcgis.com/iXA1dC6ldRMKRwra/arcgis/rest/services/Primary_Wood_Using_Industries_of_Georgia__Public_View/FeatureServer/0'),
-            'mapper' => env('ARCGIS_GA_MAPPER', \App\Mappers\GeorgiaMillMapper::class),
+            'mapper' => env('ARCGIS_GA_MAPPER', GeorgiaMillMapper::class),
             'description' => env('ARCGIS_GA_DESCRIPTION', 'Primary Wood Using Industries of Georgia'),
             'slug' => env('ARCGIS_GA_SLUG', 'georgia'),
             'params' => json_decode(env('ARCGIS_GA_PARAMS', '{}'), true),
@@ -133,7 +146,7 @@ return [
          */
         'ky' => [
             'url' => env('ARCGIS_KY_URL', ''),
-            'mapper' => env('ARCGIS_KY_MAPPER', \App\Mappers\KentuckyMillMapper::class),
+            'mapper' => env('ARCGIS_KY_MAPPER', KentuckyMillMapper::class),
             'description' => env('ARCGIS_KY_DESCRIPTION', 'Kentucky Mills'),
             'slug' => env('ARCGIS_KY_SLUG', 'kentucky'),
             'params' => json_decode(env('ARCGIS_KY_PARAMS', '{}'), true),
@@ -144,7 +157,7 @@ return [
          */
         'la' => [
             'url' => env('ARCGIS_LA_URL', 'https://services2.arcgis.com/njxlOVQKvDzk10uN/arcgis/rest/services/Location_of_Mills/FeatureServer/0'),
-            'mapper' => env('ARCGIS_LA_MAPPER', \App\Mappers\LouisianaMillMapper::class),
+            'mapper' => env('ARCGIS_LA_MAPPER', LouisianaMillMapper::class),
             'description' => env('ARCGIS_LA_DESCRIPTION', 'Lousiana Location of Mills'),
             'slug' => env('ARCGIS_LA_SLUG', 'louisiana'),
             /**
@@ -158,7 +171,7 @@ return [
          */
         'ms' => [
             'url' => env('ARCGIS_MS_URL', 'https://services5.arcgis.com/hE6urTTXj32LRUqx/arcgis/rest/services/2025_MS_Forest_Products_Companies/FeatureServer/0'),
-            'mapper' => env('ARCGIS_MS_MAPPER', \App\Mappers\MississippiMillMapper::class),
+            'mapper' => env('ARCGIS_MS_MAPPER', MississippiMillMapper::class),
             'description' => env('ARCGIS_MS_DESCRIPTION', 'Mississippi Mills'),
             'slug' => env('ARCGIS_MS_SLUG', 'mississippi'),
             'params' => json_decode(env('ARCGIS_MS_PARAMS', '{"orderByFields": "FID"}'), true),
@@ -169,7 +182,7 @@ return [
          */
         'nc' => [
             'url' => env('ARCGIS_NC_URL', 'https://services6.arcgis.com/3Sj1fiIDvQtFfbvg/arcgis/rest/services/Primary_Processors_Website_Map_Updated_4_23_/FeatureServer/1'),
-            'mapper'      => env('ARCGIS_NC_MAPPER', \App\Mappers\NorthCarolinaMillMapper::class),
+            'mapper' => env('ARCGIS_NC_MAPPER', NorthCarolinaMillMapper::class),
             'description' => env('ARCGIS_NC_DESCRIPTION', 'North Carolina Primary Processors Website Map'),
             'slug' => env('ARCGIS_NC_SLUG', 'north-carolina'),
             'params' => json_decode(env('ARCGIS_NC_PARAMS', '{}'), true),
@@ -180,7 +193,7 @@ return [
          */
         'ok' => [
             'url' => env('ARCGIS_OK_URL', 'https://services3.arcgis.com/yrIZ0Nv0mSGTWJsH/arcgis/rest/services/OK_Sawmill_Locations_view/FeatureServer/0'),
-            'mapper'      => env('ARCGIS_OK_MAPPER', \App\Mappers\OklahomaMillMapper::class),
+            'mapper' => env('ARCGIS_OK_MAPPER', OklahomaMillMapper::class),
             'description' => env('ARCGIS_OK_DESCRIPTION', 'Oklahoma Sawmill Locations'),
             'slug' => env('ARCGIS_OK_SLUG', 'oklahoma'),
             'params' => json_decode(env('ARCGIS_OK_PARAMS', '{}'), true),
@@ -191,7 +204,7 @@ return [
          */
         'sc' => [
             'url' => env('ARCGIS_SC_URL', 'https://services9.arcgis.com/MvVEDRWecTZBD2xl/arcgis/rest/services/PrimaryMills_SC_view/FeatureServer/0'),
-            'mapper'      => env('ARCGIS_SC_MAPPER', \App\Mappers\SouthCarolinaMillMapper::class),
+            'mapper' => env('ARCGIS_SC_MAPPER', SouthCarolinaMillMapper::class),
             'description' => env('ARCGIS_SC_DESCRIPTION', 'Primary Mills of South Carolina'),
             'slug' => env('ARCGIS_SC_SLUG', 'south-carolina'),
             'params' => json_decode(env('ARCGIS_SC_PARAMS', '{}'), true),
@@ -202,7 +215,7 @@ return [
          */
         'tn' => [
             'url' => env('ARCGIS_TN_URL', 'https://services.arcgis.com/lvPBAGXeSupVUvx2/arcgis/rest/services/TNForestProductsCompanies/FeatureServer/0'),
-            'mapper'      => env('ARCGIS_TN_MAPPER', \App\Mappers\TennesseeMillMapper::class),
+            'mapper' => env('ARCGIS_TN_MAPPER', TennesseeMillMapper::class),
             'description' => env('ARCGIS_TN_DESCRIPTION', 'Tennessee Forest Products Companies'),
             'slug' => env('ARCGIS_TN_SLUG', 'tennessee'),
             'params' => json_decode(env('ARCGIS_TN_PARAMS', '{}'), true),
@@ -214,7 +227,7 @@ return [
          */
         'tx' => [
             'url' => env('ARCGIS_TX_URL', 'https://tfsgis02.tfs.tamu.edu/arcgis/rest/services/TSA/Mills/MapServer/0'),
-            'mapper'      => env('ARCGIS_TX_MAPPER', \App\Mappers\TexasMillMapper::class),
+            'mapper' => env('ARCGIS_TX_MAPPER', TexasMillMapper::class),
             'description' => env('ARCGIS_TX_DESCRIPTION', 'Texas Mills'),
             'slug' => env('ARCGIS_TX_SLUG', 'texas'),
             'params' => json_decode(env('ARCGIS_TX_PARAMS', '{"where": "Physical_S=\'TX\'"}'), true),
@@ -225,12 +238,11 @@ return [
          */
         'va' => [
             'url' => env('ARCGIS_VA_URL', ''),
-            'mapper'      => env('ARCGIS_VA_MAPPER', \App\Mappers\VirginiaMillMapper::class),
+            'mapper' => env('ARCGIS_VA_MAPPER', VirginiaMillMapper::class),
             'description' => env('ARCGIS_VA_DESCRIPTION', 'Virginia Mills'),
             'slug' => env('ARCGIS_VA_SLUG', 'virginia'),
             'params' => json_decode(env('ARCGIS_VA_PARAMS', '{}'), true),
         ],
-
 
         /*
         | Add further endpoints here following the same pattern, e.g.:

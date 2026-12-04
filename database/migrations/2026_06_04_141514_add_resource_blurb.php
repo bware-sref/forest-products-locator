@@ -28,7 +28,7 @@ return new class extends Migration
         Schema::table('states', function (Blueprint $table) {
             //
             $table->dropColumn([
-                'resource_summary'
+                'resource_summary',
             ]);
         });
     }

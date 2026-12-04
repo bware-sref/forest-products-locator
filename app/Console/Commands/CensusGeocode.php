@@ -22,16 +22,18 @@ class CensusGeocode extends Command
 
         if (empty($this->option('query'))) {
             $this->error('The "query" option cannot be empty. Exiting...');
+
             return parent::FAILURE;
-        }        
+        }
 
         $query = $this->option('query');
         // maybe add benchmark option later
         $result = $geo->oneLineAddress($query);
 
         if (empty($result)) {
-            $this->error("Empty result?!?");
+            $this->error('Empty result?!?');
             dump($result);
+
             return parent::FAILURE;
         }
 

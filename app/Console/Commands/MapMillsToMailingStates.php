@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\County;
 use App\Models\Mill;
 // use App\Models\MillType;
 use App\Models\State;
@@ -33,7 +32,7 @@ class MapMillsToMailingStates extends Command
         /**
          * I'm going about this somewhat backwards.
          * The simplest way to do this is to fetch the states and loop over them
-         * 
+         *
          * then update Mills where state_id null and physical_state = state.abbreviation
          * To limit it further, we can first select the distinct physical_state
          */
@@ -47,11 +46,12 @@ class MapMillsToMailingStates extends Command
         $this->newLine(2);
 
         // if none exist, exit
-        if (empty($millCount) || 1 > $millCount) {
+        if (empty($millCount) || $millCount < 1) {
             $this->info('No Mills found without a Mailing State relationship. Exiting.');
+
             return self::SUCCESS;
         }
-        
+
         $this->info(\sprintf('Found %d Mills with mailing_state but without a mailing_state_id (relationship).', $millCount));
 
         // get distinct mailing_state where mailing_state_id null
@@ -66,9 +66,9 @@ class MapMillsToMailingStates extends Command
 
         if (empty($millStates)) {
             $this->error(\sprintf('Weird. No mills.mailing_state values found despite %d mills without a mailing_state_id.', $millCount));
+
             return self::FAILURE;
         }
-        
 
         // fetch states with at least one Mill
         $states = State::query()
@@ -105,13 +105,13 @@ class MapMillsToMailingStates extends Command
                 ->where('mailing_state', $state->abbreviation)
                 ->whereNull('mailing_state_id', boolean: 'and', not: false)
                 ->update(['mailing_state_id' => $state->id]);
-            
+
             // $affectedRows += Mill::query()
             //     ->where('mailing_state', $state->abbreviation)
             //     ->whereNull('mailing_state_id')
             //     ->update(['mailing_state_id' => $state->id]);
 
-            if (empty($affectedRows) || 1 > $affectedRows) {
+            if (empty($affectedRows) || $affectedRows < 1) {
                 $spoztaBeen = Mill::query()
                     ->where('mailing_state', $state->abbreviation)
                     ->whereNull('mailing_state_id', boolean: 'and', not: false)
@@ -119,8 +119,9 @@ class MapMillsToMailingStates extends Command
                 $this->warn(\sprintf(
                     'No Mills updated for state abbreviation "%s", yet %d have that mailing_state and no mailing_state_id!?!',
                     $state->abbreviation,
-                    $spoztaBeen
+                    $spoztaBeen,
                 ));
+
                 continue;
             }
 
@@ -129,13 +130,13 @@ class MapMillsToMailingStates extends Command
             $this->info(\sprintf(
                 '%d Mills mailing_state_id updated to belong to %s.',
                 $affectedRows,
-                $state->name
+                $state->name,
             ));
         }
 
         $this->info(\sprintf(
             'Updated Mailing State relationships for %d Mills.',
-            $totalAffected
+            $totalAffected,
         ));
 
         return self::SUCCESS;

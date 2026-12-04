@@ -2,10 +2,11 @@
 
 namespace Database\Factories;
 
+use App\Models\County;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\County>
+ * @extends Factory<County>
  */
 class CountyFactory extends Factory
 {

@@ -19,7 +19,7 @@ class MillRawImport extends Model
 
     protected $casts = [
         'geojson' => 'array',
-        'status'  => MillRawImportStatus::class,
+        'status' => MillRawImportStatus::class,
     ];
 
     // -------------------------------------------------------------------------

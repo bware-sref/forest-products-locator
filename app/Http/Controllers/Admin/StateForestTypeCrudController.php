@@ -3,28 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\StateForestTypeRequest;
+use App\Models\StateForestType;
 use App\Traits\CrudPermissionTrait;
 use App\Traits\FiltersByState;
 use App\Traits\SetsUpForStateAgents;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
+use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 
 /**
  * Class StateForestTypeCrudController
- * @package App\Http\Controllers\Admin
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ *
+ * @property-read CrudPanel $crud
  */
 class StateForestTypeCrudController extends CrudController
 {
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-
+    use CreateOperation;
     use CrudPermissionTrait;
+    use DeleteOperation;
     use FiltersByState;
+    use ListOperation;
     use SetsUpForStateAgents;
+    use ShowOperation;
+    use UpdateOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -33,8 +39,8 @@ class StateForestTypeCrudController extends CrudController
      */
     public function setup()
     {
-        CRUD::setModel(\App\Models\StateForestType::class);
-        CRUD::setRoute(config('backpack.base.route_prefix') . '/state-forest-type');
+        CRUD::setModel(StateForestType::class);
+        CRUD::setRoute(config('backpack.base.route_prefix').'/state-forest-type');
         CRUD::setEntityNameStrings('regional forest type', 'regional forest types');
 
         $this->setAccessUsingPermissions();
@@ -45,11 +51,12 @@ class StateForestTypeCrudController extends CrudController
      * Define what happens when the List operation is loaded.
      *
      * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
+     *
      * @return void
      */
     protected function setupListOperation()
     {
-        if (!$this->crud->getRequest()->has('order')) {
+        if (! $this->crud->getRequest()->has('order')) {
             $this->crud->query
                 ->orderBy('state_id', 'asc')
                 ->orderBy('sort_weight', 'asc');
@@ -78,6 +85,7 @@ class StateForestTypeCrudController extends CrudController
      * Define what happens when the Create operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-create
+     *
      * @return void
      */
     protected function setupCreateOperation()
@@ -122,6 +130,7 @@ class StateForestTypeCrudController extends CrudController
      * Define what happens when the Update operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-update
+     *
      * @return void
      */
     protected function setupUpdateOperation()

@@ -2,10 +2,11 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration {
+return new class extends Migration
+{
     /**
      * Run the migrations.
      */
@@ -14,13 +15,14 @@ return new class extends Migration {
         $tableName = 'faqs';
         $columnName = 'answer';
 
-        if (!Schema::hasColumn($tableName, $columnName)) {
+        if (! Schema::hasColumn($tableName, $columnName)) {
             Log::warning("\n{$tableName} does not have a column named '{$columnName}'. Aborting.");
+
             return;
         }
 
         $type = Schema::getColumnType($tableName, $columnName);
-        if ('text' !== $type) {
+        if ($type !== 'text') {
             Schema::table($tableName, function (Blueprint $table) use ($columnName) {
                 $table->text($columnName)->change();
             });
@@ -38,8 +40,7 @@ return new class extends Migration {
         /**
          * Don't rollback to varchar because we'll lose data!
          */
-
-        Log::debug("\n" . __FILE__ . ":\nAcknowledging that down() executed without action.");
+        Log::debug("\n".__FILE__.":\nAcknowledging that down() executed without action.");
         // Schema::table('faqs', function (Blueprint $table) {
         //     //
         // });
