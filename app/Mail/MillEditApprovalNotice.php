@@ -5,7 +5,6 @@ namespace App\Mail;
 use App\Jobs\Concerns\SendsMailFromMultipleEnvironments;
 use App\Models\MillEdit;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -22,7 +21,7 @@ class MillEditApprovalNotice extends Mailable
      * Create a new message instance.
      */
     public function __construct(
-        public MillEdit $millEdit
+        public MillEdit $millEdit,
     ) {
         //
     }
@@ -39,7 +38,7 @@ class MillEditApprovalNotice extends Mailable
             subject: $this->resolveSubject(applyEnvironmentPrefix: true),
             replyTo: [
                 $addy,
-            ]
+            ],
         );
     }
 
@@ -67,7 +66,7 @@ class MillEditApprovalNotice extends Mailable
 
         return new Content(
             markdown: 'mail.mill-edit-approval-notice',
-            with: $with
+            with: $with,
         );
     }
 
@@ -82,7 +81,7 @@ class MillEditApprovalNotice extends Mailable
     }
 
     /**
-     * differentiate messaging depending on whether this is a 
+     * differentiate messaging depending on whether this is a
      * new mill submission or an edit submission
      */
     protected function resolveSubject(bool $applyEnvironmentPrefix = true): string
@@ -92,6 +91,7 @@ class MillEditApprovalNotice extends Mailable
             "Your new mill submission for \"{$millName}\" has been approved."
             :
             "Your edits for \"{$millName}\" have been approved.";
+
         return $applyEnvironmentPrefix ?
             $this->applyEnvironmentPrefix($subject)
             :

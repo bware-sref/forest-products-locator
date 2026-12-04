@@ -23,7 +23,7 @@ class VirginiaMillMapper extends AbstractMillMapper
     {
         throw new \LogicException(
             'VirginiaMillMapper::map() is not yet implemented. '
-            . 'Obtain the VA ArcGIS data file, inspect its schema, and implement this method.'
+            .'Obtain the VA ArcGIS data file, inspect its schema, and implement this method.',
         );
     }
 }

@@ -76,7 +76,7 @@ return new class extends Migration
              * Well, we need it to be nullable in case this record is created before the config record.
              */
             // $table->foreignId('import_config_id')->nullable()->default(null)->constrained();
-            
+
             $table->dateTime('started_at')->nullable();
             $table->dateTime('completed_at')->nullable();
             $table->timestamps();

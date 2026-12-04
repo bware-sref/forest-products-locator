@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Scopes\OrderByName;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Database\Factories\MillTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,10 +19,12 @@ use Illuminate\Support\Str;
 #[ScopedBy([OrderByName::class])]
 class MillType extends Model
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\MillTypeFactory> */
-    use HasFactory;
     use Concerns\AuditsChanges;
+
+    use CrudTrait;
+
+    /** @use HasFactory<MillTypeFactory> */
+    use HasFactory;
 
     protected $fillable = [
         'name',
@@ -42,10 +45,9 @@ class MillType extends Model
     protected function label(): Attribute
     {
         return Attribute::make(
-            get: fn() => $this->name,
+            get: fn () => $this->name,
         );
     }
-
 
     /**
      * MillType belongs to many Mills
@@ -64,8 +66,9 @@ class MillType extends Model
         $separator = Str::contains($raw, '|') ? '|' : ',';
         $types = array_map(
             fn ($item) => Str::trim($item),
-            explode($separator, $raw)
+            explode($separator, $raw),
         );
+
         return self::namesToIds($types);
     }
 
@@ -80,11 +83,12 @@ class MillType extends Model
         if ($idCount !== $nameCount) {
             Log::warning(self::class.'::rawToIds(): different number of names supplied than ids found.', [
                 'ids' => $ids,
-                'idCount' => $idCount,                
+                'idCount' => $idCount,
                 'names' => $names,
                 'nameCount' => $nameCount,
             ]);
         }
+
         return $ids;
     }
 }

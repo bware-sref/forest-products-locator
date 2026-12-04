@@ -97,8 +97,8 @@ class TennesseeMillMapper extends AbstractMillMapper
             'type' => $this->mapType($props),
             'species' => $this->mapSpecies($props['SpeciesGroup'] ?? null),
             'modification_date' => $this->fromUnixMs($props['EditDate'] ?? null),
-            'extended_attributes' => !empty($extended) ? $extended : null,
-        ], fn($v) => $v !== null);
+            'extended_attributes' => ! empty($extended) ? $extended : null,
+        ], fn ($v) => $v !== null);
     }
 
     // -------------------------------------------------------------------------
@@ -120,9 +120,9 @@ class TennesseeMillMapper extends AbstractMillMapper
                 // Retained verbatim per audit decision
                 // 'Industrial fuelwood/Biomass/Energy'                => 'Industrial Fuelwood/Biomass/Energy',
 
-                /**
-                 * The following are just title case fixes and don't need to be here
-                 */
+            /**
+             * The following are just title case fixes and don't need to be here
+             */
                 // 'Industrial fuelwood/Biomass/Energy'                => 'Industrial Fuelwood/Biomass/Energy',
                 // 'Chip mill'                                         => 'Chip Mill',
                 // 'Biomass/Energy plant'                              => 'Biomass/Energy Plant',
@@ -188,7 +188,7 @@ class TennesseeMillMapper extends AbstractMillMapper
                 $speciesFlags[$col] = true;
             }
         }
-        if (!empty($speciesFlags)) {
+        if (! empty($speciesFlags)) {
             $extended['species_flags'] = $speciesFlags;
         }
 
@@ -203,7 +203,7 @@ class TennesseeMillMapper extends AbstractMillMapper
                 $productFlags[$col] = true;
             }
         }
-        if (!empty($productFlags)) {
+        if (! empty($productFlags)) {
             $extended['product_flags'] = $productFlags;
         }
 

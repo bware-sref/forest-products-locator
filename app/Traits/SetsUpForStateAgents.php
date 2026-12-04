@@ -3,10 +3,10 @@
 namespace App\Traits;
 
 use App\Models\MillType;
-use App\Models\StatePage;
 use App\Models\StateEconomicImpact;
 use App\Models\StateForestOverview;
 use App\Models\StateForestryAgency;
+use App\Models\StatePage;
 use App\Models\WoodSpecies;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\CrudPanel\Hooks\Facades\LifecycleHook;
@@ -51,6 +51,7 @@ trait SetsUpForStateAgents
          */
         if (\in_array(\get_class(CRUD::getModel()), self::cantUpdateOrDelete, true)) {
             CRUD::denyAccess(['update', 'delete']);
+
             return;
         }
 

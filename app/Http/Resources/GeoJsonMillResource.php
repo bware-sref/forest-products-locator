@@ -2,10 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Resources\CountyResource;
-use App\Http\Resources\MillTypeResource;
-use App\Http\Resources\StateResource;
-use App\Http\Resources\WoodSpeciesResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -27,9 +23,8 @@ class GeoJsonMillResource extends JsonResource
                 'coordinates' => [
                     /**
                      * NOTE: positions are ordered as x, y, z.
-                     * So instead of "normal" [latitude, longitude] (a.k.a., [y, x]), 
+                     * So instead of "normal" [latitude, longitude] (a.k.a., [y, x]),
                      * TL;DR, we need to reverse them to put x (longitude) first
-                     * 
                      */
                     $this->longitude,
                     $this->latitude,

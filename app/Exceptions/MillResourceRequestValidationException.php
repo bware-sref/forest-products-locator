@@ -2,7 +2,6 @@
 
 namespace App\Exceptions;
 
-use Exception;
 use Illuminate\Validation\ValidationException;
 
 class MillResourceRequestValidationException extends ValidationException
@@ -15,6 +14,5 @@ class MillResourceRequestValidationException extends ValidationException
         // make us go nowhere by default!
         $this->redirectTo = null;
 
-        return;
     }
 }

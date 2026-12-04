@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('mill_edits', function (Blueprint $table) {
             $table->id();
             /**
-             * Mill this edit applies to 
+             * Mill this edit applies to
              */
             $table->foreignId('mill_id')
                 ->constrained()
@@ -34,10 +34,10 @@ return new class extends Migration
             // $table->foreignId('reviewed_by')->nullable()->constrained('users');
 
             $table->json('proposed_changes'); // the diff
-            
+
             $table->enum('status', PublicationStatus::cases())
                 ->default(PublicationStatus::Pending); // pending, approved, rejected
-            
+
             // I don't think we need rejection reason because that would complicate the workflow
             // $table->text('rejection_reason')
             //     ->nullable();

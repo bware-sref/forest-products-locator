@@ -27,8 +27,7 @@ class ProcessMillMillTypes implements ShouldQueue
     public function __construct(
         public Mill $mill,
         public bool $allowFailures = false,
-    )
-    {}
+    ) {}
 
     /**
      * Execute the job.
@@ -95,7 +94,7 @@ class ProcessMillMillTypes implements ShouldQueue
              */
             $id = array_search(Str::lower($mType), $allMillTypes);
 
-            if (false === $id) {
+            if ($id === false) {
                 Log::warning(self::class.": Mill #{$this->mill->id} has an unknown MillType value: `{$mType}`. Preparing to insert...", [
                     'allMillTypes' => $allMillTypes,
                 ]);
@@ -120,6 +119,7 @@ class ProcessMillMillTypes implements ShouldQueue
             Log::error(self::class.": no valid MillTypes found for Mill #{$this->mill->id}. Instead we found the following unknown MillTypes: ", [
                 'unknownMillTypes' => $millTypes,
             ]);
+
             return;
         }
 
@@ -138,7 +138,7 @@ class ProcessMillMillTypes implements ShouldQueue
          * Actually, we probably need syncWithPivotValues() so we can add timestamps.
          * Yep, just confirmed that sync doesn't update timestamps.
          * syncWithPivotValues() it is!
-         * 
+         *
          * Also, I discovered that sync() doesn't necessarily eliminate existing rows with duplicate ids.
          * If the new ids you pass are all already in the DB and duplicated, sync() doesn't insert new ones.
          * However, because sync() also only deletes ids that aren't in the new list, it doesn't touch the existing duplicates.
@@ -151,6 +151,5 @@ class ProcessMillMillTypes implements ShouldQueue
         //     'foundMillTypes' => $typeIds,
         // ]);
 
-        return;
     }
 }

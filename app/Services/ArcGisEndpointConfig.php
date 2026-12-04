@@ -34,30 +34,30 @@ final class ArcGisEndpointConfig
 
         if (blank($config)) {
             throw new RuntimeException(
-                "ArcGIS endpoint \"{$key}\" is not defined in config/arcgis.php."
+                "ArcGIS endpoint \"{$key}\" is not defined in config/arcgis.php.",
             );
         }
 
         if (blank($config['url'] ?? null)) {
             throw new RuntimeException(
-                "ArcGIS endpoint \"{$key}\" is missing a 'url' value."
+                "ArcGIS endpoint \"{$key}\" is missing a 'url' value.",
             );
         }
 
-        $slug      = $config['slug'] ?? $key;
+        $slug = $config['slug'] ?? $key;
         $timestamp = now()->format(config('arcgis.timestamp_format', 'Y-m-d\TH-i-s'));
 
         return new self(
-            key:            $key,
-            url:            rtrim($config['url'], '/'),
-            description:    $config['description'] ?? $key,
-            disk:           $config['disk'] ?? config('arcgis.default_disk', 'local'),
+            key: $key,
+            url: rtrim($config['url'], '/'),
+            description: $config['description'] ?? $key,
+            disk: $config['disk'] ?? config('arcgis.default_disk', 'local'),
             timeoutSeconds: config('arcgis.timeout', 30),
-            params:         $config['params'] ?? [],
-            mapperClass:    $config['mapper'] ?? null,
-            slug:           $slug,
-            geojsonPath:    $config['geojson'] ?? self::formatFileName($slug, 'geojson', $timestamp),
-            csvPath:        $config['csv']     ?? self::formatFileName($slug, 'csv', $timestamp),
+            params: $config['params'] ?? [],
+            mapperClass: $config['mapper'] ?? null,
+            slug: $slug,
+            geojsonPath: $config['geojson'] ?? self::formatFileName($slug, 'geojson', $timestamp),
+            csvPath: $config['csv'] ?? self::formatFileName($slug, 'csv', $timestamp),
         );
     }
 
@@ -71,7 +71,7 @@ final class ArcGisEndpointConfig
         if (blank($this->mapperClass) || ! class_exists($this->mapperClass)) {
             throw new RuntimeException(
                 "No valid mapper configured for endpoint \"{$this->key}\". "
-                . "Add a 'mapper' key to config/arcgis.php for this endpoint."
+                ."Add a 'mapper' key to config/arcgis.php for this endpoint.",
             );
         }
 
@@ -80,14 +80,14 @@ final class ArcGisEndpointConfig
 
     private static function formatFileName(string $slug, string $extension, string $timestamp): string
     {
-        $pattern    = config('arcgis.file_name_pattern', ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:');
+        $pattern = config('arcgis.file_name_pattern', ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:');
         $exportPath = config('arcgis.export_path', 'arcgis');
 
         return strtr($pattern, [
             ':export_path:' => $exportPath,
-            ':timestamp:'   => $timestamp,
-            ':slug:'        => $slug,
-            ':extension:'   => $extension,
+            ':timestamp:' => $timestamp,
+            ':slug:' => $slug,
+            ':extension:' => $extension,
         ]);
     }
 }

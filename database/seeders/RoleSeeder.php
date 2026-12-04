@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -33,7 +32,7 @@ class RoleSeeder extends Seeder
             $role['updated_at'] = now();
             DB::table('roles')->updateOrInsert(
                 ['name' => $role['name']], // lookup via
-                 $role // values to updateOrInsert
+                $role, // values to updateOrInsert
             );
         }
 

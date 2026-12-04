@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Backpack\PermissionManager\app\Http\Requests\UserStoreCrudRequest;
 use App\Http\Requests\Concerns\ValidatesUserRoles;
+use Backpack\PermissionManager\app\Http\Requests\UserStoreCrudRequest;
 
 class StoreUserRequest extends UserStoreCrudRequest
 {
@@ -36,6 +36,7 @@ class StoreUserRequest extends UserStoreCrudRequest
 
         $rules['roles'] = $this->rolesRules();
         $rules['state_id'] = $this->stateIdRules();
+
         return $rules;
     }
 

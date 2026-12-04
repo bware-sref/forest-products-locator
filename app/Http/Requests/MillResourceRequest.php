@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Exceptions\MillResourceRequestValidationException;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
@@ -28,7 +29,7 @@ class MillResourceRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -76,7 +77,7 @@ class MillResourceRequest extends FormRequest
                 'nullable',
                 // update to use id instead of abbreviation
                 // Rule::exists('states','abbreviation'),
-                Rule::exists('states','id'),
+                Rule::exists('states', 'id'),
             ],
             'county' => [
                 'sometimes',
@@ -109,7 +110,7 @@ class MillResourceRequest extends FormRequest
                 'sometimes',
                 'nullable',
                 'numeric',
-            ]
+            ],
         ];
     }
 
@@ -128,7 +129,6 @@ class MillResourceRequest extends FormRequest
     //     // return parent::failedValidation($validator);
     // }
 
-
     /**
      * This is sort of worthless.
      */
@@ -141,6 +141,5 @@ class MillResourceRequest extends FormRequest
 
     //     return parent::response($validator);
     // }
-
 
 }

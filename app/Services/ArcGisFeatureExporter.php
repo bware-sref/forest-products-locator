@@ -34,8 +34,8 @@ class ArcGisFeatureExporter
         Storage::disk($disk)->put($path, $json);
 
         Log::info('ArcGisFeatureExporter: GeoJSON written', [
-            'path'  => $path,
-            'disk'  => $disk,
+            'path' => $path,
+            'disk' => $disk,
             'count' => $features->count(),
         ]);
     }
@@ -57,12 +57,13 @@ class ArcGisFeatureExporter
                 'path' => $path,
                 'disk' => $disk,
             ]);
+
             return;
         }
 
-        $propertyKeys    = array_keys($features->first()['properties'] ?? []);
+        $propertyKeys = array_keys($features->first()['properties'] ?? []);
         $needsLatAndLong = ! $this->hasLatAndLong($propertyKeys);
-        $headers         = $needsLatAndLong ? [...$propertyKeys, ...self::LAT_LONG_KEYS] : $propertyKeys;
+        $headers = $needsLatAndLong ? [...$propertyKeys, ...self::LAT_LONG_KEYS] : $propertyKeys;
 
         $handle = fopen('php://temp', 'r+');
 
@@ -73,7 +74,7 @@ class ArcGisFeatureExporter
 
             if ($needsLatAndLong) {
                 $coords = $feature['geometry']['coordinates'] ?? [null, null];
-                $row    = [...array_values($row), ...$coords];
+                $row = [...array_values($row), ...$coords];
             }
 
             $row = collect($row)->map(fn ($item) => Str::trim($item ?? ''))->all();
@@ -88,8 +89,8 @@ class ArcGisFeatureExporter
         Storage::disk($disk)->put($path, $csv);
 
         Log::info('ArcGisFeatureExporter: CSV written', [
-            'path'  => $path,
-            'disk'  => $disk,
+            'path' => $path,
+            'disk' => $disk,
             'count' => $features->count(),
         ]);
     }

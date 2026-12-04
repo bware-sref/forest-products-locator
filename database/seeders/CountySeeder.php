@@ -2,12 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
-
 
 class CountySeeder extends Seeder
 {
@@ -46,7 +44,7 @@ class CountySeeder extends Seeder
                     'name' => $county['name'],
                     'state_code' => $county['state_code'],
                 ], // lookup via
-                $county // values to updateOrInsert
+                $county, // values to updateOrInsert
             );
 
             if ($yes) {
@@ -55,7 +53,7 @@ class CountySeeder extends Seeder
                 Log::error(sprintf(
                     'FAILED to updatedOrInserted %s for state %s',
                     $county['name'],
-                    $stateName
+                    $stateName,
                 ));
                 $fails++;
             }
@@ -64,7 +62,7 @@ class CountySeeder extends Seeder
         Log::info(sprintf(
             'CountySeeder done. %d successful, %d failed.',
             $successes,
-            $fails
+            $fails,
         ));
     }
 }

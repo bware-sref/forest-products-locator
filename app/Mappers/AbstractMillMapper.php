@@ -2,6 +2,7 @@
 
 namespace App\Mappers;
 
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -18,15 +19,15 @@ abstract class AbstractMillMapper implements MillMapperInterface
     // -------------------------------------------------------------------------
     /**
      * Abbreviations should not be converted to title case.
-     * These values are used to fix capitalization after applying 
+     * These values are used to fix capitalization after applying
      * title case in blanket fashion.
      * The keys are the search patterns, values the replacements.
      * Searching is case insensitve.
-     * The patterns are escaped with preg_quote($key, '/'), 
+     * The patterns are escaped with preg_quote($key, '/'),
      * then wrapped with \b (word boundary).
      * On second thought, if make them regex patterns, we won't
      * have to rebuild the regexes every time it executes
-     * 
+     *
      * @var array
      */
     public const array TITLE_CASE_FIXES = [
@@ -39,7 +40,6 @@ abstract class AbstractMillMapper implements MillMapperInterface
             'MDF',
         ],
     ];
-
 
     /**
      * Default implementation — import all features.
@@ -91,7 +91,7 @@ abstract class AbstractMillMapper implements MillMapperInterface
             preg_replace(
                 self::TITLE_CASE_FIXES['search'],
                 self::TITLE_CASE_FIXES['replace'],
-                Str::title($cleaned)
+                Str::title($cleaned),
             );
     }
 
@@ -274,7 +274,7 @@ abstract class AbstractMillMapper implements MillMapperInterface
         }
 
         try {
-            return \Carbon\Carbon::createFromTimestampMs((int) $value)->utc()->toDateTimeString();
+            return Carbon::createFromTimestampMs((int) $value)->utc()->toDateTimeString();
         } catch (\Throwable) {
             return null;
         }
@@ -324,8 +324,8 @@ abstract class AbstractMillMapper implements MillMapperInterface
     protected function pipeJoin(array $values): ?string
     {
         $filtered = array_values(array_unique(array_filter(
-            array_map(fn($v) => $this->titleCase($v), $values),
-            fn($v) => $v !== null && $v !== '',
+            array_map(fn ($v) => $this->titleCase($v), $values),
+            fn ($v) => $v !== null && $v !== '',
         )));
 
         return \count($filtered) > 0 ? implode('|', $filtered) : null;
@@ -348,7 +348,7 @@ abstract class AbstractMillMapper implements MillMapperInterface
 
         return array_values(array_filter(
             array_map('trim', explode($delimiter, $value)),
-            fn($v) => $v !== '',
+            fn ($v) => $v !== '',
         ));
     }
 
@@ -407,10 +407,10 @@ abstract class AbstractMillMapper implements MillMapperInterface
      * returned in the $remainder output parameter for storage in
      * extended_attributes.species_type.
      *
-     * @param  string|null  $raw        Raw species string from source data
-     * @param  string|null  &$remainder Set to the raw value when it cannot
-     *                                  be fully resolved; null otherwise
-     * @return array<int, string>       Canonical species values
+     * @param  string|null  $raw  Raw species string from source data
+     * @param  string|null  &$remainder  Set to the raw value when it cannot
+     *                                   be fully resolved; null otherwise
+     * @return array<int, string> Canonical species values
      */
     protected function inferSpecies(?string $raw, ?string &$remainder = null): array
     {
@@ -505,6 +505,7 @@ abstract class AbstractMillMapper implements MillMapperInterface
             // Exact match in species map
             if (isset($speciesMap[$token])) {
                 $resolved[] = $speciesMap[$token];
+
                 continue;
             }
 
@@ -518,7 +519,7 @@ abstract class AbstractMillMapper implements MillMapperInterface
                 }
             }
 
-            if (!$matched) {
+            if (! $matched) {
                 // Could not resolve this token — signal to caller
                 $hasUnresolvable = true;
             }

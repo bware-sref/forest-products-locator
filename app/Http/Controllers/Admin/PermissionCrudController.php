@@ -3,16 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Traits\CrudPermissionTrait;
-use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
-use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\PermissionManager\app\Http\Controllers\PermissionCrudController as BasePermissionCrudController;
-use Illuminate\Http\Request;
 
 class PermissionCrudController extends BasePermissionCrudController
 {
@@ -30,5 +26,4 @@ class PermissionCrudController extends BasePermissionCrudController
         parent::setup();
         $this->setAccessUsingPermissions(); // checks roles.see / roles.edit
     }
-
 }

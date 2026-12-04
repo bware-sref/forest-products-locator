@@ -13,7 +13,7 @@ return [
 
     'default_description' => env(
         'SEO_DEFAULT_DESCRIPTION',
-        'Find sawmills, pulp mills, and other forest product processors near you.'
+        'Find sawmills, pulp mills, and other forest product processors near you.',
     ),
 
     /*

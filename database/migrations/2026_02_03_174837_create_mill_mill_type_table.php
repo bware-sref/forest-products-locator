@@ -35,7 +35,7 @@ return new class extends Migration
                 ->cascadeOnUpdate()
                 ->cascadeOnDelete()
                 ->constrained();
-                
+
             $table->timestamps();
         });
     }

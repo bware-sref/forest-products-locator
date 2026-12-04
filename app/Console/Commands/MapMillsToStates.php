@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Models\County;
 use App\Models\Mill;
 // use App\Models\MillType;
 use App\Models\State;
@@ -33,7 +32,7 @@ class MapMillsToStates extends Command
         /**
          * I'm going about this somewhat backwards.
          * The simplest way to do this is to fetch the states and loop over them
-         * 
+         *
          * then update Mills where state_id null and physical_state = state.abbreviation
          * To limit it further, we can first select the distinct physical_state
          */
@@ -43,8 +42,9 @@ class MapMillsToStates extends Command
             ->count('*');
 
         // if none exist, exit
-        if (empty($millCount) || 1 > $millCount) {
+        if (empty($millCount) || $millCount < 1) {
             $this->info('No Mills found without a State relationship. Exiting.');
+
             return self::SUCCESS;
         }
 
@@ -60,9 +60,9 @@ class MapMillsToStates extends Command
 
         if (empty($millStates)) {
             $this->error(\sprintf('Weird. No mill.physical_state values found despite %d mills without a state_id.', $millCount));
+
             return self::FAILURE;
         }
-        
 
         // fetch states with at least one Mill
         $states = State::query()
@@ -77,8 +77,8 @@ class MapMillsToStates extends Command
                 ->where('physical_state', $state->abbreviation)
                 ->whereNull('state_id', boolean: 'and', not: false)
                 ->update(['state_id' => $state->id]);
-            
-            if (empty($affectedRows) || 1 > $affectedRows) {
+
+            if (empty($affectedRows) || $affectedRows < 1) {
                 $spoztaBeen = Mill::query()
                     ->where('physical_state', $state->abbreviation)
                     ->whereNull('state_id', boolean: 'and', not: false)
@@ -86,8 +86,9 @@ class MapMillsToStates extends Command
                 $this->warn(\sprintf(
                     'No Mills updated for state abbreviation "%s", yet %d have that physical_state and no state_id!?!',
                     $state->abbreviation,
-                    $spoztaBeen
+                    $spoztaBeen,
                 ));
+
                 continue;
             }
 
@@ -96,13 +97,13 @@ class MapMillsToStates extends Command
             $this->info(\sprintf(
                 '%d Mills updated to belong to %s',
                 $affectedRows,
-                $state->name
+                $state->name,
             ));
         }
 
         $this->info(\sprintf(
             'Updated state relationships for %d Mills.',
-            $totalAffected
+            $totalAffected,
         ));
 
         return self::SUCCESS;

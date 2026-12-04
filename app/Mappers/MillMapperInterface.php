@@ -30,12 +30,12 @@ interface MillMapperInterface
      *
      * @param  array<string, mixed>  $feature  Decoded GeoJSON feature:
      *                                         ['type' => 'Feature',
-     *                                          'id' => ...,
-     *                                          'geometry' => [...],
-     *                                          'properties' => [...]]
-     * @return array<string, mixed>  Column => value pairs for the mills table.
-     *                               Keys must match mills column names exactly.
-     *                               Omitted keys are not written (not set to null).
+     *                                         'id' => ...,
+     *                                         'geometry' => [...],
+     *                                         'properties' => [...]]
+     * @return array<string, mixed> Column => value pairs for the mills table.
+     *                              Keys must match mills column names exactly.
+     *                              Omitted keys are not written (not set to null).
      */
     public function map(array $feature): array;
 

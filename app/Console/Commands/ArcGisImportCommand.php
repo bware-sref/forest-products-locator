@@ -35,6 +35,7 @@ class ArcGisImportCommand extends Command
 
         if (blank($endpoint)) {
             $this->error('Please provide an endpoint key. Run with --list to see available endpoints.');
+
             return self::FAILURE;
         }
 
@@ -45,6 +46,7 @@ class ArcGisImportCommand extends Command
 
         if (blank($config)) {
             $this->error("Endpoint \"{$endpoint}\" is not defined in config/arcgis.php.");
+
             return self::FAILURE;
         }
 
@@ -54,6 +56,7 @@ class ArcGisImportCommand extends Command
 
         if (! $state) {
             $this->error("State \"{$stateAbbr}\" not found in the states table.");
+
             return self::FAILURE;
         }
 
@@ -74,6 +77,7 @@ class ArcGisImportCommand extends Command
 
         if (empty($endpoints)) {
             $this->warn('No endpoints configured in config/arcgis.php.');
+
             return self::SUCCESS;
         }
 
@@ -89,9 +93,9 @@ class ArcGisImportCommand extends Command
             }
             $rows[] = [
                 $key,
-                $cfg['slug']       ?? '—',
+                $cfg['slug'] ?? '—',
                 $cfg['description'] ?? '—',
-                $cfg['url']         ?? '—',
+                $cfg['url'] ?? '—',
             ];
         }
 

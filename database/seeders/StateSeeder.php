@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -24,7 +23,7 @@ class StateSeeder extends Seeder
             $state['updated_at'] = now();
             DB::table('states')->updateOrInsert(
                 ['name' => $state['name']], // lookup via
-                 $state // values to updateOrInsert
+                $state, // values to updateOrInsert
             );
         }
     }

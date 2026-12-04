@@ -47,6 +47,7 @@ class UpdateImportProcessedRows implements ShouldQueue
          */
         if (empty($this->mill->import_id)) {
             Log::debug(self::class.": Mill #{$this->mill->id} does not belong to an import. Exiting...");
+
             return;
         }
 

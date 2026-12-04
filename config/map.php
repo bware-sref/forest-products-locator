@@ -1,8 +1,8 @@
 <?php
-/** 
+
+/**
  * configs for the mill map
  */
-
 
 return [
     'center' => [

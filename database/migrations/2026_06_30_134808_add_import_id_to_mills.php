@@ -36,9 +36,9 @@ return new class extends Migration
                 ->noActionOnDelete();
 
             /**
-             * I'm tempted to add other columns that appear in some states' data now, but I'm going to wait until I see more 
+             * I'm tempted to add other columns that appear in some states' data now, but I'm going to wait until I see more
              * data.
-             * 
+             *
              * products - text  (Georgia)
              * by_products  - text  (Georgia)
              * contact_name  - string   (Florida)

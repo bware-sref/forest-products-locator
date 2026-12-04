@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Faq;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class FaqSeederPlain extends Seeder

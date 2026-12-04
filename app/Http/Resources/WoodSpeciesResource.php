@@ -17,6 +17,6 @@ class WoodSpeciesResource extends JsonResource
         // return parent::toArray($request);
         return [
             'name' => $this->name,
-        ];        
+        ];
     }
 }

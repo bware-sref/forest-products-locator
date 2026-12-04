@@ -19,7 +19,7 @@ return new class extends Migration
                 ->nullable(true)
                 ->default(null)
                 ->cascadeOnUpdate();
-            
+
             $table->string('title')
                 ->after('name')
                 ->nullable(true)

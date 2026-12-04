@@ -31,7 +31,7 @@ class StoreContactRequest extends FormRequest
                 'max:255',
                 'nullable',
             ],
-            'email' => [            
+            'email' => [
                 'required',
                 Rule::email()
                     // validate against RFCs
@@ -39,12 +39,12 @@ class StoreContactRequest extends FormRequest
                     // warnings are caused by questionable formatting
                     // e.g., trailing periods, multiple consecutive periods
                     ->rfcCompliant($strict = true)
-                    // verify the email domain has an MX record                    
+                    // verify the email domain has an MX record
                     ->validateMxRecord()
                     // prevent deceptive homographs (look-alike characters)
                     ->preventSpoofing()
                     // validate with filter_var(), allowing some Unicode characters
-                    ->withNativeValidation($allowUnicode = true)
+                    ->withNativeValidation($allowUnicode = true),
             ],
             'subject' => [
                 'string',

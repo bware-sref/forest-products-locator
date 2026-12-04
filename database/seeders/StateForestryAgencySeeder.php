@@ -17,8 +17,8 @@ class StateForestryAgencySeeder extends Seeder
             StateForestryAgency::factory()
                 ->for($state)
                 ->create([
-                    'headline' => $state->name . ' Forestry Commission',
-                    'cta_1_label' => 'Visit the ' . $state->name . ' Forestry Commission',
+                    'headline' => $state->name.' Forestry Commission',
+                    'cta_1_label' => 'Visit the '.$state->name.' Forestry Commission',
                 ]);
         }
     }

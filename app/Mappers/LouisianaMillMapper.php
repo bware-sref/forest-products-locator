@@ -39,7 +39,7 @@ class LouisianaMillMapper extends AbstractMillMapper
             'county_name' => $this->clean($props['Parish'] ?? null),
             'type' => $type,
             'species' => $species,
-        ], fn($v) => $v !== null);
+        ], fn ($v) => $v !== null);
     }
 
     /**

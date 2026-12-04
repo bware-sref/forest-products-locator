@@ -3,11 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRoles;
-use App\Traits\CrudPermissionTrait;
 use App\Http\Requests\StoreUserRequest as StoreRequest;
-use App\Rules\KeepsLastSuperadmin;
 use App\Http\Requests\UpdateUserRequest as UpdateRequest;
+use App\Rules\KeepsLastSuperadmin;
+use App\Traits\CrudPermissionTrait;
 // use Backpack\CRUD\app\Http\Controllers\CrudController;
+use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
 use Backpack\PermissionManager\app\Http\Controllers\UserCrudController as BaseUserCrudController;
@@ -16,23 +22,22 @@ use Override;
 
 /**
  * Class UserCrudController
- * @package App\Http\Controllers\Admin
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ *
+ * @property-read CrudPanel $crud
  */
 class UserCrudController extends BaseUserCrudController
 {
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
     use Concerns\LogsRelationChanges;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation { store as traitStore; }
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation { update as traitUpdate; }
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation { destroy as traitDestroy; }
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-
+    use CreateOperation { store as traitStore; }
     use CrudPermissionTrait;
+    use DeleteOperation { destroy as traitDestroy; }
+    use ListOperation;
+    use ShowOperation;
+    use UpdateOperation { update as traitUpdate; }
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
-     * 
+     *
      * @return void
      */
     public function setup()
@@ -54,7 +59,7 @@ class UserCrudController extends BaseUserCrudController
          * submissions and edits for mills in their states.
          * The docs also propose a very simple "permission level" schema
          * $table.$level indicates list of allowed CRUD ops.
-         * e.g., 
+         * e.g.,
          *      users.edit (where 'edit' allows all ops)
          *      users.see (where 'see' only allows 'list' & 'show')
          * However, now that I've started to embrace that paradigm, I recall that some of our models have additional operations.
@@ -63,7 +68,7 @@ class UserCrudController extends BaseUserCrudController
          * Perhaps we need to define CRUD ops and permission levels on each Model?
          * That seems like it would still allow using the CrudPermissionTrait we just created.
          * Oh well, something for the morrow...
-         * 
+         *
          * The nonsense below is exactly what the CrudPermissionsTrait does.
          */
         // if (backpack_user()->can('users.edit')) {
@@ -123,8 +128,9 @@ class UserCrudController extends BaseUserCrudController
 
     /**
      * Define what happens when the List operation is loaded.
-     * 
+     *
      * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
+     *
      * @return void
      */
     public function setupListOperation()
@@ -143,8 +149,9 @@ class UserCrudController extends BaseUserCrudController
 
     /**
      * Define what happens when the Create operation is loaded.
-     * 
+     *
      * @see https://backpackforlaravel.com/docs/crud-operation-create
+     *
      * @return void
      */
     public function setupCreateOperation()
@@ -165,8 +172,9 @@ class UserCrudController extends BaseUserCrudController
 
     /**
      * Define what happens when the Update operation is loaded.
-     * 
+     *
      * @see https://backpackforlaravel.com/docs/crud-operation-update
+     *
      * @return void
      */
     public function setupUpdateOperation()
@@ -183,7 +191,6 @@ class UserCrudController extends BaseUserCrudController
         /**
          * Laravel 10+ handles password hashing for you.
          */
-
         parent::setupUpdateOperation();
 
         $this->crud->setValidation(UpdateRequest::class);
@@ -220,7 +227,6 @@ class UserCrudController extends BaseUserCrudController
         return $this->logRelationChanges(['roles', 'permissions'], fn () => $this->traitUpdate());
     }
 
-
     #[Override]
     protected function addUserFields()
     {
@@ -240,11 +246,11 @@ class UserCrudController extends BaseUserCrudController
          * It would be better if we could determine if this after the user has submitted
          * the form or not, meaning if this is happening to prepare the form for
          * rendering errors.
-         * So, if the actionMethod is "edit" and this is a GET request (meaning nothing 
+         * So, if the actionMethod is "edit" and this is a GET request (meaning nothing
          * submitted so far), then we should probably clear the password value.
          * Gemini claims that FF is causes the password field to be autopopulated.
          */
-        if ("edit" === $this->crud->getActionMethod() && 'GET' === $this->crud->getRequest()->method()) {
+        if ($this->crud->getActionMethod() === 'edit' && $this->crud->getRequest()->method() === 'GET') {
             // Log::debug("\n".self::class.":addUserFIelds():\n trying to prevent password autopopulation in FF.");
 
             CRUD::field('password')
@@ -256,11 +262,12 @@ class UserCrudController extends BaseUserCrudController
         /**
          * The stuff below this conditional block should only happen if the user can do stuff.
          * So we return if the user can't do stuff instead of adding conditions.
-         */       
+         */
         if (backpack_user()->cant(['permissions.edit', 'roles.edit'])) {
             // Log::debug("\n".self::class.":addUserFIelds():\n user cant p&r");
             CRUD::field('roles,permissions')
                 ->remove();
+
             return;
         }
 
@@ -281,13 +288,12 @@ class UserCrudController extends BaseUserCrudController
 
         /**
          * Okay.
-         * agent_role_name is a hidden field which uses the UserRoles enum to inform the string used by JavaScript 
+         * agent_role_name is a hidden field which uses the UserRoles enum to inform the string used by JavaScript
          * to identify the State Agent checkbox label.
          * is_agent is hidden field containing a boolean string which indicates if the State Agent checkbox is checked.
          * When is_agent contains 'true', state_id becomes a required field.
          * :shrug:
          */
-
         CRUD::field('agent_role_name')
             ->type('hidden')
             ->value(UserRoles::AGENT);

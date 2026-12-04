@@ -56,8 +56,8 @@ class AlabamaMillMapper extends AbstractMillMapper
             'type' => $this->mapType($props['IndSectors'] ?? null),
             'species' => $this->mapSpecies($props),
             'modification_date' => $this->fromUnixMs($props['last_edited_date'] ?? null),
-            'extended_attributes' => !empty($extended) ? $extended : null,
-        ], fn($v) => $v !== null);
+            'extended_attributes' => ! empty($extended) ? $extended : null,
+        ], fn ($v) => $v !== null);
     }
 
     // -------------------------------------------------------------------------
@@ -117,7 +117,7 @@ class AlabamaMillMapper extends AbstractMillMapper
 
             $species = array_merge(
                 $species,
-                $woodTypeMap[trim($rawWoodType)] ?? []
+                $woodTypeMap[trim($rawWoodType)] ?? [],
             );
         }
 

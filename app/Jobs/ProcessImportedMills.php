@@ -11,7 +11,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Collection;
 use Throwable;
 
 class ProcessImportedMills implements ShouldQueue
@@ -30,7 +29,7 @@ class ProcessImportedMills implements ShouldQueue
         public Import $import,
         public bool $allowFailures = false,
     ) {}
-    
+
     /**
      * Execute the job.
      */
@@ -61,8 +60,9 @@ class ProcessImportedMills implements ShouldQueue
             ->where('import_id', $this->import->id)
             ->lazyById();
 
-        if (1 > $mills->count()) {
+        if ($mills->count() < 1) {
             Log::error(self::class." no mills found for import #{$this->import->id}?!?");
+
             return;
         }
 
@@ -85,8 +85,8 @@ class ProcessImportedMills implements ShouldQueue
         $pendingBatch = Bus::batch($jobChains)
             ->before(static function (Batch $batch) use ($importId) {
                 Log::debug(self::class.": Before Batch #{$batch->id} processing Import #{$importId}.");
-            // })->progress(static function (Batch $batch) use ($importId) {
-            //     Log::debug(self::class.": a single job for Batch #{$batch->id} and Import #{$importId} has completed.");
+                // })->progress(static function (Batch $batch) use ($importId) {
+                //     Log::debug(self::class.": a single job for Batch #{$batch->id} and Import #{$importId} has completed.");
             })->then(static function (Batch $batch) use ($importId) {
                 Log::debug(self::class." finished all jobs in Batch #{$batch->id} for Import #{$importId} with no failures.");
             })->catch(static function (Batch $batch, Throwable $e) use ($importId) {

@@ -39,15 +39,15 @@ class FetchArcGisFeatures implements ShouldQueue
     public function handle(): void
     {
         try {
-            $config   = ArcGisEndpointConfig::fromKey($this->endpoint);
+            $config = ArcGisEndpointConfig::fromKey($this->endpoint);
             $features = (new ArcGisFeatureService($config))->fetchAll();
-            $path     = $this->storagePath();
+            $path = $this->storagePath();
 
-            (new ArcGisFeatureExporter())->writeGeoJson($features, $path, $config->disk);
+            (new ArcGisFeatureExporter)->writeGeoJson($features, $path, $config->disk);
 
             $import = Import::create([
-                'state_id'           => $this->stateId,
-                'file_path'          => $path,
+                'state_id' => $this->stateId,
+                'file_path' => $path,
                 /**
                  * original_file_name is now nullable with default null!
                  */
@@ -57,9 +57,9 @@ class FetchArcGisFeatures implements ShouldQueue
                  * I'm curious how all the tests passed if we weren't supplying model when creating the records.
                  */
                 'model' => Mill::class,
-                'api_url'            => $this->buildApiUrl($config),
-                'status'             => ImportStatus::Pending,
-                'total_rows'         => $features->count(),
+                'api_url' => $this->buildApiUrl($config),
+                'status' => ImportStatus::Pending,
+                'total_rows' => $features->count(),
 
                 /**
                  * Should ArcGIS imports always replace the previous data for that state?
@@ -69,17 +69,17 @@ class FetchArcGisFeatures implements ShouldQueue
             ]);
 
             Log::info('FetchArcGisFeaturesJob: fetched and stored features', [
-                'endpoint'  => $this->endpoint,
+                'endpoint' => $this->endpoint,
                 'import_id' => $import->id,
-                'count'     => $features->count(),
-                'path'      => $path,
+                'count' => $features->count(),
+                'path' => $path,
             ]);
 
             ProcessArcGisImport::dispatch($import, $this->endpoint);
         } catch (Throwable $e) {
             Log::error('FetchArcGisFeaturesJob: failed to fetch/save features', [
                 'endpoint' => $this->endpoint,
-                'error'    => $e->getMessage(),
+                'error' => $e->getMessage(),
             ]);
 
             throw $e;
@@ -90,20 +90,20 @@ class FetchArcGisFeatures implements ShouldQueue
 
     private function buildApiUrl(ArcGisEndpointConfig $config): string
     {
-        return $config->url . '/query?' . http_build_query([
-            'where'             => '1=1',
-            'outFields'         => '*',
-            'f'                 => 'geojson',
-            'orderByFields'     => 'OBJECTID',
-            'resultOffset'      => 0,
+        return $config->url.'/query?'.http_build_query([
+            'where' => '1=1',
+            'outFields' => '*',
+            'f' => 'geojson',
+            'orderByFields' => 'OBJECTID',
+            'resultOffset' => 0,
             'resultRecordCount' => 2000,
         ]);
     }
 
     private function storagePath(): string
     {
-        $filename = now()->format('Y-m-d_His') . '_' . $this->endpoint . '.geojson';
+        $filename = now()->format('Y-m-d_His').'_'.$this->endpoint.'.geojson';
 
-        return 'imports/arcgis/' . $this->endpoint . '/' . $filename;
+        return 'imports/arcgis/'.$this->endpoint.'/'.$filename;
     }
 }
