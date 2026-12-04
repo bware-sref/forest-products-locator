@@ -18,7 +18,7 @@ class ProcessMill implements ShouldQueue
      * Create a new job instance.
      */
     public function __construct(
-        public Mill $mill
+        public Mill $mill,
     ) {}
 
     /**
@@ -66,9 +66,9 @@ class ProcessMill implements ShouldQueue
          * This mess needs to be able to work for mills that aren't part of an import.
          * As such, we need to conditionally add the UpdateImportProcessedRows job to the chain
          * because it aborts if the mill has no import_id value.
-         * 
+         *
          * Additionally, we may need an alternative "closer" to finalize un-imported mills.
-         * 
+         *
          * Also, we may not want to geocode Mills from ArcGIS imports unless they don't have an address.
          */
         return [

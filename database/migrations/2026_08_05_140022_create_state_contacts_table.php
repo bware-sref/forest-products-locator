@@ -21,25 +21,25 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('name')
-                ->nullable()    
+                ->nullable()
                 ->default(null);
             $table->string('title')
-                ->nullable()    
+                ->nullable()
                 ->default(null);
             $table->text('address')
-                ->nullable()    
+                ->nullable()
                 ->default(null);
             $table->string('phone')
-                ->nullable()    
+                ->nullable()
                 ->default(null);
             $table->string('email')
-                ->nullable()    
+                ->nullable()
                 ->default(null);
 
             $table->integer('sort_weight')
                 ->default(10)
                 ->comment('small values float; large values sink');
-                
+
             $table->timestamps();
         });
     }

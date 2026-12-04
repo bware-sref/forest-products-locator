@@ -27,8 +27,7 @@ class ProcessMillWoodSpecies implements ShouldQueue
     public function __construct(
         public Mill $mill,
         public bool $allowFailures = false,
-    )
-    {}
+    ) {}
 
     /**
      * Execute the job.
@@ -104,7 +103,7 @@ class ProcessMillWoodSpecies implements ShouldQueue
              */
             $id = array_search(Str::lower($wSpecies), $allWoodSpecies);
 
-            if (false === $id) {
+            if ($id === false) {
                 Log::warning(self::class.": Mill #{$this->mill->id} has an unknown WoodSpecies value: `{$wSpecies}`. Preparing to insert...", [
                     'allWoodSpecies' => $allWoodSpecies,
                 ]);
@@ -132,6 +131,7 @@ class ProcessMillWoodSpecies implements ShouldQueue
             Log::error(self::class.": no valid WoodSpecies found for Mill #{$this->mill->id}. Instead we found the following unknown WoodSpecies: ", [
                 'unknownWoodSpecies' => $woodSpecies,
             ]);
+
             return;
         }
 
@@ -159,8 +159,6 @@ class ProcessMillWoodSpecies implements ShouldQueue
         // Log::debug(self::class." attached {$foundWoodSpeciesCount} WoodSpecies to Mill #{$this->mill->id}.", [
         //     'foundWoodSpecies' => $speciesIds,
         // ]);
-
-        return;
 
         //
     }

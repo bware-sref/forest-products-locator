@@ -222,7 +222,7 @@ final class Chart implements JsonSerializable
             $row = [$label];
             foreach ($this->datasets as $dataset) {
                 $value = $dataset['data'][$i] ?? null;
-                $row[] = null === $value ? '–' : self::format($value).$this->unit;
+                $row[] = $value === null ? '–' : self::format($value).$this->unit;
             }
             $rows[] = $row;
         }

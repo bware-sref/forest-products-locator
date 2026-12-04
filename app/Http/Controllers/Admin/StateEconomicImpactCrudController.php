@@ -3,28 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\StateEconomicImpactRequest;
+use App\Models\StateEconomicImpact;
 use App\Traits\CrudPermissionTrait;
 use App\Traits\FiltersByState;
 use App\Traits\SetsUpForStateAgents;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
+use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 
 /**
  * Class StateEconomicImpactCrudController
- * @package App\Http\Controllers\Admin
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ *
+ * @property-read CrudPanel $crud
  */
 class StateEconomicImpactCrudController extends CrudController
 {
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-
+    use CreateOperation;
     use CrudPermissionTrait;
+    use DeleteOperation;
     use FiltersByState;
+    use ListOperation;
     use SetsUpForStateAgents;
+    use ShowOperation;
+    use UpdateOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -33,8 +39,8 @@ class StateEconomicImpactCrudController extends CrudController
      */
     public function setup()
     {
-        CRUD::setModel(\App\Models\StateEconomicImpact::class);
-        CRUD::setRoute(config('backpack.base.route_prefix') . '/state-economic-impact');
+        CRUD::setModel(StateEconomicImpact::class);
+        CRUD::setRoute(config('backpack.base.route_prefix').'/state-economic-impact');
         CRUD::setEntityNameStrings('economic impact section', 'economic impact sections');
 
         $this->setAccessUsingPermissions();
@@ -45,6 +51,7 @@ class StateEconomicImpactCrudController extends CrudController
      * Define what happens when the List operation is loaded.
      *
      * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
+     *
      * @return void
      */
     protected function setupListOperation()
@@ -53,7 +60,7 @@ class StateEconomicImpactCrudController extends CrudController
             $this->crud->query
                 ->orderBy('state_id', 'asc');
         }
-        
+
         /**
          * DIY filter
          */
@@ -74,6 +81,7 @@ class StateEconomicImpactCrudController extends CrudController
      * Define what happens when the Create operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-create
+     *
      * @return void
      */
     protected function setupCreateOperation()
@@ -116,6 +124,7 @@ class StateEconomicImpactCrudController extends CrudController
      * Define what happens when the Update operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-update
+     *
      * @return void
      */
     protected function setupUpdateOperation()

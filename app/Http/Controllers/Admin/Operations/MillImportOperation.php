@@ -5,29 +5,29 @@ namespace App\Http\Controllers\Admin\Operations;
 use App\Http\Requests\UploadImportFileRequest;
 use App\Imports\MillsCrudImport;
 use App\Models\User;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
+use Backpack\CRUD\app\Library\CrudPanel\Hooks\Facades\LifecycleHook;
 use Backpack\CRUD\app\Library\Widget;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
-use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
-use Backpack\CRUD\app\Library\CrudPanel\Hooks\Facades\LifecycleHook;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Columns\NumberColumn;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Columns\TextColumn;
+use RedSquirrelStudio\LaravelBackpackImportOperation\Exceptions\PrimaryKeyNotFoundException;
+use RedSquirrelStudio\LaravelBackpackImportOperation\ImportOperation;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Imports\CrudImport;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Imports\QueuedCrudImport;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Requests\ImportFileRequest;
-use RedSquirrelStudio\LaravelBackpackImportOperation\Exceptions\PrimaryKeyNotFoundException;
-use RedSquirrelStudio\LaravelBackpackImportOperation\ImportOperation as ImportOperation;
-use Exception;
 
 trait MillImportOperation
 {
@@ -43,10 +43,9 @@ trait MillImportOperation
     /**
      * Define which routes are needed for this operation.
      *
-     * @param string $segment Name of the current entity (singular). Used as first URL segment.
-     * @param string $routeName Prefix of the route name.
-     * @param string $controller Name of the current CrudController.
-     * @return void
+     * @param  string  $segment  Name of the current entity (singular). Used as first URL segment.
+     * @param  string  $routeName  Prefix of the route name.
+     * @param  string  $controller  Name of the current CrudController.
      */
     protected function setupImportRoutes(string $segment, string $routeName, string $controller): void
     {
@@ -61,9 +60,9 @@ trait MillImportOperation
          * Displays the "SelectFile" screen
          * Note that 'uses' points to the 'selectFile' method that this trait adds to the current CrudController.
          */
-        Route::get($segment . '/import', [
-            'as' => $routeName . '.import.selectFile',
-            'uses' => $controller . '@selectFile',
+        Route::get($segment.'/import', [
+            'as' => $routeName.'.import.selectFile',
+            'uses' => $controller.'@selectFile',
             'operation' => 'import',
         ]);
 
@@ -71,9 +70,9 @@ trait MillImportOperation
          * Step 2
          * Catches the POST request from SelectFile
          */
-        Route::post($segment . '/import', [
-            'as' => $routeName . '.import.handleFile',
-            'uses' => $controller . '@handleFile',
+        Route::post($segment.'/import', [
+            'as' => $routeName.'.import.handleFile',
+            'uses' => $controller.'@handleFile',
             'operation' => 'import',
         ]);
 
@@ -81,9 +80,9 @@ trait MillImportOperation
          * Step 3
          * displays the MapFields screen
          */
-        Route::get($segment . '/import/{id}/map', [
-            'as' => $routeName . '.import.mapFields',
-            'uses' => $controller . '@mapFields',
+        Route::get($segment.'/import/{id}/map', [
+            'as' => $routeName.'.import.mapFields',
+            'uses' => $controller.'@mapFields',
             'operation' => 'import',
         ]);
 
@@ -91,9 +90,9 @@ trait MillImportOperation
          * Step 4
          * Catches the POST from MapFields
          */
-        Route::post($segment . '/import/{id}/map', [
-            'as' => $routeName . '.import.handleMapping',
-            'uses' => $controller . '@handleMapping',
+        Route::post($segment.'/import/{id}/map', [
+            'as' => $routeName.'.import.handleMapping',
+            'uses' => $controller.'@handleMapping',
             'operation' => 'import',
         ]);
 
@@ -101,9 +100,9 @@ trait MillImportOperation
          * Step 5
          * Displays the ConfirmImport screen which actually confirms the mapping
          */
-        Route::get($segment . '/import/{id}/confirm', [
-            'as' => $routeName . '.import.confirmImport',
-            'uses' => $controller . '@confirmImport',
+        Route::get($segment.'/import/{id}/confirm', [
+            'as' => $routeName.'.import.confirmImport',
+            'uses' => $controller.'@confirmImport',
             'operation' => 'import',
         ]);
 
@@ -111,18 +110,18 @@ trait MillImportOperation
          * Catches POST from ConfirmImport
          * Runs or Queues the Import
          */
-        Route::post($segment . '/import/{id}/confirm', [
-            'as' => $routeName . '.import.handleImport',
-            'uses' => $controller . '@handleImport',
+        Route::post($segment.'/import/{id}/confirm', [
+            'as' => $routeName.'.import.handleImport',
+            'uses' => $controller.'@handleImport',
             'operation' => 'import',
         ]);
 
         /**
          * Add routes for previewing data
          */
-        Route::get($segment . '/import/{id}/preview', [
-            'as' => $routeName . '.import.preview',
-            'uses' => $controller . '@preview',
+        Route::get($segment.'/import/{id}/preview', [
+            'as' => $routeName.'.import.preview',
+            'uses' => $controller.'@preview',
             'operation' => 'import',
         ]);
 
@@ -136,12 +135,10 @@ trait MillImportOperation
         //     'operation' => 'import',
         // ]);
 
-
     }
 
     /**
      * Add the default settings, buttons, etc that this operation needs.
-     * @return void
      */
     protected function setupImportDefaults(): void
     {
@@ -177,6 +174,7 @@ trait MillImportOperation
 
         /**
          * Just to be clear, this hooks into the CrudController::list() method for the current Controller, e.g., MillCrudController.
+         *
          * @TODO: the import button should only display for users which have mills.import permission!
          */
         LifecycleHook::hookInto('list:before_setup', function () {
@@ -196,9 +194,6 @@ trait MillImportOperation
         });
     }
 
-    /**
-     * @return void
-     */
     protected function setupImportFileUpload(): void
     {
         $this->crud->hasAccessOrFail('import');
@@ -213,16 +208,17 @@ trait MillImportOperation
             'name' => 'file',
             'label' => __('import-operation::import.select_a_file'),
             'type' => 'upload',
-            'hint' => __('import-operation::import.accepted_types') . '. ' .
-                ($this->example_file_url ? '<a target="_blank" download title="' . __('import-operation::import.download_example') . '" href="' . $this->example_file_url . '">' . __('import-operation::import.download_example') . '</a>' : ''),
+            'hint' => __('import-operation::import.accepted_types').'. '.
+                ($this->example_file_url ? '<a target="_blank" download title="'.__('import-operation::import.download_example').'" href="'.$this->example_file_url.'">'.__('import-operation::import.download_example').'</a>' : ''),
         ]);
-        
+
         /**
          * If the user is not a State Agent, add a State selector.
          * If the user is a State Agent, add a State selector but set its value and make it read-only.
          * Either way, we apparently need a State field.
          * We also need a checkbox to indicate if all the state's Mills should be deleted, but we can do that later.
          * Should this be a hidden field for State Agents?
+         *
          * @var User
          */
         $user = backpack_user();
@@ -238,7 +234,7 @@ trait MillImportOperation
          * If the user is a State Agent, we need to make some changes.
          * Rename the select element, disable it, and add a hidden field for state_id instead.
          */
-        if ($user->isStateAgent() && !empty($user->state_id)) {
+        if ($user->isStateAgent() && ! empty($user->state_id)) {
             $state['name'] .= '_display';
             $state['default'] = $user->state_id;
             $state['attributes'] = [
@@ -270,7 +266,6 @@ trait MillImportOperation
 
     /**
      * Disable the user column mapping step of the import
-     * @return void
      */
     // public function disableUserMapping(): void
     // {
@@ -279,7 +274,6 @@ trait MillImportOperation
 
     /**
      * Queue imports to be handled in the background
-     * @return void
      */
     // public function queueImport(): void
     // {
@@ -288,7 +282,6 @@ trait MillImportOperation
 
     /**
      * Delete the spreadsheet file after an import is complete
-     * @return void
      */
     // public function deleteFileAfterImport(): void
     // {
@@ -302,6 +295,7 @@ trait MillImportOperation
 
     /**
      * Remove the need for a primary key, only create models
+     *
      * @return void
      */
     // public function withoutPrimaryKey(): void
@@ -311,7 +305,8 @@ trait MillImportOperation
 
     /**
      * Set a custom import class, this will skip the mapping phase on the front end
-     * @param string $import_class
+     *
+     * @param  string  $import_class
      * @return void
      */
     // public function setImportHandler(string $import_class): void
@@ -320,7 +315,7 @@ trait MillImportOperation
     // }
 
     /**
-     * @param string $url
+     * @param  string  $url
      * @return void
      */
     // public function setExampleFileUrl(string $url): void
@@ -330,7 +325,7 @@ trait MillImportOperation
 
     /**
      * @return View
-     * Return initial view for import file upload
+     *              Return initial view for import file upload
      */
     public function selectFile(): View
     {
@@ -340,7 +335,7 @@ trait MillImportOperation
          * FYI, $this->data comes from CrudController
          */
         $this->data['crud'] = $this->crud;
-        $this->data['title'] = CRUD::getTitle() ?? __('import-operation::import.import') . ' ' . $this->crud->entity_name_plural;
+        $this->data['title'] = CRUD::getTitle() ?? __('import-operation::import.import').' '.$this->crud->entity_name_plural;
 
         /**
          * @var User
@@ -356,9 +351,8 @@ trait MillImportOperation
     }
 
     /**
-     * @return RedirectResponse
      * @throws Exception
-     * Handle saving the import file and redirect to field mapper
+     *                   Handle saving the import file and redirect to field mapper
      */
     public function handleFile(): RedirectResponse
     {
@@ -379,8 +373,9 @@ trait MillImportOperation
             $file_path = $request->file('file')->store($path, $disk);
         } catch (Exception $e) {
             \Alert::add('error',
-                __('import-operation::import.file_upload_problem') . (config('app.env') === 'development') ? $e->getMessage() : ''
+                __('import-operation::import.file_upload_problem').(config('app.env') === 'development') ? $e->getMessage() : '',
             )->flash();
+
             return redirect()->back();
         }
 
@@ -388,7 +383,7 @@ trait MillImportOperation
          * Snag the original file name and add it to the log.
          */
         $originalFileName = $request->file('file')->getClientOriginalName();
-        Log::debug(self::class . '::handleFile(): Uploaded file: ', [
+        Log::debug(self::class.'::handleFile(): Uploaded file: ', [
             'file' => $request->file('file'),
             'originalName' => $originalFileName,
         ]);
@@ -399,10 +394,9 @@ trait MillImportOperation
          * IMO, the getImportPrimaryKey() method should encrapsulate all the mess below so that we can just do
          *  `$model_primary_key = $this->getImportPrimaryKey();`
          * and $model_primary_key will be null if it should be.
-         * 
          */
         $model_primary_key = null;
-        if (!($this->crud->getOperationSetting('disablePrimaryKey', 'import') ?? false)) {
+        if (! ($this->crud->getOperationSetting('disablePrimaryKey', 'import') ?? false)) {
             $model_primary_key = $this->getImportPrimaryKey();
         }
 
@@ -438,9 +432,9 @@ trait MillImportOperation
          * Perhaps if the custom_import_handler is defined, we can attempt to use its
          */
 
-        //If a custom import is set, skip directly to handle the import
+        // If a custom import is set, skip directly to handle the import
         // if (!is_null($this->custom_import_handler)) {
-        if (null !== $this->custom_import_handler) {
+        if ($this->custom_import_handler !== null) {
             // Log::debug('We have a custom_import_handler but we\'re still going to map the fields, dammit!', [
             //     'custom_import_handler' => $this->custom_import_handler,
             // ]);
@@ -477,36 +471,34 @@ trait MillImportOperation
              * If Preview enabled, go there instead.
              */
             if ($this->crud->getOperationSetting('previewData', 'import')) {
-                return redirect($this->crud->route . '/import/' . $log->id . '/preview');
+                return redirect($this->crud->route.'/import/'.$log->id.'/preview');
             }
 
             return $this->handleImport($log->id);
         }
 
-        return redirect($this->crud->route . '/import/' . $log->id . '/map');
+        return redirect($this->crud->route.'/import/'.$log->id.'/map');
     }
 
     /**
-     * @param HeadingRowImport $headingImport
-     * @param int $id
      * @return View|RedirectResponse
-     * Return view for mapping fields to import columns
+     *                               Return view for mapping fields to import columns
      */
     public function mapFields(HeadingRowImport $headingImport, int $id): View|RedirectResponse
     {
         $this->crud->hasAccessOrFail('import');
-        //Find the import log
+        // Find the import log
         $log = $this->getCurrentImportLog($id);
 
         /**
          * If validating the upload fails...
          * validateUploadedFile() would be a better name for the function invoked below.
          */
-        if (!$this->validateImport($log)) {
-            return redirect($this->crud->route . '/import');
+        if (! $this->validateImport($log)) {
+            return redirect($this->crud->route.'/import');
         }
 
-        //Get base level of array if import returns multiple nested arrays for headers
+        // Get base level of array if import returns multiple nested arrays for headers
         $column_headers = Excel::toArray($headingImport, $log->file_path, $log->disk);
         do {
             $column_headers = $column_headers[0];
@@ -519,7 +511,7 @@ trait MillImportOperation
         return view('import-operation::map-fields', [
             // 'autoMap' => $this->getAutoMap($column_headers),
             'crud' => $this->crud,
-            'title' => CRUD::getTitle() ?? __('import-operation::import.import') . ' ' . $this->crud->entity_name_plural,
+            'title' => CRUD::getTitle() ?? __('import-operation::import.import').' '.$this->crud->entity_name_plural,
             'column_headers' => $column_headers,
             'import' => $log,
             'primary_key' => $log->model_primary_key,
@@ -527,12 +519,9 @@ trait MillImportOperation
         ]);
     }
 
-
     /**
-     * @param Request $request
-     * @param int $id
      * @return RedirectResponse
-     * Save mapping configuration to import log and redirect to confirmation screen
+     *                          Save mapping configuration to import log and redirect to confirmation screen
      */
     public function handleMapping(Request $request, int $id): RedirectResponse
     {
@@ -542,9 +531,9 @@ trait MillImportOperation
         $config = [];
         foreach ($this->crud->columns() as $column) {
             // $chosen_heading = $request->get($column['name'] . '__heading');
-            $chosen_heading = $request->input($column['name'] . '__heading');
+            $chosen_heading = $request->input($column['name'].'__heading');
             if ($chosen_heading) {
-                if (!isset($config[$chosen_heading])) {
+                if (! isset($config[$chosen_heading])) {
                     $config[$chosen_heading] = [];
                 }
 
@@ -553,60 +542,59 @@ trait MillImportOperation
         }
 
         if (\count($config) === 0) {
-            return redirect($this->crud->route . '/import/' . $id . '/map')->withErrors([
+            return redirect($this->crud->route.'/import/'.$id.'/map')->withErrors([
                 'import' => __('import-operation::import.please_map_at_least_one'),
             ]);
         }
 
         if (
-            //If primary key is not disabled
-            !($this->crud->getOperationSetting('disablePrimaryKey', 'import') ?? false) &&
-            //And at least one sheet column has not been mapped to the primary key column
+            // If primary key is not disabled
+            ! ($this->crud->getOperationSetting('disablePrimaryKey', 'import') ?? false) &&
+            // And at least one sheet column has not been mapped to the primary key column
             // is_null(collect($config)->filter(function ($items) use ($log) {
             //     return collect($items)->where('name', $log->model_primary_key)->count() > 0;
             // })->first())
-            (null === collect($config)->filter(function ($items) use ($log) {
+            (collect($config)->filter(function ($items) use ($log) {
                 return collect($items)->where('name', $log->model_primary_key)->count() > 0;
-            })->first())
+            })->first() === null)
         ) {
-            //Redirect back to mapper with error
-            return redirect($this->crud->route . '/import/' . $id . '/map')->withErrors([
+            // Redirect back to mapper with error
+            return redirect($this->crud->route.'/import/'.$id.'/map')->withErrors([
                 'import' => __('import-operation::import.please_map_the_primary_key'),
             ]);
         }
 
-        //Check that all columns with the required rule in the set request are present in mapping
+        // Check that all columns with the required rule in the set request are present in mapping
         $required_errors = [];
         $required_columns = $this->getRequiredImportColumns();
         foreach ($required_columns as $required_column) {
             // if (is_null(collect($config)->filter(fn($items) => collect($items)->where('name', $required_column)->count() > 0
             // )->first())) {
-            if (null === (collect($config)->filter(fn($items) => collect($items)->where('name', $required_column)->count() > 0
+            if (null === (collect($config)->filter(fn ($items) => collect($items)->where('name', $required_column)->count() > 0,
             )->first())) {
                 $column_config = collect($this->crud->columns())->where('name', $required_column)->first();
                 $column_label = $column_config ? $column_config['label'] : ucfirst(str_replace(' ', '', $required_column));
 
                 $required_errors[] = [$required_column => __('validation.required', [
-                    'attribute' => $column_label
+                    'attribute' => $column_label,
                 ])];
             }
         }
 
         if (\count($required_errors) > 0) {
-            return redirect($this->crud->route . '/import/' . $id . '/map')->withErrors($required_errors);
+            return redirect($this->crud->route.'/import/'.$id.'/map')->withErrors($required_errors);
         }
 
         $log->config = $config;
         $log->save();
 
-        return redirect($this->crud->route . '/import/' . $id . '/confirm');
+        return redirect($this->crud->route.'/import/'.$id.'/confirm');
     }
 
     /**
-     * @param int $id
      * @return View|RedirectResponse
-     * Show the user their configured import and ask to confirm
-     * 
+     *                               Show the user their configured import and ask to confirm
+     *
      * Show the field mapping and ask to confirm
      */
     public function confirmImport(int $id): View|RedirectResponse
@@ -615,22 +603,21 @@ trait MillImportOperation
 
         $log = $this->getCurrentImportLog($id);
 
-        if (!$this->validateImport($log, true)) {
-            return redirect($this->crud->route . '/import/' . $id . '/map');
+        if (! $this->validateImport($log, true)) {
+            return redirect($this->crud->route.'/import/'.$id.'/map');
         }
 
         return view('import-operation::confirm-import', [
             'crud' => $this->crud,
-            'title' => CRUD::getTitle() ?? __('import-operation::import.import') . ' ' . $this->crud->entity_name_plural,
+            'title' => CRUD::getTitle() ?? __('import-operation::import.import').' '.$this->crud->entity_name_plural,
             'import' => $log,
         ]);
     }
 
     /**
      * Check some shit then initiate the import, either immediately or on the queue.
-     * 
-     * @param int $id
-     * @return RedirectResponse|\Illuminate\Routing\Redirector
+     *
+     * @return RedirectResponse|Redirector
      */
     public function handleImport(int $id): RedirectResponse
     {
@@ -646,8 +633,8 @@ trait MillImportOperation
          */
         // if (!$this->validateImport($log, is_null($this->custom_import_handler))) {
         // or even null coalescence?
-        if (!$this->validateImport($log, null === $this->custom_import_handler)) {
-            return redirect($this->crud->route . '/import/' . $id . '/map');
+        if (! $this->validateImport($log, $this->custom_import_handler === null)) {
+            return redirect($this->crud->route.'/import/'.$id.'/map');
         }
 
         $formRequest = $this->crud->getFormRequest();
@@ -665,9 +652,9 @@ trait MillImportOperation
         $import_should_queue = $this->crud->getOperationSetting('queueImport', 'import') ?? false;
         $import_class = $import_should_queue ? QueuedCrudImport::class : CrudImport::class;
 
-        //Set custom import class if it has been specified
+        // Set custom import class if it has been specified
         // if (!is_null($this->custom_import_handler)) {
-        if (null !== $this->custom_import_handler) {
+        if ($this->custom_import_handler !== null) {
             $import_class = $this->custom_import_handler;
         }
 
@@ -694,7 +681,7 @@ trait MillImportOperation
             // \Alert::add('success', __('import-operation::import.your_import_has_been_processed'))->flash();
             \Alert::add(
                 'success',
-                "Import processed. Inserted {$log->imported_rows} out of {$log->total_rows} total rows in {$deltaT} microseconds."
+                "Import processed. Inserted {$log->imported_rows} out of {$log->total_rows} total rows in {$deltaT} microseconds.",
             )->flash();
         }
 
@@ -703,8 +690,8 @@ trait MillImportOperation
 
     /**
      * This is another thing that will break when we start using a custom ImportLog model...
-     * 
-     * @param int $id
+     *
+     * @param  int  $id
      * @return ImportLog
      */
     // protected function getCurrentImportLog(int $id): ImportLog
@@ -727,8 +714,9 @@ trait MillImportOperation
 
     /**
      * @return string
+     *
      * @throws Exception
-     * Get the model's primary key based on the import config or model setup
+     *                   Get the model's primary key based on the import config or model setup
      */
     // protected function getImportPrimaryKey(): string
     // {
@@ -760,12 +748,8 @@ trait MillImportOperation
 
     /**
      * This poorly-named method actually validates the import_log file upload
-     * 
+     *
      * IMO, this method should be named validateUploadedFile().
-     * 
-     * @param Model $log
-     * @param bool $include_config
-     * @return bool
      */
     protected function validateImport(Model $log, bool $include_config = false): bool
     {
@@ -783,12 +767,12 @@ trait MillImportOperation
             $rules['config'] = 'required|min:1';
         }
         $import_validator = Validator::make($log->toArray(), $rules);
+
         return $import_validator->passes();
     }
 
     /**
      * Inspects the FormRequest class, if there is one, to determine which fields should be marked as required in the mapping.
-     * @return array
      */
     protected function getRequiredImportColumns(): array
     {
@@ -800,14 +784,13 @@ trait MillImportOperation
                 return \in_array('required', explode('|', $rule));
             })->keys()->toArray();
         }
+
         return $required_columns;
     }
 
     /**
      * I don't remember why I thought I needed this method...
      * Handling automap in the view almost seems better because we're already doing a nested loop to populate the select options.
-     * @param array $headings
-     * @return array
      */
     protected function getAutoMap(array $headings): array
     {
@@ -842,14 +825,13 @@ trait MillImportOperation
 
         $this->data['crud'] = $this->crud;
         // $this->data['title'] = ucwords($this->crud->entity_name) . ' Import Preview';
-        $this->data['title'] = 'Import Preview :: ' . ucwords($this->crud->entity_name_plural);
+        $this->data['title'] = 'Import Preview :: '.ucwords($this->crud->entity_name_plural);
 
         $importer = new MillsCrudImport($log->id);
 
         /**
          * If there's a user mapping, we need to use bulkMappedRules instead of bulkRules.
          * IIRC, user mapping is indicated by $log->config being populated.
-         * 
          */
         if (empty($log->config)) {
             $rules = $importer->rules();
@@ -864,7 +846,7 @@ trait MillImportOperation
         /**
          * Okay!
          * Something I hadn't expected is that the imported data is doubly nested, I guess because of sheets.
-         * By doubly nested I mean 
+         * By doubly nested I mean
          * [
          *  0 => [
          *      0 => [
@@ -892,7 +874,6 @@ trait MillImportOperation
              * Instead, it turns out that the view already had a variable named $errors.
              * We'll name ours errorMessages instead.
              */
-
             $this->data['errorMessages'] = $this->formatErrors($validator->errors()->toArray());
             $this->data['errorRows'] = array_keys($this->data['errorMessages']);
         }
@@ -933,6 +914,7 @@ trait MillImportOperation
             $formattedErrors[$index][$field] = $messages[0];
         }
         ksort($formattedErrors, SORT_NUMERIC);
+
         return $formattedErrors;
     }
 
@@ -942,6 +924,7 @@ trait MillImportOperation
         foreach ($this->crud->columns() as $column) {
             $config[$column['name']] = [$column];
         }
+
         return $config;
     }
 }

@@ -5,9 +5,9 @@ namespace App\Jobs;
 use App\Mail\ContactEmail;
 use App\Models\Contact;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class SendContactEmail implements ShouldQueue
 {
@@ -17,9 +17,8 @@ class SendContactEmail implements ShouldQueue
      * Create a new job instance.
      */
     public function __construct(
-        public Contact $contact
-    )
-    {
+        public Contact $contact,
+    ) {
         //
     }
 
@@ -36,6 +35,7 @@ class SendContactEmail implements ShouldQueue
         if (! $sent) {
             Log::debug(\sprintf('Failed to send email for Contact %d. Releasing job to attempt resending later.', $this->contact->id));
             $this->release(10);
+
             return;
         }
 

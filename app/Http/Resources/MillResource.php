@@ -2,10 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Http\Resources\CountyResource;
-use App\Http\Resources\MillTypeResource;
-use App\Http\Resources\StateResource;
-use App\Http\Resources\WoodSpeciesResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,7 +16,7 @@ class MillResource extends JsonResource
     {
         /**
          * try to grab state info before building our array
-         */        
+         */
         $state = $this->whenLoaded('state');
         $county = $this->whenLoaded('county');
         // county comes in as a model object

@@ -24,7 +24,7 @@ class FaqController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'faqs',
                 'Frequently Asked Questions',
-                'Answers to frequently asked questions about the Forest Products Locator.'
+                'Answers to frequently asked questions about the Forest Products Locator.',
             ),
         ]);
     }
@@ -32,7 +32,7 @@ class FaqController extends Controller
     /**
      * I think this was intended to allow linking directly to individual
      * FAQs.
-     * @param Faq $faq
+     *
      * @return void
      */
     public function show(Faq $faq)

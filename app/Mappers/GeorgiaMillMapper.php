@@ -50,8 +50,8 @@ class GeorgiaMillMapper extends AbstractMillMapper
             'type' => $this->mapTypes($props),
             'species' => $this->mapSpecies($props),
             'modification_date' => $this->fromUnixMs($props['EditDate'] ?? null),
-            'extended_attributes' => !empty($extended) ? $extended : null,
-        ], fn($v) => $v !== null);
+            'extended_attributes' => ! empty($extended) ? $extended : null,
+        ], fn ($v) => $v !== null);
     }
 
     // -------------------------------------------------------------------------
@@ -94,11 +94,11 @@ class GeorgiaMillMapper extends AbstractMillMapper
             'Sawmill - Softwood' => ['Sawmill'],
             'Sawmill - Hardwood & Softwood' => ['Sawmill'],
 
-            /**
-             * values that return the same value seem pointless
-             * especially after adding the most sensible fallback I could imagine...
-             * THE RAW VALUE, FFFS!
-             */
+        /**
+         * values that return the same value seem pointless
+         * especially after adding the most sensible fallback I could imagine...
+         * THE RAW VALUE, FFFS!
+         */
             // 'Chip Mill' => ['Chip Mill'],
             // 'Pulp & Paper' => ['Pulp & Paper'],
             // 'OSB' => ['OSB'],
@@ -108,9 +108,9 @@ class GeorgiaMillMapper extends AbstractMillMapper
             // 'Mulch' => ['Mulch'],
             // 'Other' => ['Other'],
 
-            /**
-             * Below are potentially problematic mappings
-             */
+        /**
+         * Below are potentially problematic mappings
+         */
             // 'Pole - Post'                   => ['Post & Pole'],
             // 'Panel & Engineered Wood'       => ['Veneer / Plywood / Panels'],
             // 'Energy Product-wood pellets'   => ['Pellet'],

@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Agent;
 use App\Models\State;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class AgentSeeder extends Seeder

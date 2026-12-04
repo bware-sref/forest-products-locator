@@ -2,35 +2,36 @@
 
 namespace App\Models;
 
-use App\Enums\MillRawImportStatus;
 use App\Enums\ImportSourceType;
+use App\Enums\MillRawImportStatus;
 use App\Enums\PublicationStatus;
 use App\Helpers\Geo;
 use App\Models\Concerns\HasCoordinates;
 use App\Models\Scopes\ApprovedScope;
-use App\Models\State;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Carbon\Carbon;
 use Closure;
-use Illuminate\Support\Str;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
+use Database\Factories\MillFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\hasMany;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Spatie\Sitemap\Contracts\Sitemapable;
 use Spatie\Sitemap\Tags\Url;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * Tag scoping method to prevent false positive syntax errors.
+ *
  * @method static Builder pending()
- * 
+ *
  * TypeScript attribute marks data objects for transformation to TypeScript type for front-end
  *
  * @mixin IdeHelperMill
@@ -39,15 +40,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ScopedBy([ApprovedScope::class])]
 class Mill extends Model implements Sitemapable
 {
-    use CrudTrait;
-    /** @use HasFactory<\Database\Factories\MillFactory> */
-    use HasFactory;
     use Concerns\AuditsChanges;
+
+    use CrudTrait;
+
     use HasCoordinates;
+    /** @use HasFactory<MillFactory> */
+    use HasFactory;
 
     /**
      * These model attributes are mass assignable.
-     * 
+     *
      * @var list<string>
      */
     protected $fillable = [
@@ -129,43 +132,44 @@ class Mill extends Model implements Sitemapable
          */
         // "match_id" => "match_id",
         // "mill_id" => "mill_id",
-        "mill_name" => "mill_name",
-        "latitude" => "latitude",
-        "longitude" => "longitude",
-        "year" => "year",
+        'mill_name' => 'mill_name',
+        'latitude' => 'latitude',
+        'longitude' => 'longitude',
+        'year' => 'year',
         /**
          * I don't remember how this works.
          * I think that we need to change the values for physical_address and mailing_address to point at the raw fields
          * if those are the fields where we want to store the unaltered imported address data
          */
         // "physical_address" => "physical_address",
-        "physical_address" => "raw_physical_address",
-        "physical_city" => "physical_city",
-        "county" => "county_name",
-        "physical_state" => "physical_state",
-        "physical_zip" => "physical_zip",
+        'physical_address' => 'raw_physical_address',
+        'physical_city' => 'physical_city',
+        'county' => 'county_name',
+        'physical_state' => 'physical_state',
+        'physical_zip' => 'physical_zip',
         // "mailing_address" => "mailing_address",
-        "mailing_address" => "raw_mailing_address",
-        "mailing_city" => "mailing_city",
-        "mailing_state" => "mailing_state",
-        "mailing_zip" => "mailing_zip",
-        "telephone" => "telephone",
-        "fax" => "fax",
-        "type" => "type",
-        "species" => "species",
-        "email" => "email",
-        "web_site" => "web_site",
-        "size" => "size",
-        "modification_date" => "modification_date",
+        'mailing_address' => 'raw_mailing_address',
+        'mailing_city' => 'mailing_city',
+        'mailing_state' => 'mailing_state',
+        'mailing_zip' => 'mailing_zip',
+        'telephone' => 'telephone',
+        'fax' => 'fax',
+        'type' => 'type',
+        'species' => 'species',
+        'email' => 'email',
+        'web_site' => 'web_site',
+        'size' => 'size',
+        'modification_date' => 'modification_date',
 
-        /**
-         * Raw address fields should be used above instead of the actual fields.
-         */
+    /**
+     * Raw address fields should be used above instead of the actual fields.
+     */
     ];
 
     /**
      * Physical and mailing addresses are both composed of the following parts, each prefixed with 'physical_' or 'mailing_'
      * accordingly.
+     *
      * @var array
      */
     public const array ADDRESS_PARTS = [
@@ -177,6 +181,7 @@ class Mill extends Model implements Sitemapable
 
     /**
      * Addresses are one of these two types.
+     *
      * @var array
      */
     public const array ADDRESS_TYPES = [
@@ -230,6 +235,7 @@ class Mill extends Model implements Sitemapable
      * They're referenced in so many places (often as an array), it seems silly to always use literals.
      * Added class names as keys to simplify getting them since WoodSpecies doesn't properly transform
      * when run through Str::singular()
+     *
      * @var array
      */
     public const array N_TO_N = [
@@ -240,7 +246,7 @@ class Mill extends Model implements Sitemapable
     /**
      * List of accessors to append to the model's array/JSON form.
      * Accessors with the same name as the underlying attribute do not need to be appended.
-     * 
+     *
      * @var array
      */
     protected $appends = [
@@ -278,7 +284,7 @@ class Mill extends Model implements Sitemapable
      */
     protected function skipsAudit(string $eventName): bool
     {
-        return null !== $this->import_id && PublicationStatus::Pending === $this->status;
+        return $this->import_id !== null && $this->status === PublicationStatus::Pending;
     }
 
     protected static function booted(): void
@@ -291,7 +297,7 @@ class Mill extends Model implements Sitemapable
             /**
              * Now that I think about it, match_id should never be populated here (except maybe when created by a Factory)
              */
-            if (!empty($mill->match_id)) {
+            if (! empty($mill->match_id)) {
                 // Log::debug("Mill '$mill->mill_name' already has match_id: '$mill->match_id'");
                 return;
             }
@@ -310,7 +316,7 @@ class Mill extends Model implements Sitemapable
             $addressChanged = $mill->isDirty(self::GEOCODE_ADDRESS_FIELDS);
             $coordinatesProvided = $mill->isDirty(['latitude', 'longitude']) && $mill->hasLatLng();
 
-            if ($addressChanged && !$coordinatesProvided) {
+            if ($addressChanged && ! $coordinatesProvided) {
                 $mill->needs_geocode = true;
             }
         });
@@ -332,25 +338,23 @@ class Mill extends Model implements Sitemapable
     protected function physicalAddressTwo(): Attribute
     {
         return Attribute::make(
-            get: fn(mixed $value, array $attributes) =>
-                self::buildAddressTwo(
-                    $attributes['physical_city'] ?? '',
-                    // hopefully averting an undefined array key error
-                    $this->state?->abbreviation ?? $attributes['physical_state'] ?? '',
-                    $attributes['physical_zip'] ?? ''
-                )
+            get: fn (mixed $value, array $attributes) => self::buildAddressTwo(
+                $attributes['physical_city'] ?? '',
+                // hopefully averting an undefined array key error
+                $this->state?->abbreviation ?? $attributes['physical_state'] ?? '',
+                $attributes['physical_zip'] ?? '',
+            ),
         );
     }
 
     protected function mailingAddressTwo(): Attribute
     {
         return Attribute::make(
-            get: fn(mixed $value, array $attributes) =>
-                self::buildAddressTwo(
-                    $attributes['mailing_city'] ?? '',
-                    $attributes['mailing_state'] ?? '',
-                    $attributes['mailing_zip'] ?? ''
-                )
+            get: fn (mixed $value, array $attributes) => self::buildAddressTwo(
+                $attributes['mailing_city'] ?? '',
+                $attributes['mailing_state'] ?? '',
+                $attributes['mailing_zip'] ?? '',
+            ),
         );
     }
 
@@ -358,20 +362,18 @@ class Mill extends Model implements Sitemapable
      * Attribute indicating whether the mailing and physical addresses of this Mill are the same.
      * Added to simplify working with the Mill add/edit form schema which contains a pseudo-dummy field
      * with the same name, but in snake_case.
-     * @return Attribute
      */
     protected function mailingAddressSameAsPhysical(): Attribute
     {
         return Attribute::make(
-            get: fn(mixed $value, array $attributes) =>
-                self::doAddressesMatch()
+            get: fn (mixed $value, array $attributes) => self::doAddressesMatch(),
         );
     }
 
     /*****************************************
-     * 
+     *
      * Relationships
-     * 
+     *
      *****************************************/
 
     /**
@@ -384,7 +386,6 @@ class Mill extends Model implements Sitemapable
 
     /**
      * belongsTo County
-     * @return BelongsTo
      */
     public function county(): BelongsTo
     {
@@ -401,7 +402,6 @@ class Mill extends Model implements Sitemapable
 
     /**
      * I don't think we actually use this because so far we haven't been given data with mailing address county in it
-     * 
      */
     public function mailingCounty(): BelongsTo
     {
@@ -462,9 +462,9 @@ class Mill extends Model implements Sitemapable
      * The last Florida file we received is dated 6/30/2026.
      * In future, we could add an additional column modification_date to subsequent Florida files if they are similarly dated.
      * If the files are not dated, we could just use the date of receipt.
-     * 
+     *
      * Defaults to modification_date, then updated_at.
-     * 
+     *
      * @return string|\Illuminate\Support\Carbon|null
      */
     public function lastModified(): Carbon|string|null
@@ -508,10 +508,10 @@ class Mill extends Model implements Sitemapable
         // $parts = array_map(fn ($item) => trim($item, " \n\r\t\v\0,"), compact('city', 'state', 'zip'));
         $parts = array_map(
             // fn ($item) => mb_trim(mb_trim($item), ","),
-            fn($item) => trimp($item, ","),
+            fn ($item) => trimp($item, ','),
             // instead of compact, we could just do [$var1, $varN]
             // compact('city', 'state', 'zip')
-            [$city, $state, $zip]
+            [$city, $state, $zip],
         );
         // undo compact
         // extract($parts);
@@ -521,7 +521,7 @@ class Mill extends Model implements Sitemapable
          * Should probably use string interpolation instead of sprintf.
          * Also, I'm tempted to trim each value before mashing them together.
          * Also also, this method would probably be helpful with comparing addresses, no?
-         * 
+         *
          * @var string
          */
         $address = "{$city}, {$state}  {$zip}";
@@ -538,9 +538,8 @@ class Mill extends Model implements Sitemapable
         // if we just trim twice then we don't have to specify the defaults
         // return trim($address, " \n\r\t\v\0,");
         // return mb_trim(mb_trim($address), ",");
-        return trimp($address, ",");
+        return trimp($address, ',');
     }
-
 
     /**
      * creates and executes a query based on the pre-validated API parameters
@@ -573,7 +572,7 @@ class Mill extends Model implements Sitemapable
          * Proximity fields are only used if all are present.
          * Arguably this should be first (or near first) because it (usually) limits the mills significantly.
          */
-        if (!empty($validated['lat']) && !empty($validated['lng']) && !empty($validated['radius'])) {
+        if (! empty($validated['lat']) && ! empty($validated['lng']) && ! empty($validated['radius'])) {
             /**
              * longitudeDistanceInMilesAtLatitude = 69.17 miles * cos(latitude)
              * make local variables for readability
@@ -609,12 +608,12 @@ class Mill extends Model implements Sitemapable
                         POINT(?, ?)
                     )
                 END <= ?',
-                [$longitude, $latitude, $radius * self::METERS_PER_MILE]
+                [$longitude, $latitude, $radius * self::METERS_PER_MILE],
             );
         }
 
         // add match_id to the fields that get compared to q
-        if (!empty($validated['q'])) {
+        if (! empty($validated['q'])) {
             /**
              * This might need to be whereAny() instead of whereLike() and orWhereLike()...
              * Yes, that seems to be the case.
@@ -627,12 +626,12 @@ class Mill extends Model implements Sitemapable
             $query->whereAny([
                 'mill_name',
                 'match_id',
-            ], 'like', '%' . $validated['q'] . '%');
+            ], 'like', '%'.$validated['q'].'%');
             // $query->whereLike('mill_name', '%' . $validated['q'] . '%')
             //     ->orWhereLike('match_id', '%' .$validated['q'] . '%');
         }
 
-        if (!empty($validated['millType'])) {
+        if (! empty($validated['millType'])) {
             $query->whereHas('millTypes', function (Builder $query) use ($validated) {
                 // update to use id instead of name
                 // prefix id with DB table name to disambiguate!
@@ -640,14 +639,14 @@ class Mill extends Model implements Sitemapable
             });
         }
 
-        if (!empty($validated['woodSpecies'])) {
+        if (! empty($validated['woodSpecies'])) {
             $query->whereHas('woodSpecies', function (Builder $query) use ($validated) {
                 // update to use id instead of name
                 $query->where('wood_species.id', $validated['woodSpecies']);
             });
         }
 
-        if (!empty($validated['state'])) {
+        if (! empty($validated['state'])) {
             /**
              * Trying to remember why I used whereHas() for state instead of just checking the mill.state_id...
              * Is it because I want to return the state as well?
@@ -662,7 +661,7 @@ class Mill extends Model implements Sitemapable
             // });
         }
 
-        if (!empty($validated['county'])) {
+        if (! empty($validated['county'])) {
             /**
              * If it works for state, probably also works for county...
              * Again, keep an eye out for side-effects.
@@ -688,13 +687,15 @@ class Mill extends Model implements Sitemapable
          */
         if (session()->cache()->has('mills')) {
             $mills = session()->cache()->get('mills');
-            Log::debug("found mills in session cache!", ['count' => \count($mills)]);
+            Log::debug('found mills in session cache!', ['count' => \count($mills)]);
+
             return $mills;
         }
 
         if (session()->has('mills')) {
             $mills = session()->get('mills');
             Log::debug('found mills in session', ['count' => \count($mills)]);
+
             return $mills;
         }
 
@@ -709,39 +710,38 @@ class Mill extends Model implements Sitemapable
             'millTypes:id,name',
             'woodSpecies:id,name',
         ])->get([
-                    /**
-                     * We may need to revise this list
-                     */
-                    'id',
-                    'match_id',
-                    'mill_name',
-                    'latitude',
-                    'longitude',
-                    'year',
-                    'physical_address',
-                    'physical_city',
-                    'county_id',
-                    'state_id',
-                    'physical_zip',
-                    'mailing_address',
-                    'mailing_city',
-                    'mailing_county_id',
-                    'mailing_state_id',
-                    'mailing_zip',
-                    'telephone',
-                    'fax',
-                    'email',
-                    'web_site',
-                    'size',
-                    'updated_at',
-                ]);
+            /**
+             * We may need to revise this list
+             */
+            'id',
+            'match_id',
+            'mill_name',
+            'latitude',
+            'longitude',
+            'year',
+            'physical_address',
+            'physical_city',
+            'county_id',
+            'state_id',
+            'physical_zip',
+            'mailing_address',
+            'mailing_city',
+            'mailing_county_id',
+            'mailing_state_id',
+            'mailing_zip',
+            'telephone',
+            'fax',
+            'email',
+            'web_site',
+            'size',
+            'updated_at',
+        ]);
     }
 
     /**
      * Scopes!
      * as indicated by the #[Scope] attribute/decorator
      * Do we need to remove the Global ApprovedScope for pending() to work right?
-     * 
      */
     #[Scope]
     protected function pending(Builder $query): Builder
@@ -765,7 +765,7 @@ class Mill extends Model implements Sitemapable
          * should probably throw an exception here
          */
         if (empty($mill['mill_name'])) {
-            Log::error(self::class . 'makeMatchId(): no mill name?!?', ['mill' => $mill]);
+            Log::error(self::class.'makeMatchId(): no mill name?!?', ['mill' => $mill]);
             // dd($mill);
             // throw new exception
         }
@@ -774,7 +774,7 @@ class Mill extends Model implements Sitemapable
          * shirts!
          * physical_city doesn't always exist at this time
          */
-        $slugWithCity = Str::slug($mill['mill_name'] . ' ' . ($mill['physical_city'] ?? ''));
+        $slugWithCity = Str::slug($mill['mill_name'].' '.($mill['physical_city'] ?? ''));
 
         /**
          * see if there's an exact match
@@ -814,7 +814,7 @@ class Mill extends Model implements Sitemapable
         /**
          * Next simplest version is appending the city
          */
-        if (!$others->contains($slugWithCity)) {
+        if (! $others->contains($slugWithCity)) {
             return $slugWithCity;
         }
 
@@ -822,7 +822,7 @@ class Mill extends Model implements Sitemapable
          * since we've determined slugWithCity is already in there, we can use it as the basis for this slug
          * but we need to find the last one that includes $slugWithCity
          * then add a suffix to that one
-         * 
+         *
          * All the others should already start with $slugWithCity, so this filter is probably pointless...
          */
         $latest = $others->filter(function ($item) use ($slugWithCity) {
@@ -842,7 +842,6 @@ class Mill extends Model implements Sitemapable
         $newSuffix = is_numeric($suffix) ? (int) $suffix : 0;
         $newSuffix += 1;
 
-
         /**
          * it might be as simple as $slugWithCity === $latest?
          */
@@ -856,15 +855,14 @@ class Mill extends Model implements Sitemapable
     /**
      * Join all portions of an address into a single string.
      * Used for geocoding.
-     * 
-     * @param mixed $type = 'physical'
-     * @return string
+     *
+     * @param  mixed  $type  = 'physical'
      */
     public function getRawAddress(?string $type = 'physical'): string
     {
         $type = static::validAddressType($type);
 
-        if (!empty($this->{"raw_{$type}_address"})) {
+        if (! empty($this->{"raw_{$type}_address"})) {
             return $this->{"raw_{$type}_address"};
         }
 
@@ -889,7 +887,7 @@ class Mill extends Model implements Sitemapable
          * No.
          * Let getRawAddress() handle it.
          * Also, we don't need to check the value of $type here either, because getRawAddress() will handle it.
-         * 
+         *
          * This check is insufficient because of states like North Carolina, which do not include addresses.
          * But since we already know the state, rawAddress ends up not empty, but only containing the state.
          * So, this does seem like the right place handle that situation.
@@ -920,7 +918,7 @@ class Mill extends Model implements Sitemapable
             Str::lower($this->mailing_state ?? ''),
         ], '', $addy);
 
-        return !empty($addy);
+        return ! empty($addy);
         // return ! empty($this->getRawAddress($type));
     }
 
@@ -931,15 +929,14 @@ class Mill extends Model implements Sitemapable
      */
     public function hasStreetAddress(): bool
     {
-        return !empty(Str::trim($this->physical_address ?? ''))
-            || !empty(Str::trim($this->raw_physical_address ?? ''));
+        return ! empty(Str::trim($this->physical_address ?? ''))
+            || ! empty(Str::trim($this->raw_physical_address ?? ''));
     }
 
     /**
      * Returns true if this Mill has valid, non-empty values for both latitude and longitude, false otherwise.
      * Valid latitude values are between -90 and 90, inclusive.
      * Valid longitude values are between -180 and 180 inclusive.
-     * @return bool
      */
     public function hasLatLng(): bool
     {
@@ -955,12 +952,14 @@ class Mill extends Model implements Sitemapable
         ) {
             return false;
         }
+
         return true;
     }
 
     /**
      * Returns an array containing the longitude and latitude values for this Mill.
      * The array is keyed by the full field names and ordered so that longitude is first to accomodate geocoding.
+     *
      * @return array{longitude: float|null, latitude: float|null}
      */
     public function lngLat(): array
@@ -998,20 +997,21 @@ class Mill extends Model implements Sitemapable
          */
         $allowedFields = [
             'type',
-            'species'
+            'species',
         ];
 
         /**
          * If this isn't a valid field, just bail silently and without error.
          * Maybe log it :-D
          */
-        if (!\in_array($field, $allowedFields)) {
-            Log::error(self::class . "::getRawList(): invalid field name '{$field}'. Failing silently...");
+        if (! \in_array($field, $allowedFields)) {
+            Log::error(self::class."::getRawList(): invalid field name '{$field}'. Failing silently...");
+
             return [];
         }
 
         /**
-         * We need to do an empty check before passing the value to trim to avoid the warning caused by 
+         * We need to do an empty check before passing the value to trim to avoid the warning caused by
          * passing null to Str::trim().
          * Return empty array if $field is empty.
          */
@@ -1024,7 +1024,7 @@ class Mill extends Model implements Sitemapable
          * We need to replace /\band\b/i at some point.
          * Doing it before trim seems reasonable, but it'll require another empty
          * check after replacing "and" with nothing.
-         * 
+         *
          * Also, if you see your mom this weekend, be sure and tell her
          * "REMEMBER THE SIGIL ($) BEFORE VARIABLE VARIABLE NAMES, YO!"
          */
@@ -1044,7 +1044,7 @@ class Mill extends Model implements Sitemapable
 
         /**
          * get the separator, if any
-         * there's an argument for defining separators and possibly even 
+         * there's an argument for defining separators and possibly even
          * getSeparator() as static members of MillType instead of
          * burying them here
          * Oh right, this is used for WoodSpecies as well.
@@ -1062,10 +1062,10 @@ class Mill extends Model implements Sitemapable
         /**
          * if we found a separator, explode on it and return
          */
-        if (!empty($separator)) {
+        if (! empty($separator)) {
             return array_map(
-                fn($item) => Str::trim($item),
-                explode($separator, $value)
+                fn ($item) => Str::trim($item),
+                explode($separator, $value),
             );
         }
 
@@ -1079,8 +1079,6 @@ class Mill extends Model implements Sitemapable
      * Delete Mills from the specified State which belong to an Import other than the one specified by $importId.
      * Mills in the given State which do not belong to any import should not be deleted.
      *
-     * @param int $importId
-     * @param int $stateId
      * @return bool|int|mixed|null
      */
     public static function deleteOldImports(int $importId, int $stateId): int
@@ -1088,9 +1086,9 @@ class Mill extends Model implements Sitemapable
         /**
          * @suppress PHP1005
          * well that didn't phucking work
-         * back to adding optional parameters that already have default values that aren't properly identified by one of the damn 
+         * back to adding optional parameters that already have default values that aren't properly identified by one of the damn
          * things: Intelephense, Laravel VS Code extension, or barryvhd/ide-helper
-         * 
+         *
          * Doh!
          * We need to use withoutGlobalScope() on this query.
          */
@@ -1112,7 +1110,6 @@ class Mill extends Model implements Sitemapable
      * Update status of all mills with mill.import_id === $importId to 'Approved'.
      * Yes, the nomenclature is inconsistent.
      *
-     * @param int $importId
      * @return bool|int
      */
     public static function publishFromImport(int $importId): bool
@@ -1131,10 +1128,6 @@ class Mill extends Model implements Sitemapable
 
     /**
      * Scopes a Mill query to limit results to the specified $state.
-     *
-     * @param Builder $query
-     * @param int|string $state
-     * @return Builder
      */
     #[Scope]
     protected function byState(Builder $query, int|string $state): Builder
@@ -1142,7 +1135,7 @@ class Mill extends Model implements Sitemapable
         /**
          * $state might be a numeric string
          */
-        if (false === filter_var($state, FILTER_VALIDATE_INT)) {
+        if (filter_var($state, FILTER_VALIDATE_INT) === false) {
             return $query->where('physical_state', $state);
             // return;
         }
@@ -1152,10 +1145,6 @@ class Mill extends Model implements Sitemapable
 
     /**
      * Scopes a Mill query to limit results to the specified $importId.
-     *
-     * @param Builder $query
-     * @param int $importId
-     * @return Builder
      */
     #[Scope]
     protected function byImport(Builder $query, int $importId): Builder
@@ -1165,11 +1154,9 @@ class Mill extends Model implements Sitemapable
 
     /**
      * Returns address fields of the kind specified by $type as a single string.
-     * Similar to getRawAddress() 
+     * Similar to getRawAddress()
      *
-     * @param mixed $type
-     * @param string $glue
-     * @return string
+     * @param  mixed  $type
      */
     public function addressToString(?string $type = 'physical', string $glue = ' '): string
     {
@@ -1179,35 +1166,36 @@ class Mill extends Model implements Sitemapable
         // we also need to return now if the whole thing is empty
         // we can also double trim instead of specifying the defaults + ,
         $addy = array_map(
-            fn($item) => trimp($item, ','),
-            array_filter($this->only($fieldNames))
+            fn ($item) => trimp($item, ','),
+            array_filter($this->only($fieldNames)),
         );
         // instead of empty check we could just return the result of array_reduce()
         if (empty($addy)) {
             return '';
         }
 
-        return join($glue, $addy);
+        return implode($glue, $addy);
     }
 
     /**
      * Returns an array containing all field names which compose the specified address type.
      * E.g., $type = 'physical', yields ['physical_street', 'physical_city', ...].
      *
-     * @param mixed $type
+     * @param  mixed  $type
      * @return string[]
      */
     public static function getAddressTypePartNames(?string $type = 'physical'): array
     {
         $type = static::validAddressType($type);
+
         /**
          * Doh!
          * I just realized that this will fail to include state_id and mailing_state_id because they deviate from the pattern.
          * However, those fields are contained in Mill::STATE_FIELDS
          */
         return array_map(
-            fn($item) => "{$type}_{$item}",
-            self::ADDRESS_PARTS
+            fn ($item) => "{$type}_{$item}",
+            self::ADDRESS_PARTS,
         );
     }
 
@@ -1215,7 +1203,7 @@ class Mill extends Model implements Sitemapable
      * Validates $type as being one of those specified in Mill::ADDRESS_TYPE.
      * If $type is not a specified address type, returns the first element of Mill::ADDRESS_TYPE.
      *
-     * @param mixed $type
+     * @param  mixed  $type
      * @return mixed|string|null
      */
     public static function validAddressType(?string $type): string
@@ -1226,26 +1214,24 @@ class Mill extends Model implements Sitemapable
     /**
      * Returns true if physical and mailing addresses are equal.
      * Trims and converts fields to lowercase before comparison.
-     * 
+     *
      * We might consider one or more additional cases as equivalent or not, depending.
      * 1. When only one address is included, they are effectively the same for practical purposes.
-     * 
-     * @return bool
      */
     public function doAddressesMatch(): bool
     {
         /**
          * @var Closure
-         * make a callable to use with array_map
+         *              make a callable to use with array_map
          */
-        $fn = fn($item) => Str::lower(self::addressToString($item));
+        $fn = fn ($item) => Str::lower(self::addressToString($item));
         $addresses = array_map(
             // fn ($item) => self::addressToString($item),
             // modern callable syntax?!?
             // Hint: Convert to callable syntax
             // self::addressToString(...),
             $fn(...),
-            self::ADDRESS_TYPES
+            self::ADDRESS_TYPES,
         );
 
         // destructuring is what it meant
@@ -1268,9 +1254,6 @@ class Mill extends Model implements Sitemapable
      * The two we currently use/need are only_id and id_name
      * id => pluck('id')
      * id:name => pluck('name', 'id')
-     *
-     * @param string $relationFormat
-     * @return array
      */
     public function onlyFormFields(string $relationFormat = 'id', ?array $except = []): array
     {
@@ -1295,11 +1278,10 @@ class Mill extends Model implements Sitemapable
          * We could add another argument that controls how the relationship values are formatted?
          * Maybe...
          * If we're going to make this a pass-through, we should probably not format the relationship arrays here.
-         * But then we have to pass through two parameters, which is fine, but that still doesn't answer how we 
+         * But then we have to pass through two parameters, which is fine, but that still doesn't answer how we
          * should handle the formatting argument.
          * Probably we only want two options for formatting relationships.
          */
-
         foreach (self::N_TO_N as $key) {
             $camel = Str::camel($key);
             $mill[$key] = $this->$camel
@@ -1332,8 +1314,6 @@ class Mill extends Model implements Sitemapable
      * And really, the other method should probably actually just invoke this one.
      * Except that the other method handles relationships differently because it has an actual Mill object to work
      * with.
-     * @param Mill|array $data
-     * @return array
      */
     public static function filterFormFields(Mill|array $data, ?string $relationFormat = 'id', ?array $except = []): array
     {
@@ -1370,18 +1350,21 @@ class Mill extends Model implements Sitemapable
             /**
              * just jam it in the middle there
              */
-            if ('id:name' === $relationFormat) {
+            if ($relationFormat === 'id:name') {
                 $data[$key] = collect($data[$key])->pluck('name', 'id')->toArray();
+
                 continue;
-            } else if ('name' === $relationFormat) {
+            } elseif ($relationFormat === 'name') {
                 $data[$key] = collect($data[$key])->pluck('name')->toArray();
+
                 continue;
-            } else if ('id' === $relationFormat) {
+            } elseif ($relationFormat === 'id') {
                 /**
                  * Keep this usage of sort() because the default sort is by name so this one sorts ids.
                  * Capisce?
                  */
                 $data[$key] = collect($data[$key])->pluck('id')->sort()->toArray();
+
                 continue;
             }
             /**
@@ -1403,7 +1386,7 @@ class Mill extends Model implements Sitemapable
         /**
          * reorderKeys will repopulate anything we've already removed that's part of FORM_FIELDS so we need to
          * prefilter that fucker.
-         * But we need to use array_diff() instead of collection->except() because FORM_FIELDS is not an 
+         * But we need to use array_diff() instead of collection->except() because FORM_FIELDS is not an
          * associative array!!!
          */
         $newOrder = array_diff(self::FORM_FIELDS, $except);
@@ -1473,8 +1456,9 @@ class Mill extends Model implements Sitemapable
             /**
              * Skip anything not in FORM_FIELDS
              */
-            if (!\in_array($k, self::FORM_FIELDS)) {
+            if (! \in_array($k, self::FORM_FIELDS)) {
                 unset($dirty[$k]);
+
                 continue;
             }
 
@@ -1492,6 +1476,7 @@ class Mill extends Model implements Sitemapable
                 //     "original[{$k}]" => $original[$k],
                 // ]);
                 unset($dirty[$k]);
+
                 continue;
             }
 
@@ -1506,12 +1491,12 @@ class Mill extends Model implements Sitemapable
                 /**
                  * Keep the n-to-n relationship fields or else they'll get removed during the save process.
                  */
-                if (!\in_array($k, self::N_TO_N)) {
+                if (! \in_array($k, self::N_TO_N)) {
                     unset($dirty[$k]);
                 }
+
                 continue;
             }
-
 
             /**
              * If we made it this far, we have a diff!
@@ -1543,7 +1528,7 @@ class Mill extends Model implements Sitemapable
     }
 
     /**
-     * Infers the original source of this Mill based on the presence of 
+     * Infers the original source of this Mill based on the presence of
      * import table foreign keys.
      *
      * @return string
@@ -1554,10 +1539,11 @@ class Mill extends Model implements Sitemapable
          * It seems better to not explicitly interact with the other tables if we can help it.
          * Also, it seems better to act on presence before absence.
          */
-        if (!empty($this->import_id)) {
-            if (!empty($this->mill_raw_import_id)) {
+        if (! empty($this->import_id)) {
+            if (! empty($this->mill_raw_import_id)) {
                 return ImportSourceType::Arcgis;
             }
+
             return ImportSourceType::Spreadsheet;
         }
 
@@ -1566,17 +1552,17 @@ class Mill extends Model implements Sitemapable
 
     public function isArcGis(): bool
     {
-        return ImportSourceType::Arcgis === $this->pedigree();
+        return $this->pedigree() === ImportSourceType::Arcgis;
     }
 
     public function isSpreadsheet(): bool
     {
-        return ImportSourceType::Spreadsheet === $this->pedigree();
+        return $this->pedigree() === ImportSourceType::Spreadsheet;
     }
 
     public function isUserSubmitted(): bool
     {
-        return ImportSourceType::User === $this->pedigree();
+        return $this->pedigree() === ImportSourceType::User;
     }
 
     public function isPending(): bool

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Admin\Concerns;
 
 use App\Support\RelationChanges;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 
 /**
  * For CRUD controllers whose forms save many-to-many relations: logs what changed in them (RelationChanges).
  *
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ * @property-read CrudPanel $crud
  */
 trait LogsRelationChanges
 {

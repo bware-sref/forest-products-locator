@@ -3,19 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Traits\CrudPermissionTrait;
-use Backpack\CRUD\app\Http\Controllers\CrudController;
 use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
 use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
-use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\PermissionManager\app\Http\Controllers\RoleCrudController as BaseRoleCrudController;
-use Illuminate\Http\Request;
 
 class RoleCrudController extends BaseRoleCrudController
 {
+    use Concerns\LogsRelationChanges;
     //
     // use CreateOperation;
     // use CrudPermissionTrait;
@@ -24,7 +21,6 @@ class RoleCrudController extends BaseRoleCrudController
     // use ShowOperation;
     // use UpdateOperation;
     use CrudPermissionTrait;
-    use Concerns\LogsRelationChanges;
 
     public function setup()
     {
@@ -41,5 +37,4 @@ class RoleCrudController extends BaseRoleCrudController
     {
         return $this->logRelationChanges(['permissions'], fn () => parent::update());
     }
-
 }

@@ -2,12 +2,9 @@
 
 namespace App\Http\Requests;
 
-use App\Enums\PublicationStatus;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 
 use function Symfony\Component\Clock\now;
 
@@ -25,7 +22,7 @@ class StoreMillRequest extends AbstractMillRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -51,7 +48,7 @@ class StoreMillRequest extends AbstractMillRequest
              * Oh yeah.
              */
             // if and when approved, we can consider changing the match_id to a cleaner slug, but for now, let's just ensure uniqueness by appending a suffix based on the number of existing mills with the same base slug.
-            'match_id' => Str::slug($this->input('mill_name')) . '-' . Carbon::now()->timestamp,
+            'match_id' => Str::slug($this->input('mill_name')).'-'.Carbon::now()->timestamp,
         ]);
     }
 }

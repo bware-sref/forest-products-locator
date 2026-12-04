@@ -31,9 +31,9 @@ class DatabaseSeeder extends Seeder
             StateEconomicImpactSeeder::class,
             StateForestryAgencySeeder::class,
             StateAssistanceCategorySeeder::class,
-            /**
-             * Assistance links seeded by StateAssistanceCategorySeeder
-             */
+        /**
+         * Assistance links seeded by StateAssistanceCategorySeeder
+         */
             // StateAssistanceLinkSeeder::class,
         ]);
     }

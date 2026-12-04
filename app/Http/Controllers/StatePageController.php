@@ -56,9 +56,9 @@ class StatePageController extends Controller
             : "Forest industry information, contacts, and resources for {$state->name}.";
 
         return Inertia::render('state-page', [
-            'pageTitle' => $state->name . ' Forest Products',
+            'pageTitle' => $state->name.' Forest Products',
             'pageSeo' => [
-                'title' => $state->name . ' Forest Products',
+                'title' => $state->name.' Forest Products',
                 'description' => $description,
             ],
             'state' => $state,

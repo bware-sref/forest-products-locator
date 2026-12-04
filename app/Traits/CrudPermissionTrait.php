@@ -2,14 +2,13 @@
 
 namespace App\Traits;
 
-use Illuminate\Support\Facades\Log;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 
 trait CrudPermissionTrait
 {
     // if we change these to properties, and class which uses them modifies the values, are the values changed for all classes using the trait?
 
-    // all CRUD operations    
+    // all CRUD operations
     // corresponds to 'edit' in permission levels
     public const array EDIT_OPERATIONS = [
         'list',
@@ -34,8 +33,6 @@ trait CrudPermissionTrait
 
     /**
      * Set CRUD access using Spatie Permissions defined for the logged-in user.
-     * 
-     * @return void
      */
     public function setAccessUsingPermissions(): void
     {
@@ -52,7 +49,7 @@ trait CrudPermissionTrait
         $user = backpack_user();
 
         // bail without allowing anything if no user
-        if (!$user) {
+        if (! $user) {
             return;
         }
 

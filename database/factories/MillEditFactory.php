@@ -105,7 +105,7 @@ class MillEditFactory extends Factory
 
         return match (true) {
             $mill instanceof Mill => $mill,
-            null === $mill => null,
+            $mill === null => null,
             default => Mill::withoutGlobalScopes()->find($mill),
         };
     }

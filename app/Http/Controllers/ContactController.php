@@ -9,13 +9,15 @@ use App\Models\Contact;
 use App\Models\PageSeo;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
+use Inertia\Response;
 use Spatie\Honeypot\Honeypot;
 
 class ContactController extends Controller
 {
     /**
      * This action should more properly be named "create" rather than "index".
-     * @return \Inertia\Response
+     *
+     * @return Response
      */
     public function index(Honeypot $honeypot)
     {
@@ -24,7 +26,7 @@ class ContactController extends Controller
             'pageSeo' => PageSeo::resolve(
                 'contact',
                 'Contact',
-                'Get in touch with the Forest Products Locator team.'
+                'Get in touch with the Forest Products Locator team.',
             ),
             'honeypot' => $honeypot,
         ]);
@@ -35,7 +37,7 @@ class ContactController extends Controller
         // do stuff
         $data = $request->validated();
         Log::debug("\n".self::class."::store():\nContact form submission: \n", [
-            "\nvalidated\n" => $data
+            "\nvalidated\n" => $data,
         ]);
 
         /**
@@ -44,7 +46,7 @@ class ContactController extends Controller
         $contact = Contact::create($data);
 
         if (empty($contact)) {
-            $msg = "An error occurred while sending your message. Please try again later.";
+            $msg = 'An error occurred while sending your message. Please try again later.';
             Log::error("\n".self::class."::store(): {$msg}", [
                 "\nvalidated form data:\n" => $data,
             ]);
@@ -52,6 +54,7 @@ class ContactController extends Controller
                 'type' => 'error',
                 'message' => $msg,
             ]);
+
             return to_route('contacts.create');
         }
 

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Faq;
-use App\Models\FaqCategory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -11,7 +10,7 @@ use Illuminate\Support\Str;
  * The site's real FAQs, from docs/content/faqs-without-categories.md.
  * Answers are written in Markdown here and stored as HTML, the same as the admin's rich text editor saves them.
  *
- * Safe to run again: FAQs by question, so it updates them rather than adding copies. Edits made in the admin to 
+ * Safe to run again: FAQs by question, so it updates them rather than adding copies. Edits made in the admin to
  * those FAQs are overwritten; FAQs and categories it doesn't know about are left alone.
  */
 class FaqSeeder extends Seeder

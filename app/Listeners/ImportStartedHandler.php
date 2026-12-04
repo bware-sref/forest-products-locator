@@ -2,8 +2,6 @@
 
 namespace App\Listeners;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Events\ImportStartedEvent as ImportStarted;
 

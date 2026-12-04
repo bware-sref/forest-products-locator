@@ -27,7 +27,7 @@ class MapMillsToMillTypes extends Command
 
     /**
      * How many errors is too many?
-     * 
+     *
      * @var int
      */
     protected $maxErrors = 10;
@@ -41,7 +41,6 @@ class MapMillsToMillTypes extends Command
          * This one can't help but be iterative.
          * Which makes it a good candidate for queued jobs...
          */
-
         $millCount = Mill::doesntHave('millTypes')->count();
         $totalMills = Mill::all()->count();
 
@@ -53,11 +52,11 @@ class MapMillsToMillTypes extends Command
         $this->info(\sprintf(
             '%d mills without mill type out of %d total mills.',
             $millCount,
-            $totalMills
+            $totalMills,
         ));
 
         $millTypes = MillType::all()->keyBy('name')->toArray();
-        
+
         $audit = [
             'success' => 0,
             'fail' => 0,
@@ -78,10 +77,11 @@ class MapMillsToMillTypes extends Command
                         $msg = \sprintf(
                             'Mill #%d (%s) has an empty type field!',
                             $mill->id,
-                            $mill->mill_name
+                            $mill->mill_name,
                         );
                         $this->warn($msg);
                         Log::warning($msg);
+
                         continue;
                     }
 
@@ -93,7 +93,7 @@ class MapMillsToMillTypes extends Command
                         $mill->mill_name,
                         \count($type),
                         // $mill->type
-                        implode(', ', $type)
+                        implode(', ', $type),
                     ));
 
                     foreach ($type as $t) {
@@ -103,7 +103,7 @@ class MapMillsToMillTypes extends Command
                                 'Mill #%d (%s) has an unknown mill type: "%s"',
                                 $mill->id,
                                 $mill->mill_name,
-                                $t
+                                $t,
                             );
                             throw new Exception($msg);
                         }
@@ -111,7 +111,6 @@ class MapMillsToMillTypes extends Command
                         /**
                          * InteractsWithPivotTable::attach() does not return anything!
                          */
-                        
                         $mill->millTypes()->attach($millTypes[$t]['id'], ['created_at' => now(), 'updated_at' => now()]);
 
                         // log and output successes
@@ -120,7 +119,7 @@ class MapMillsToMillTypes extends Command
                             $millTypes[$t]['id'],
                             $t,
                             $mill->id,
-                            $mill->name
+                            $mill->name,
                         );
                         $this->info($msg);
                         Log::info($msg);
@@ -141,8 +140,9 @@ class MapMillsToMillTypes extends Command
                     $msg = \sprintf(
                         'Too many errors to continue: %d of %d.',
                         $audit['fail'],
-                        $this->maxErrors
+                        $this->maxErrors,
                     );
+
                     return false;
                 }
             }

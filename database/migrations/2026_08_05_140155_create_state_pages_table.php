@@ -51,7 +51,6 @@ return new class extends Migration
                 ->nullable()
                 ->default(null);
 
-
             $table->timestamps();
         });
     }

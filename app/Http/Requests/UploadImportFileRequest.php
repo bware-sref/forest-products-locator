@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use RedSquirrelStudio\LaravelBackpackImportOperation\Requests\ImportFileRequest;
 
 class UploadImportFileRequest extends ImportFileRequest
@@ -25,14 +24,13 @@ class UploadImportFileRequest extends ImportFileRequest
     {
         /**
          * We could get the parent rules and remove stuff... or we could just copy what they do and change it.
-         * 
          */
         // $rules = parent::rules();
         return [
             'file' => [
                 'required',
                 'file',
-                'mimetypes:'. implode(',', [
+                'mimetypes:'.implode(',', [
                     // XLS, which we don't want.
                     // 'application/vnd.ms-excel',
                     // 'application/msexcel',
@@ -49,7 +47,7 @@ class UploadImportFileRequest extends ImportFileRequest
             /**
              * Add our additional fields
              */
-            'state_id'=> [
+            'state_id' => [
                 'integer',
                 'nullable',
             ],

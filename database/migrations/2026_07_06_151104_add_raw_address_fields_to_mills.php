@@ -23,7 +23,7 @@ return new class extends Migration
                 ->after('physical_zip')
                 ->nullable(true)
                 ->default(null);
-            
+
             // let's see if reapplying the Enum to an enum field has the desired result
             // indeed it does, once we also apply the change() method :-D
             // however, this is a serious pain in the ass since we now have to do this for all models that use PublicationStatus

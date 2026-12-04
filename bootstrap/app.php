@@ -16,9 +16,9 @@ use Spatie\Honeypot\ProtectAgainstSpam;
  * storage content no matter who created it. Set before anything writes to
  * disk, and here specifically since this file is loaded by both
  * public/index.php and artisan.
- * 
+ *
  * We want directories to end up with 775.
- * umask($mask) does logical AND on and $mask and 0777 to determine what 
+ * umask($mask) does logical AND on and $mask and 0777 to determine what
  * permissions to remove.
  * E.g., (0002 & 0777) = 0002, yielding 775 permissions.
  * Also, remember that in PHP, a leading 0 on an integer indicates that the
@@ -67,15 +67,15 @@ return Application::configure(basePath: dirname(__DIR__))
             ProtectAgainstSpam::class,
         ]);
 
-    	// specify trusted proxies!
-	    // we have to use the booted() method if we want to store proxy IPs in a env config because
-    	// the configs haven't been loaded yet when this executes.
+        // specify trusted proxies!
+        // we have to use the booted() method if we want to store proxy IPs in a env config because
+        // the configs haven't been loaded yet when this executes.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->booted(function (Application $app): void {
-	    // specify IPs of trusted proxies, if there are any
-    	if (! empty(config('app.trust_proxies'))) {
-	        TrustProxies::at(config('app.trust_proxies'));
-    	}
+        // specify IPs of trusted proxies, if there are any
+        if (! empty(config('app.trust_proxies'))) {
+            TrustProxies::at(config('app.trust_proxies'));
+        }
     })->create();

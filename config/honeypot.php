@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Responders\InertiaSpamResponder;
+use Spatie\Honeypot\SpamProtection;
 use Spatie\Honeypot\SpamResponder\BlankPageResponder;
 
 return [
@@ -49,7 +51,7 @@ return [
      * `Spatie\Honeypot\SpamResponder\SpamResponder`
      */
     // 'respond_to_spam_with' => BlankPageResponder::class,
-    'respond_to_spam_with' => App\Http\Responders\InertiaSpamResponder::class,
+    'respond_to_spam_with' => InertiaSpamResponder::class,
 
     /*
      * When activated, requests will be checked if honeypot fields are missing,
@@ -63,7 +65,7 @@ return [
      * rules for a request. In most cases, you shouldn't change
      * this value.
      */
-    'spam_protection' => \Spatie\Honeypot\SpamProtection::class,
+    'spam_protection' => SpamProtection::class,
 
     /*
      * When enabled, the honeypot fields will be hidden using a style tag

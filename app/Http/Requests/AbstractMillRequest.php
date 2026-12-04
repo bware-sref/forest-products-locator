@@ -3,13 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Enums\PublicationStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-
-use function Symfony\Component\Clock\now;
 
 abstract class AbstractMillRequest extends FormRequest
 {
@@ -25,7 +23,7 @@ abstract class AbstractMillRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -44,7 +42,7 @@ abstract class AbstractMillRequest extends FormRequest
              *  - if we reject duplicate names, we prevent multiple submissions for the same mill, which is good, but we also prevent submissions for mills that share a name with an existing mill, which is bad.
              */
             // 'mill_name'=> 'required|string|unique:mills,mill_name|max:255',
-            'mill_name'=> 'required|string|min:2|max:255',
+            'mill_name' => 'required|string|min:2|max:255',
             /**
              * match_id can be created with slugify
              * still needs to be unique
@@ -105,7 +103,7 @@ abstract class AbstractMillRequest extends FormRequest
                 'max:255',
             ],
 
-            // +1 (123) 456-7890 <- 17 characters            
+            // +1 (123) 456-7890 <- 17 characters
             'telephone' => [
                 'string',
                 'nullable',
@@ -114,7 +112,7 @@ abstract class AbstractMillRequest extends FormRequest
             ],
 
             // telephone_2
-            // +1 (123) 456-7890 <- 17 characters            
+            // +1 (123) 456-7890 <- 17 characters
             'telephone_2' => [
                 'string',
                 'nullable',
@@ -134,9 +132,9 @@ abstract class AbstractMillRequest extends FormRequest
                 Rule::email()
                     ->rfcCompliant(strict: true) // check for strict RFC c
                     // preventSpoofing() requires PHP intl extension, which we may not have
-                    ->preventSpoofing() // prevent sneaky, lookalike Unicode characters
-                    // validateMxRecord() requires PHP intl extension
-                    // we may only want to do this for capturing submitter's email
+                    ->preventSpoofing(), // prevent sneaky, lookalike Unicode characters
+                // validateMxRecord() requires PHP intl extension
+                // we may only want to do this for capturing submitter's email
             ],
 
             // email_2
@@ -145,11 +143,10 @@ abstract class AbstractMillRequest extends FormRequest
                 Rule::email()
                     ->rfcCompliant(strict: true) // check for strict RFC c
                     // preventSpoofing() requires PHP intl extension, which we may not have
-                    ->preventSpoofing() // prevent sneaky, lookalike Unicode characters
-                    // validateMxRecord() requires PHP intl extension
-                    // we may only want to do this for capturing submitter's email
+                    ->preventSpoofing(), // prevent sneaky, lookalike Unicode characters
+                // validateMxRecord() requires PHP intl extension
+                // we may only want to do this for capturing submitter's email
             ],
-
 
             /**
              * only allow URLs with http or https protocol
@@ -178,6 +175,7 @@ abstract class AbstractMillRequest extends FormRequest
 
             /**
              * @tada: add millTypes array
+             *
              * @tada: add woodSpecies array
              */
             'mill_types' => 'array|nullable',
@@ -193,12 +191,11 @@ abstract class AbstractMillRequest extends FormRequest
                 'required',
                 Rule::email()
                     ->rfcCompliant(strict: true) // check for strict RFC compliance
-                    ->preventSpoofing() // prevent sneaky, lookalike Unicode characters
+                    ->preventSpoofing(), // prevent sneaky, lookalike Unicode characters
             ],
 
         ];
     }
-
 
     protected function prepareForValidation(): void
     {
@@ -210,7 +207,6 @@ abstract class AbstractMillRequest extends FormRequest
 
         // Log::debug('Data after merging additional fields in prepareForValidation(): ', $this->all());
     }
-
 
     protected function mergeSubmitterIp(): void
     {
@@ -228,12 +224,12 @@ abstract class AbstractMillRequest extends FormRequest
 
     protected function handleMailingAddress(): void
     {
-        if ($this->input('mailing_address_same_as_physical') && 
-            (!empty($this->input('physical_address')) || 
-                !empty($this->input('physical_city')) || 
+        if ($this->input('mailing_address_same_as_physical') &&
+            (! empty($this->input('physical_address')) ||
+                ! empty($this->input('physical_city')) ||
                 // state_id is required, so we can assume it's not empty if the validation passed, but we'll check it anyway
-                !empty($this->input('state_id')) || 
-                !empty($this->input('physical_zip'))
+                ! empty($this->input('state_id')) ||
+                ! empty($this->input('physical_zip'))
             )) {
             // Log::debug('mailing_address_same_as_physical is true, copying physical address fields to mailing address fields');
             $this->merge([
@@ -261,21 +257,21 @@ abstract class AbstractMillRequest extends FormRequest
      */
     // protected function passedValidation(): void
     // {
-        // Log::debug('Running passedValidation() to flesh out data', $this->all());
-        // $this->replace([
-        //     'submitter_ip' => $this->ip(),
-        //     'status' => PublicationStatus::Pending->value,
-        //     'match_id' => Str::slug($this->mill_name),
-        // ]);
+    // Log::debug('Running passedValidation() to flesh out data', $this->all());
+    // $this->replace([
+    //     'submitter_ip' => $this->ip(),
+    //     'status' => PublicationStatus::Pending->value,
+    //     'match_id' => Str::slug($this->mill_name),
+    // ]);
 
-        // if mailing and physical addresses are the same, copy physical address fields to mailing address fields
-        // if ($this->input('mailing_address_same_as_physical')) {
-        //     $this->replace([
-        //         'mailing_address' => $this->input('physical_address'),
-        //         'mailing_city' => $this->input('physical_city'),
-        //         'mailing_state_id' => $this->input('state_id'),
-        //         'mailing_zip' => $this->input('physical_zip'),
-        //     ]);
-        // }
+    // if mailing and physical addresses are the same, copy physical address fields to mailing address fields
+    // if ($this->input('mailing_address_same_as_physical')) {
+    //     $this->replace([
+    //         'mailing_address' => $this->input('physical_address'),
+    //         'mailing_city' => $this->input('physical_city'),
+    //         'mailing_state_id' => $this->input('state_id'),
+    //         'mailing_zip' => $this->input('physical_zip'),
+    //     ]);
+    // }
     // }
 }

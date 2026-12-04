@@ -65,7 +65,7 @@ final class SubmissionStats
             $changes = $edit->proposed_changes['changes'] ?? [];
             $diff = $edit->proposed_changes['diff'] ?? [];
             $status = $edit->status instanceof PublicationStatus ? $edit->status : PublicationStatus::tryFrom((string) $edit->status);
-            $reviewedAt = PublicationStatus::Pending === $status ? null : ($edit->reviewed_at ?? $edit->updated_at);
+            $reviewedAt = $status === PublicationStatus::Pending ? null : ($edit->reviewed_at ?? $edit->updated_at);
 
             return (object) [
                 'id' => $edit->id,
@@ -145,7 +145,7 @@ final class SubmissionStats
             $buckets[$label] = $pending->filter(function ($row) use ($days, $previous) {
                 $age = $row->created_at?->diffInDays(now()) ?? 0;
 
-                return (null === $previous || $age >= $previous) && (null === $days || $age < $days);
+                return ($previous === null || $age >= $previous) && ($days === null || $age < $days);
             })->count();
             $previous = $days;
         }

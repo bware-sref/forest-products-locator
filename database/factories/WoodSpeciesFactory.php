@@ -2,22 +2,22 @@
 
 namespace Database\Factories;
 
+use App\Models\WoodSpecies;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\File;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\WoodSpecies>
+ * @extends Factory<WoodSpecies>
  */
 class WoodSpeciesFactory extends Factory
 {
-
     private static ?array $species = null;
 
     private static function species(): array
     {
         return self::$species ??= json_decode(
             File::get(database_path('data/getMillSpecies.json')),
-            true
+            true,
         )['species'];
     }
 

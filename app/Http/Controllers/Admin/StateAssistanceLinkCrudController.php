@@ -2,33 +2,39 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\StateAssistanceLinkRequest;
 use App\Models\State;
 use App\Models\StateAssistanceCategory;
-use App\Http\Requests\StateAssistanceLinkRequest;
+use App\Models\StateAssistanceLink;
 use App\Traits\CrudPermissionTrait;
 use App\Traits\FiltersByState;
 use App\Traits\SetsUpForStateAgents;
 use Backpack\CRUD\app\Http\Controllers\CrudController;
+use Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
+use Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
+use Backpack\CRUD\app\Library\CrudPanel\CrudPanel;
 use Backpack\CRUD\app\Library\CrudPanel\CrudPanelFacade as CRUD;
 use Backpack\CRUD\app\Library\Widget;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Class StateAssistanceLinkCrudController
- * @package App\Http\Controllers\Admin
- * @property-read \Backpack\CRUD\app\Library\CrudPanel\CrudPanel $crud
+ *
+ * @property-read CrudPanel $crud
  */
 class StateAssistanceLinkCrudController extends CrudController
 {
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ListOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\CreateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\UpdateOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\DeleteOperation;
-    use \Backpack\CRUD\app\Http\Controllers\Operations\ShowOperation;
-
+    use CreateOperation;
     use CrudPermissionTrait;
+    use DeleteOperation;
     use FiltersByState;
+    use ListOperation;
     use SetsUpForStateAgents;
+    use ShowOperation;
+    use UpdateOperation;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -37,8 +43,8 @@ class StateAssistanceLinkCrudController extends CrudController
      */
     public function setup()
     {
-        CRUD::setModel(\App\Models\StateAssistanceLink::class);
-        CRUD::setRoute(config('backpack.base.route_prefix') . '/state-assistance-link');
+        CRUD::setModel(StateAssistanceLink::class);
+        CRUD::setRoute(config('backpack.base.route_prefix').'/state-assistance-link');
         CRUD::setEntityNameStrings('state assistance link', 'state assistance links');
 
         $this->setAccessUsingPermissions();
@@ -49,6 +55,7 @@ class StateAssistanceLinkCrudController extends CrudController
      * Define what happens when the List operation is loaded.
      *
      * @see  https://backpackforlaravel.com/docs/crud-operation-list-entries
+     *
      * @return void
      */
     protected function setupListOperation()
@@ -56,17 +63,17 @@ class StateAssistanceLinkCrudController extends CrudController
         // avoid N+1s from the state_name model_function column below
         $this->crud->query->with('category.state');
 
-        if (!$this->crud->getRequest()->has('order')) {
+        if (! $this->crud->getRequest()->has('order')) {
             $this->crud->query
                 ->orderBy(
                     StateAssistanceCategory::select('state_id')
                         ->whereColumn('state_assistance_categories.id', 'state_assistance_links.state_assistance_category_id'),
-                    'asc'
+                    'asc',
                 )
                 ->orderBy(
                     StateAssistanceCategory::select('sort_weight')
                         ->whereColumn('state_assistance_categories.id', 'state_assistance_links.state_assistance_category_id'),
-                    'asc'
+                    'asc',
                 )
 
                 ->orderBy('sort_weight', 'asc');
@@ -103,6 +110,7 @@ class StateAssistanceLinkCrudController extends CrudController
      * Define what happens when the Create operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-create
+     *
      * @return void
      */
     protected function setupCreateOperation()
@@ -119,7 +127,7 @@ class StateAssistanceLinkCrudController extends CrudController
             ->default(request('state_assistance_category_id'))
             // groups/orders options by state so the (already state-prefixed) labels
             // read as contiguous per-state blocks instead of being interleaved
-            ->options(fn($query) => $query->orderBy('state_id', 'asc')->orderBy('sort_weight', 'asc')->get());
+            ->options(fn ($query) => $query->orderBy('state_id', 'asc')->orderBy('sort_weight', 'asc')->get());
 
         CRUD::field('label')
             ->label('Label')
@@ -140,6 +148,7 @@ class StateAssistanceLinkCrudController extends CrudController
      * Define what happens when the Update operation is loaded.
      *
      * @see https://backpackforlaravel.com/docs/crud-operation-update
+     *
      * @return void
      */
     protected function setupUpdateOperation()
@@ -150,9 +159,6 @@ class StateAssistanceLinkCrudController extends CrudController
     /**
      * Adds a subquery to allow filtering by state_id on the related StateAssistanceCategory model.
      * Overrides the trait method from FiltersByState.
-     * 
-     * @param Builder $query
-     * @return Builder
      */
     public function applyStateFilterQuery(Builder $query): Builder
     {
@@ -169,7 +175,7 @@ class StateAssistanceLinkCrudController extends CrudController
      */
     protected function scopeToAgentState(Builder $query, int $stateId): void
     {
-        $query->whereHas('category', fn($query) => $query->where('state_id', $stateId));
+        $query->whereHas('category', fn ($query) => $query->where('state_id', $stateId));
     }
 
     /**
@@ -178,7 +184,7 @@ class StateAssistanceLinkCrudController extends CrudController
     protected function limitAgentStateField(int $stateId): void
     {
         CRUD::field('state_assistance_category_id')
-            ->options(fn($query) => $query->where('state_id', $stateId)->orderBy('sort_weight', 'asc')->get());
+            ->options(fn ($query) => $query->where('state_id', $stateId)->orderBy('sort_weight', 'asc')->get());
     }
 
     /**
@@ -191,9 +197,8 @@ class StateAssistanceLinkCrudController extends CrudController
 
         abort_if(
             $categoryId !== null
-            && !StateAssistanceCategory::whereKey($categoryId)->where('state_id', $stateId)->exists(),
-            403
+            && ! StateAssistanceCategory::whereKey($categoryId)->where('state_id', $stateId)->exists(),
+            403,
         );
     }
-
 }

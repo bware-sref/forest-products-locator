@@ -31,6 +31,7 @@ class ArcGisExportCommand extends Command
 
         if (empty($endpoints)) {
             $this->error('No endpoints are configured in config/arcgis.php.');
+
             return self::FAILURE;
         }
 
@@ -40,6 +41,7 @@ class ArcGisExportCommand extends Command
             if (empty(config("arcgis.endpoints.{$key}.url"))) {
                 $this->newLine();
                 $this->warn("Endpoint config '{$key}' does not have a URL defined. Skipping...");
+
                 continue;
             }
             $failed += $this->exportEndpoint($key) ? 0 : 1;
@@ -48,11 +50,13 @@ class ArcGisExportCommand extends Command
         if ($failed > 0) {
             $this->newLine();
             $this->error("{$failed} endpoint(s) failed. See logs for details.");
+
             return self::FAILURE;
         }
 
         $this->newLine();
         $this->info('All exports completed successfully.');
+
         return self::SUCCESS;
     }
 
@@ -67,8 +71,8 @@ class ArcGisExportCommand extends Command
      */
     private function resolveEndpoints(): array
     {
-        $argument  = $this->argument('endpoint');
-        $all       = array_keys(config('arcgis.endpoints', []));
+        $argument = $this->argument('endpoint');
+        $all = array_keys(config('arcgis.endpoints', []));
 
         if (blank($argument)) {
             return $all;
@@ -77,6 +81,7 @@ class ArcGisExportCommand extends Command
         if (! \in_array($argument, $all, strict: true)) {
             $this->error("Endpoint \"{$argument}\" is not defined in config/arcgis.php.");
             $this->line('Run <comment>php artisan arcgis:export --list</comment> to see available endpoints.');
+
             return [];
         }
 
@@ -86,6 +91,7 @@ class ArcGisExportCommand extends Command
         $url = config("arcgis.endpoints.{$argument}.url", '');
         if (empty($url)) {
             $this->error("Endpoint \"{$argument}\" does not have a URL defined in config/arcgis.php.");
+
             return [];
         }
 
@@ -111,15 +117,17 @@ class ArcGisExportCommand extends Command
             $this->line(" → <info>{$features->count()} features</info>");
 
             $this->output->write('  Writing GeoJSON + CSV');
-            (new ArcGisFeatureExporter())->writeAll($features, $config->geojsonPath, $config->csvPath, $config->disk);
+            (new ArcGisFeatureExporter)->writeAll($features, $config->geojsonPath, $config->csvPath, $config->disk);
             $this->line(' → <info>done</info>');
 
             $this->line("  <fg=green>✓ {$key} exported successfully.</>");
+
             return true;
 
         } catch (Throwable $e) {
             $this->newLine();
             $this->error("  Failed to export \"{$key}\": {$e->getMessage()}");
+
             return false;
         }
     }
@@ -133,6 +141,7 @@ class ArcGisExportCommand extends Command
 
         if (empty($endpoints)) {
             $this->warn('No endpoints configured in config/arcgis.php.');
+
             return self::SUCCESS;
         }
 

@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('counties', function (Blueprint $table) {
             $table->id();
 
-            $table->string('name'); // e.g., Clarke 
+            $table->string('name'); // e.g., Clarke
             $table->string('type')
                 ->nullable(true)
                 ->default(null); // e.g. county, parish, municipalio
@@ -35,7 +35,6 @@ return new class extends Migration
             $table->string('state_code')
                 ->nullable(true)
                 ->default(null);
-            
 
             /**
              * one of the datasources I found has lat/lng coordinates as well as boundary polygons
@@ -57,12 +56,12 @@ return new class extends Migration
             $table->string('geo_shape')
                 ->nullable(true)
                 ->default(null);
-            
+
             /**
              * the data I found includes fips_code and gnis_code
-             * don't know if they'll be useful to us but easy enough to include 
+             * don't know if they'll be useful to us but easy enough to include
              * them.
-             * fips_code and gnis_code need to be strings because they can have 
+             * fips_code and gnis_code need to be strings because they can have
              * leading zeros.
              */
             // Federal Information Processing Standards
@@ -78,7 +77,7 @@ return new class extends Migration
                 ->cascadeOnUpdate()
                 ->cacadeOnDelete()
                 ->constrained();
-                
+
             $table->timestamps();
         });
     }

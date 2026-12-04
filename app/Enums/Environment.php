@@ -12,7 +12,7 @@ enum Environment: string
      */
     case Development = 'development';
     case Local = 'local';
-    case QA = 'qa';    
+    case QA = 'qa';
     case Production = 'production';
     case Staging = 'staging';
     case Testing = 'testing';
@@ -23,5 +23,6 @@ enum Environment: string
      * Aliasing Dev and Prod since they're commonly used.
      */
     public const Dev = self::Development;
+
     public const Prod = self::Production;
 }

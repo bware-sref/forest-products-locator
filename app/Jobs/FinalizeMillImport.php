@@ -8,7 +8,6 @@ use App\Models\Mill;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\User;
 use App\Support\ActivitySource;
-use Illuminate\Bus\Batch;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -50,7 +49,7 @@ class FinalizeMillImport implements ShouldQueue
          */
         DB::transaction(function () {
             $removed = [];
-            if (null !== $this->stateId && $this->deleteFromState) {
+            if ($this->stateId !== null && $this->deleteFromState) {
                 // kept for the activity log: the delete is one bulk query, so the mills aren't logged one by one
                 $removed = Mill::oldImports($this->importId, $this->stateId)->pluck('mill_name', 'id')->all();
                 $howManyDeletes = Mill::deleteOldImports($this->importId, $this->stateId);

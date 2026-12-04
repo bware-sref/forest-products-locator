@@ -5,7 +5,6 @@ namespace App\Mail;
 use App\Jobs\Concerns\SendsMailFromMultipleEnvironments;
 use App\Models\MillEdit;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Attachment;
@@ -22,7 +21,7 @@ class MillAddNotification extends Mailable
      * Create a new message instance.
      */
     public function __construct(
-        protected MillEdit $millEdit
+        protected MillEdit $millEdit,
     ) {
         //
     }
@@ -41,7 +40,7 @@ class MillAddNotification extends Mailable
             subject: $subject,
             replyTo: [
                 $addy,
-            ]
+            ],
         );
     }
 
@@ -69,7 +68,7 @@ class MillAddNotification extends Mailable
                 'ip' => $this->millEdit->submitter_ip,
                 'now' => now(),
                 'url' => route('mill-edits.show', ['mill_edit' => $this->millEdit]),
-            ]
+            ],
         );
     }
 

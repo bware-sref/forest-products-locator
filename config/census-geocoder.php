@@ -1,4 +1,5 @@
 <?php
+
 /**
  * config/census-geocoder.php
  *

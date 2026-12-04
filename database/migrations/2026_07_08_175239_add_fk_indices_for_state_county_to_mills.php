@@ -35,7 +35,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             /**
-             * We probably want to index more columns, 
+             * We probably want to index more columns,
              * e.g., mill_name, lat & long, physical_address, etc.
              * But we can do that in another migration. :-D
              */

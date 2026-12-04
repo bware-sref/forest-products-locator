@@ -23,9 +23,9 @@ return new class extends Migration
                 ->default(null);
             $table->integer('sort_weight')
                 ->default(10);
-            
+
             $table->enum('status', PublicationStatus::cases())
-                ->default(PublicationStatus::Pending);            
+                ->default(PublicationStatus::Pending);
 
             // I'm debating added a user_id field to this model.
             // and also considering adding timestamps for published_at and maybe unpublished_at

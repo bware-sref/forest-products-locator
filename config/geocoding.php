@@ -1,4 +1,5 @@
 <?php
+
 /**
  * config/geocoding.php
  */
@@ -27,12 +28,12 @@ return [
 
     /**
      * Bias Position
-     * 
+     *
      * Bias Position is the position that location search results should be close to.
      * This should reduce the sort of weirdness I encountered when searching "120 lakeshore" and the results were in Canada.
-     * 
+     *
      * OMG, I gotta go doody.
-     * 
+     *
      * Anyway, when included in an Amazon Location Service API request, it's formatted as an array ordered as [X,Y],
      * meaning [longitude, latitude] rather than how they're typical ordered in layperson speech.
      * X, Y is apparently old hat for the geospatial folks, not just because they're spatial, but because they're geospatial. :-D
@@ -44,13 +45,13 @@ return [
      * The north western corner of Oklahoma is about 36.99° N, but the northern tip of Virginia is at 39.36° N, so 40.
      * The southern tip of Texas is about 25.86° N but Key West is only about 24.57° N, so 24.
      * Remember, it doesn't need to insanely precise, just enough to minimize results that are way off.
-     * 
+     *
      * ((-107 - -75) / 2) + -75 = -91.0
      * ((40 - 24) / 2) + 24 = 32.0
      * I can't remember if adding .0 actually makes PHP treat it as a float or not.
-     * 
+     *
      * Also, should this be our default map center?
-     * 
+     *
      * I waffled between using long names versus x & y.
      * Look what won!
      */
@@ -68,7 +69,7 @@ return [
      *
      * Specify countries with ISO-3166-1 alpha-2 (two-letter) or alpha-3 (guess) codes.
      * https://en.wikipedia.org/wiki/List_of_ISO_3166_country_codes#Current_ISO_3166_country_codes
-     * 
+     *
      * Valid PlaceType values are in Amazon docs.
      * This application is probably only interested in PointAddress, PointOfInterest, and InterpolatedAddress, in that order.
      */

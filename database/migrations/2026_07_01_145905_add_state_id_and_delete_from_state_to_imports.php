@@ -23,10 +23,10 @@ return new class extends Migration
                 ->noActionOnDelete();
 
             $table->boolean('delete_from_state')
-                ->after('state_id')                
+                ->after('state_id')
                 ->default(false)
                 ->comment('Should any existing mills in this state be deleted?');
-            
+
             /**
              * To differentiate between processed rows and imported rows!
              */

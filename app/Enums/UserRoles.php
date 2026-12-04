@@ -13,11 +13,11 @@ enum UserRoles: string
 
     public function label(): string
     {
-        return match($this) {
-            static::SUPER => 'Superadmins',
-            static::ADMIN => 'Administrators',
-            static::EDITOR => 'Editors',
-            static::AGENT => 'State Agents',
+        return match ($this) {
+            self::SUPER => 'Superadmins',
+            self::ADMIN => 'Administrators',
+            self::EDITOR => 'Editors',
+            self::AGENT => 'State Agents',
         };
     }
 }

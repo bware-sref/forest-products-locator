@@ -3,10 +3,11 @@
 namespace App\Http\Requests;
 
 use App\Enums\PublicationStatus;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 use function Symfony\Component\Clock\now;
@@ -28,7 +29,7 @@ class ImportMillRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -41,7 +42,7 @@ class ImportMillRequest extends FormRequest
              *  - we could still use unique here ensure that no new mills are submitted with duplicate names
              *  - if we reject duplicate names, we prevent multiple submissions for the same mill, which is good, but we also prevent submissions for mills that share a name with an existing mill, which is bad.
              */
-            'mill_name'=> 'required|string|min:2|max:255',
+            'mill_name' => 'required|string|min:2|max:255',
 
             /**
              * match_id can be created with slugify
@@ -72,7 +73,7 @@ class ImportMillRequest extends FormRequest
             // 'state_id' => 'required|numeric|exists:states,id',
 
             // regex for zip? 12345-6789
-            'physical_zip' => 'string|nullable|max:10|regex:/^\d{5}(-\d{4})?$/',            
+            'physical_zip' => 'string|nullable|max:10|regex:/^\d{5}(-\d{4})?$/',
 
             /**
              * latitude and longitude can be filled via reverse geolookup
@@ -105,8 +106,8 @@ class ImportMillRequest extends FormRequest
             // regex for zip?
             'mailing_zip' => 'string|nullable|max:10|regex:/^\d{5}(-\d{4})?$/',
 
-            // +1 (123) 456-7890 <- 17 characters            
-            'telephone' => 'string|nullable|max:17', //|regex:/^\+?1?(\s*[\-\.]\s*|\s+)?\(?[2-9][0-9]{2}\)?(\s*[\-\.]\s*|\s+)?[0-9]{3}(\s*[\-\.]\s*|\s+)?[0-9]{4}$/',
+            // +1 (123) 456-7890 <- 17 characters
+            'telephone' => 'string|nullable|max:17', // |regex:/^\+?1?(\s*[\-\.]\s*|\s+)?\(?[2-9][0-9]{2}\)?(\s*[\-\.]\s*|\s+)?[0-9]{3}(\s*[\-\.]\s*|\s+)?[0-9]{4}$/',
 
             'fax' => 'string|nullable|max:17', // |regex:/^\+?1?(\s*[\-\.]\s*|\s+)?\(?[2-9][0-9]{2}\)?(\s*[\-\.]\s*|\s+)?[0-9]{3}(\s*[\-\.]\s*|\s+)?[0-9]{4}$/',
 
@@ -137,6 +138,7 @@ class ImportMillRequest extends FormRequest
 
             /**
              * @tada: add millTypes array
+             *
              * @tada: add woodSpecies array
              */
             // 'mill_types' => 'array|nullable',
@@ -150,9 +152,9 @@ class ImportMillRequest extends FormRequest
 
             'modification_date' => 'string|nullable',
 
-            /**
-             * @tada: add submitter_email
-             */
+        /**
+         * @tada: add submitter_email
+         */
             // 'submitter_email' => [
             //     Rule::email()
             //         ->rfcCompliant(strict: true) // check for strict RFC compliance
@@ -164,7 +166,7 @@ class ImportMillRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        Log::debug('Running ImportMillRequest::prepareForValidation() with data: ', ['data'=> $this->all()]);
+        Log::debug('Running ImportMillRequest::prepareForValidation() with data: ', ['data' => $this->all()]);
 
         /**
          * Most state-supplied mill data does not include match_id or physical_state (or even state)
@@ -178,17 +180,17 @@ class ImportMillRequest extends FormRequest
          */
         $this->replace([
             'type' => $this->replaceNewLines($this->input('type') ?? ''),
-            'species' => $this->replaceNewLines($this->input('species') ??''),
+            'species' => $this->replaceNewLines($this->input('species') ?? ''),
         ]);
 
         /**
          * We should be able to validate URLs now
          */
         if ($this->input('web_site') && Str::doesntStartWith($this->input('web_site'), ['http://', 'https://'])) {
-            $this->replace(['web_site' => 'http://' . $this->input('web_site')]);
+            $this->replace(['web_site' => 'http://'.$this->input('web_site')]);
         }
 
-        Log::debug('After ImportMillRequest::prepareForValidation()...', ['data'=> $this->all()]);
+        Log::debug('After ImportMillRequest::prepareForValidation()...', ['data' => $this->all()]);
     }
 
     public function replaceNewLines(string $haystack, string $replacement = '|'): string
@@ -208,11 +210,11 @@ class ImportMillRequest extends FormRequest
     //     ]);
 
     //     // if mailing and physical addresses are the same, copy physical address fields to mailing address fields
-    //     if ($this->input('mailing_address_same_as_physical') && 
-    //         (!empty($this->input('physical_address')) || 
-    //             !empty($this->input('physical_city')) || 
+    //     if ($this->input('mailing_address_same_as_physical') &&
+    //         (!empty($this->input('physical_address')) ||
+    //             !empty($this->input('physical_city')) ||
     //             // state_id is required, so we can assume it's not empty if the validation passed, but we'll check it anyway
-    //             !empty($this->input('state_id')) || 
+    //             !empty($this->input('state_id')) ||
     //             !empty($this->input('physical_zip'))
     //         )) {
     //         Log::debug('mailing_address_same_as_physical is true, copying physical address fields to mailing address fields');

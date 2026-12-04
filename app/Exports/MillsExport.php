@@ -2,24 +2,20 @@
 
 namespace App\Exports;
 
-use App\Models\Mill;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
 
-class MillsExport implements FromCollection, WithMapping, WithHeadings
+class MillsExport implements FromCollection, WithHeadings, WithMapping
 {
-
     /**
      * Ooh la la, modern PHP allows member declarations in the constructor signature!
      */
-    public function __construct(protected Collection $mills)
-    {
-    }
+    public function __construct(protected Collection $mills) {}
 
     /**
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function collection()
     {
@@ -28,7 +24,7 @@ class MillsExport implements FromCollection, WithMapping, WithHeadings
          * The exception claimed that we called all() on an Array.
          * However, var_dump() clearly indicated that $this->mills was a Collection, so shrug.
          */
-        return $this->mills; //->all();
+        return $this->mills; // ->all();
     }
 
     public function headings(): array
