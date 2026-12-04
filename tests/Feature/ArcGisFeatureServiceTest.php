@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\ArcGisFeatureService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -12,23 +13,23 @@ use Illuminate\Support\Facades\Http;
 beforeEach(function () {
     Config::set('arcgis', [
         'default_disk' => 'fake',
-        'timeout'      => 30,
-        'export_path'  => 'arcgis',
+        'timeout' => 30,
+        'export_path' => 'arcgis',
         'file_name_pattern' => ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:',
-        'timestamp_format'  => 'Y-m-d\TH-i-s',
+        'timestamp_format' => 'Y-m-d\TH-i-s',
 
         'endpoints' => [
             'ga' => [
-                'url'         => 'https://services2.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services2.arcgis.com/fake/FeatureServer/0',
                 'description' => 'Georgia Wood Mills',
-                'disk'        => 'fake',
-                'slug'        => 'georgia',
+                'disk' => 'fake',
+                'slug' => 'georgia',
             ],
             'nc' => [
-                'url'         => 'https://services6.arcgis.com/fake/FeatureServer/1',
+                'url' => 'https://services6.arcgis.com/fake/FeatureServer/1',
                 'description' => 'North Carolina Primary Processors',
-                'disk'        => 'fake',
-                'slug'        => 'north-carolina',
+                'disk' => 'fake',
+                'slug' => 'north-carolina',
             ],
         ],
     ]);
@@ -110,11 +111,11 @@ describe('fetchAll() with georgia-mills schema', function () {
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
 
-            return $params['where']             === '1=1'
-                && $params['outFields']         === '*'
-                && $params['f']                 === 'geojson'
-                && $params['orderByFields']     === 'OBJECTID'
-                && $params['resultOffset']      === '0'
+            return $params['where'] === '1=1'
+                && $params['outFields'] === '*'
+                && $params['f'] === 'geojson'
+                && $params['orderByFields'] === 'OBJECTID'
+                && $params['resultOffset'] === '0'
                 && $params['resultRecordCount'] === '2000';
         });
     })->group('jerks');
@@ -177,7 +178,7 @@ describe('fetchAll() error handling', function () {
         $url = 'https://services2.arcgis.com/fake/FeatureServer/0';
 
         Http::fake([
-            "{$url}/query*" => fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'),
+            "{$url}/query*" => fn () => throw new ConnectionException('timeout'),
         ]);
 
         ArcGisFeatureService::fromConfig('ga')->fetchAll();

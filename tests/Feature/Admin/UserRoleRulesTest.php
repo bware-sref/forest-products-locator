@@ -17,7 +17,6 @@ use Spatie\Permission\Models\Role;
  *
  * One admin request per test: Backpack's CRUD panel holds per-request state.
  */
-
 beforeEach(function () {
     $this->state = State::factory()->create();
     // the user form's State select only offers states with mills, and Backpack rejects values outside its options

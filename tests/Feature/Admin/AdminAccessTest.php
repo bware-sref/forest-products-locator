@@ -11,7 +11,6 @@ use Spatie\Permission\Models\Role;
  *
  * One admin request per test: Backpack's CRUD panel holds per-request state.
  */
-
 describe('users with no role and no permissions', function () {
     test('are logged out of the admin panel and told why', function () {
         backpack_auth()->setUser(User::factory()->create());

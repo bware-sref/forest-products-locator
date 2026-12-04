@@ -31,19 +31,19 @@ use Illuminate\Support\Facades\Storage;
  */
 beforeEach(function () {
     Config::set('arcgis', [
-        'default_disk'      => 'fake',
-        'timeout'           => 30,
-        'export_path'       => 'arcgis',
+        'default_disk' => 'fake',
+        'timeout' => 30,
+        'export_path' => 'arcgis',
         'file_name_pattern' => ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:',
-        'timestamp_format'  => 'Y-m-d\TH-i-s',
+        'timestamp_format' => 'Y-m-d\TH-i-s',
 
         'endpoints' => [
             'ga' => [
-                'url'         => 'https://services2.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services2.arcgis.com/fake/FeatureServer/0',
                 'description' => 'Georgia Wood Mills',
-                'disk'        => 'fake',
-                'slug'        => 'georgia',
-                'mapper'      => GeorgiaMillMapper::class,
+                'disk' => 'fake',
+                'slug' => 'georgia',
+                'mapper' => GeorgiaMillMapper::class,
             ],
         ],
     ]);
@@ -58,16 +58,16 @@ function makeArcGisImport(array $features): Import
     $state = State::create(['name' => 'Georgia', 'abbreviation' => 'GA']);
 
     Storage::disk('fake')->put('arcgis/test-import.geojson', json_encode([
-        'type'     => 'FeatureCollection',
+        'type' => 'FeatureCollection',
         'features' => $features,
     ]));
 
     return Import::create([
-        'state_id'   => $state->id,
-        'file_path'  => 'arcgis/test-import.geojson',
-        'disk'       => 'fake',
-        'model'      => Mill::class,
-        'status'     => ImportStatus::Pending,
+        'state_id' => $state->id,
+        'file_path' => 'arcgis/test-import.geojson',
+        'disk' => 'fake',
+        'model' => Mill::class,
+        'status' => ImportStatus::Pending,
         'total_rows' => count($features),
     ]);
 }
@@ -95,18 +95,18 @@ it('dispatches a real batch of mill-processing job chains without crashing on cl
     $import = makeArcGisImport([georgiaFeature(1, 'Mill A')]);
 
     $rawImport = MillRawImport::create([
-        'import_id'      => $import->id,
+        'import_id' => $import->id,
         'raw_feature_id' => '1',
-        'geojson'        => georgiaFeature(1, 'Mill A'),
-        'status'         => 'pending',
+        'geojson' => georgiaFeature(1, 'Mill A'),
+        'status' => 'pending',
     ]);
 
     Mill::create([
-        'mill_name'          => 'Mill A',
-        'state_id'           => $import->state_id,
-        'import_id'          => $import->id,
+        'mill_name' => 'Mill A',
+        'state_id' => $import->state_id,
+        'import_id' => $import->id,
         'mill_raw_import_id' => $rawImport->id,
-        'status'             => 'pending',
+        'status' => 'pending',
     ]);
 
     /**

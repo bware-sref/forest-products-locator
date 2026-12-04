@@ -1,5 +1,27 @@
 <?php
 
+use App\Enums\ImportStatus;
+use App\Enums\PublicationStatus;
+use App\Enums\UserRoles;
+use App\Models\Import;
+use App\Models\Mill;
+use App\Models\State;
+use App\Models\StateAssistanceCategory;
+use App\Models\StateAssistanceLink;
+use App\Models\StateContact;
+use App\Models\StateEconomicImpact;
+use App\Models\StateForestOverview;
+use App\Models\StateForestProduct;
+use App\Models\StateForestryAgency;
+use App\Models\StateForestType;
+use App\Models\StatePage;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,8 +33,8 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         /**
          * Basset (Backpack's asset loader) registers its own "basset" disk at boot with
@@ -125,14 +147,14 @@ function northCarolinaFeature(int $objectId = 1, string $company = 'Acme Lumber'
  * Mill import pipeline helpers (tests/Feature/Jobs).
  * Mill's and State's factories are empty, so these build the bare minimum by hand.
  */
-function makeImport(?int $stateId = null, array $attributes = []): \App\Models\Import
+function makeImport(?int $stateId = null, array $attributes = []): Import
 {
-    return \App\Models\Import::create([
+    return Import::create([
         'state_id' => $stateId,
         'file_path' => 'imports/test.xlsx',
         'disk' => 'local',
-        'model' => \App\Models\Mill::class,
-        'status' => \App\Enums\ImportStatus::Processing,
+        'model' => Mill::class,
+        'status' => ImportStatus::Processing,
         ...$attributes,
     ]);
 }
@@ -141,11 +163,11 @@ function makeImport(?int $stateId = null, array $attributes = []): \App\Models\I
  * A pending (i.e., freshly imported, unpublished) Mill.
  * Pending mills are hidden by Mill's global ApprovedScope; use freshMill() to reload one.
  */
-function makePendingMill(array $attributes = []): \App\Models\Mill
+function makePendingMill(array $attributes = []): Mill
 {
-    return \App\Models\Mill::create([
-        'mill_name' => 'Test Mill ' . \Illuminate\Support\Str::random(6),
-        'status' => \App\Enums\PublicationStatus::Pending,
+    return Mill::create([
+        'mill_name' => 'Test Mill '.Str::random(6),
+        'status' => PublicationStatus::Pending,
         ...$attributes,
     ]);
 }
@@ -153,9 +175,9 @@ function makePendingMill(array $attributes = []): \App\Models\Mill
 /**
  * Reload a Mill regardless of its status.
  */
-function freshMill(\App\Models\Mill $mill): ?\App\Models\Mill
+function freshMill(Mill $mill): ?Mill
 {
-    return \App\Models\Mill::withoutGlobalScopes()->find($mill->id);
+    return Mill::withoutGlobalScopes()->find($mill->id);
 }
 
 /**
@@ -166,16 +188,16 @@ function freshMill(\App\Models\Mill $mill): ?\App\Models\Mill
  * Not actingAs(): it also makes backpack the default guard, so Spatie checks the 'web' permissions against the
  * wrong guard (see UploadFieldContrastTest).
  */
-function loginAdminUser(array $permissions, ?\App\Enums\UserRoles $role = null, ?int $stateId = null): \App\Models\User
+function loginAdminUser(array $permissions, ?UserRoles $role = null, ?int $stateId = null): User
 {
-    $user = \App\Models\User::factory()->create(['state_id' => $stateId]);
+    $user = User::factory()->create(['state_id' => $stateId]);
 
     foreach ($permissions as $permission) {
-        $user->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate($permission, 'web'));
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
     }
 
     if ($role) {
-        $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate($role->value, 'web'));
+        $user->assignRole(Role::findOrCreate($role->value, 'web'));
     }
 
     backpack_auth()->setUser($user);
@@ -183,9 +205,9 @@ function loginAdminUser(array $permissions, ?\App\Enums\UserRoles $role = null, 
     return $user;
 }
 
-function loginStateAgent(int $stateId, array $permissions): \App\Models\User
+function loginStateAgent(int $stateId, array $permissions): User
 {
-    return loginAdminUser($permissions, \App\Enums\UserRoles::AGENT, $stateId);
+    return loginAdminUser($permissions, UserRoles::AGENT, $stateId);
 }
 
 /**
@@ -198,28 +220,28 @@ function listRows($test, string $segment): array
         ->json();
 }
 
-function namedState(string $name, string $abbreviation): \App\Models\State
+function namedState(string $name, string $abbreviation): State
 {
-    return \App\Models\State::factory()->create(['name' => $name, 'abbreviation' => $abbreviation, 'slug' => \Illuminate\Support\Str::slug($name)]);
+    return State::factory()->create(['name' => $name, 'abbreviation' => $abbreviation, 'slug' => Str::slug($name)]);
 }
 
 /**
  * A state with every section of its public page filled in.
  */
-function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'): \App\Models\State
+function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'): State
 {
     $state = namedState($name, $abbreviation);
 
-    \App\Models\StatePage::factory()->for($state)->create(['hero_copy' => "<ul><li>{$state->name} grows trees.</li></ul>"]);
-    \App\Models\StateContact::factory()->count(2)->for($state)->create();
-    \App\Models\StateForestOverview::factory()->for($state)->create();
-    \App\Models\StateForestType::factory()->count(2)->for($state)->create();
-    \App\Models\StateForestProduct::factory()->count(3)->for($state)->create();
-    \App\Models\StateEconomicImpact::factory()->for($state)->create();
-    \App\Models\StateForestryAgency::factory()->for($state)->create();
+    StatePage::factory()->for($state)->create(['hero_copy' => "<ul><li>{$state->name} grows trees.</li></ul>"]);
+    StateContact::factory()->count(2)->for($state)->create();
+    StateForestOverview::factory()->for($state)->create();
+    StateForestType::factory()->count(2)->for($state)->create();
+    StateForestProduct::factory()->count(3)->for($state)->create();
+    StateEconomicImpact::factory()->for($state)->create();
+    StateForestryAgency::factory()->for($state)->create();
 
-    $category = \App\Models\StateAssistanceCategory::factory()->for($state)->create();
-    \App\Models\StateAssistanceLink::factory()->count(2)->for($category, 'category')->create();
+    $category = StateAssistanceCategory::factory()->for($state)->create();
+    StateAssistanceLink::factory()->count(2)->for($category, 'category')->create();
 
     return $state;
 }

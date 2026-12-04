@@ -63,7 +63,7 @@ describe('browsing', function () {
                 ->component($component)
                 ->has('states', 1)
                 ->where('states.0.id', $this->state->id)
-                ->where('millsApiUrl', route('api.v1.mills.index'))
+                ->where('millsApiUrl', route('api.v1.mills.index')),
             );
     })->with([
         'list' => ['/mill-list', 'mill-list-page'],
@@ -81,8 +81,8 @@ describe('browsing', function () {
                 ->where('mills.0.id', $mill->id)
                 ->where('pageSeo.description', fn (string $description) => str_contains(
                     $description,
-                    "Timber Creek Lumber is a forest products company in Clarke, {$this->state->abbreviation}."
-                ))
+                    "Timber Creek Lumber is a forest products company in Clarke, {$this->state->abbreviation}.",
+                )),
             );
     });
 
@@ -122,7 +122,7 @@ describe('adding a business', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('add-business')
                 ->has('honeypot')
-                ->where('states', fn ($states) => collect($states)->firstWhere('id', $this->state->id)['counties'][0]['name'] === 'Clarke')
+                ->where('states', fn ($states) => collect($states)->firstWhere('id', $this->state->id)['counties'][0]['name'] === 'Clarke'),
             );
     });
 
@@ -141,9 +141,9 @@ describe('adding a business', function () {
             ->submitter_email->toBe('owner@timbercreek.example')
             ->submitter_ip->toBe('127.0.0.1')
             ->and($edit->getChanges())
-                ->mill_name->toBe('Timber Creek Lumber')
-                ->mill_types->toBe([$sawmill->id])
-                ->wood_species->toBe([$pine->id])
+            ->mill_name->toBe('Timber Creek Lumber')
+            ->mill_types->toBe([$sawmill->id])
+            ->wood_species->toBe([$pine->id])
             ->and(Mill::withoutGlobalScopes()->count())->toBe(0);
     });
 
@@ -165,7 +165,7 @@ describe('adding a business', function () {
 
     test('invalid submissions are sent back with errors', function (array $overrides, string $field) {
         // a null override means "leave the field out"
-        $data = array_filter(millFormData($this->state, $overrides), fn ($value) => null !== $value);
+        $data = array_filter(millFormData($this->state, $overrides), fn ($value) => $value !== null);
 
         $this->post('/mills', $data)
             ->assertSessionHasErrors($field);
@@ -206,7 +206,7 @@ describe('editing a mill', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('add-business')
                 ->where('mill.id', $this->mill->id)
-                ->where('pageTitle', 'Edit Mill')
+                ->where('pageTitle', 'Edit Mill'),
             );
     });
 

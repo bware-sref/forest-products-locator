@@ -16,7 +16,6 @@ use Inertia\Testing\AssertableInertia as Assert;
  * The review links in notification emails: /mill-edits/{review_hash}, plus approve/reject POSTs keyed by their own
  * hashes. Anyone holding a link can act on it; there's no login.
  */
-
 beforeEach(function () {
     Bus::fake([ProcessMill::class, SendMillEditApprovalNotice::class, SendMillEditRejectionNotice::class]);
 
@@ -37,7 +36,7 @@ describe('review page', function () {
                 ->component('mill-edit-show')
                 ->where('original.mill_name', 'Old Name Lumber')
                 ->where('submitted.mill_name', 'New Name Lumber')
-                ->where('millEdit.id', $edit->id)
+                ->where('millEdit.id', $edit->id),
             );
     });
 
@@ -49,7 +48,7 @@ describe('review page', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->component('review-new-mill')
                 ->where('submitted.mill_name', 'Brand New Mill')
-                ->where('submitted.state', $this->state->name)
+                ->where('submitted.state', $this->state->name),
             );
     });
 
@@ -85,8 +84,8 @@ describe('approving', function () {
             ->and($mill->millTypes->pluck('id')->all())->toBe([$sawmill->id])
             ->and($mill->woodSpecies->pluck('id')->all())->toBe([$pine->id])
             ->and($edit->fresh())
-                ->status->toBe(PublicationStatus::Approved)
-                ->reviewed_at->not->toBeNull();
+            ->status->toBe(PublicationStatus::Approved)
+            ->reviewed_at->not->toBeNull();
     });
 
     test('approving runs the processing chain for the mill', function () {
@@ -170,8 +169,8 @@ describe('rejecting', function () {
 
         expect($this->mill->fresh()->mill_name)->toBe('Old Name Lumber')
             ->and($edit->fresh())
-                ->status->toBe(PublicationStatus::Rejected)
-                ->reviewed_at->not->toBeNull();
+            ->status->toBe(PublicationStatus::Rejected)
+            ->reviewed_at->not->toBeNull();
         Bus::assertNotDispatched(ProcessMill::class);
     });
 

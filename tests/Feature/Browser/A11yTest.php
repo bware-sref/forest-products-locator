@@ -50,20 +50,20 @@ beforeEach(function () {
  * Closures, because the URLs depend on records made in beforeEach.
  */
 $pages = [
-    'home' => fn() => '/',
-    'mill map' => fn() => '/mill-map',
-    'mill list' => fn() => '/mill-list',
-    'single mill' => fn() => route('mills.show', test()->mill, false),
-    'add a business' => fn() => '/add-business',
-    'edit a mill' => fn() => '/mills/' . test()->mill->match_id . '/edit',
-    'review an edit' => fn() => '/mill-edits/' . test()->edit->review_hash,
-    'review a new business' => fn() => '/mill-edits/' . test()->newBusiness->review_hash,
-    'faqs' => fn() => '/faqs',
-    'about us' => fn() => '/about-us',
-    'states' => fn() => '/states',
-    'state page' => fn() => '/states/' . test()->state->slug,
-    'contact' => fn() => '/contact',
-    'not found' => fn() => '/no-such-page',
+    'home' => fn () => '/',
+    'mill map' => fn () => '/mill-map',
+    'mill list' => fn () => '/mill-list',
+    'single mill' => fn () => route('mills.show', test()->mill, false),
+    'add a business' => fn () => '/add-business',
+    'edit a mill' => fn () => '/mills/'.test()->mill->match_id.'/edit',
+    'review an edit' => fn () => '/mill-edits/'.test()->edit->review_hash,
+    'review a new business' => fn () => '/mill-edits/'.test()->newBusiness->review_hash,
+    'faqs' => fn () => '/faqs',
+    'about us' => fn () => '/about-us',
+    'states' => fn () => '/states',
+    'state page' => fn () => '/states/'.test()->state->slug,
+    'contact' => fn () => '/contact',
+    'not found' => fn () => '/no-such-page',
 ];
 
 test('pages have no accessibility issues on desktop', function (Closure $url) {

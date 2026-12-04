@@ -2,6 +2,7 @@
 
 use App\Enums\PublicationStatus;
 use App\Jobs\GeocodeMill;
+use App\Models\Mill;
 use App\Services\CensusGeocoderService;
 use App\Services\GeocodingService;
 use Illuminate\Support\Facades\Bus;
@@ -9,13 +10,13 @@ use Illuminate\Support\Facades\Bus;
 /**
  * A mill GeocodeMill would normally skip: street address and coordinates, nothing changed since.
  */
-function completeMill(array $attributes = []): \App\Models\Mill
+function completeMill(array $attributes = []): Mill
 {
     return makePendingMill([
         'physical_address' => '123 Timber Rd',
-        'physical_city'    => 'Athens',
-        'latitude'         => 33.95,
-        'longitude'        => -83.38,
+        'physical_city' => 'Athens',
+        'latitude' => 33.95,
+        'longitude' => -83.38,
         ...$attributes,
     ]);
 }

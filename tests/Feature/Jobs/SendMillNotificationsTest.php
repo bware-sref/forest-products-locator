@@ -17,7 +17,6 @@ use Spatie\Permission\Models\Role;
  * Who hears about public submissions (ResolvesReviewRecipients): every Superadmin and Administrator, plus the
  * State Agents for the mill's state, or that state's contacts when it has no State Agents yet.
  */
-
 beforeEach(function () {
     $this->state = State::factory()->create();
     $this->otherState = State::factory()->create();

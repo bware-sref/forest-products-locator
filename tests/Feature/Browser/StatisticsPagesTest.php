@@ -20,7 +20,6 @@ use Spatie\Permission\Models\Role;
  * errors, in both themes. Screenshots land in tests/Browser/Screenshots/ for a visual check.
  * Needs the network: Basset fetches Chart.js, Leaflet and the county boundaries from jsDelivr on first use.
  */
-
 beforeEach(function () {
     $georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
     $alabama = State::factory()->create(['name' => 'Alabama', 'abbreviation' => 'AL']);
@@ -85,11 +84,11 @@ foreach (['light', 'dark'] as $theme) {
             $page->assertNoSmoke();
 
             $expected = $page->script("document.querySelectorAll('[data-stats-chart]').length");
-            $drawn = $page->script("Object.keys(Chart.instances).length");
+            $drawn = $page->script('Object.keys(Chart.instances).length');
             expect($expected)->toBeGreaterThan(0)
                 ->and($drawn)->toBe($expected);
 
-            if ('state' === $name) {
+            if ($name === 'state') {
                 expect($page->script("document.querySelectorAll('.stats-map path.leaflet-interactive').length"))->toBeGreaterThan(0);
             }
 

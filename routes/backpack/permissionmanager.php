@@ -1,4 +1,5 @@
 <?php
+
 // routes/backpack/permissionmanager.php
 /*
 |--------------------------------------------------------------------------
@@ -12,8 +13,8 @@
 
 /**
  * @HEY: these mofos got moved to routes/backpack/custom.php.
- * However, the existence of this file prevents Backpack from 
- * registering its default version of this file, which would 
+ * However, the existence of this file prevents Backpack from
+ * registering its default version of this file, which would
  * override the routes we moved to custom.php.
  * Routes are sorta like CSS rules:  the last rule has precedence.
  */

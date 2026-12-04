@@ -1,16 +1,6 @@
 <?php
 
-use App\Models\State;
-use App\Models\StateAssistanceCategory;
-use App\Models\StateAssistanceLink;
-use App\Models\StateContact;
-use App\Models\StateEconomicImpact;
-use App\Models\StateForestOverview;
-use App\Models\StateForestProduct;
-use App\Models\StateForestryAgency;
-use App\Models\StateForestType;
 use App\Models\StatePage;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 
 describe('index', function () {
@@ -26,7 +16,7 @@ describe('index', function () {
                 ->where('states.0.name', 'Alabama')
                 ->where('states.1.name', 'Georgia')
                 ->where('states.2.name', 'Texas')
-                ->has('states', 3)
+                ->has('states', 3),
             );
     });
 
@@ -57,7 +47,7 @@ describe('show', function () {
                 ->has('state.state_forest_products', 3)
                 ->has('state.state_economic_impact')
                 ->has('state.state_forestry_agency.assistance_categories', 1)
-                ->has('state.state_forestry_agency.assistance_categories.0.links', 2)
+                ->has('state.state_forestry_agency.assistance_categories.0.links', 2),
             );
     });
 
@@ -75,7 +65,7 @@ describe('show', function () {
         $this->get("/states/{$state->slug}")
             ->assertInertia(fn (Assert $page) => $page->where(
                 'pageSeo.description',
-                fn (string $description) => mb_strlen($description) <= 163 && ! str_contains($description, '<p>')
+                fn (string $description) => mb_strlen($description) <= 163 && ! str_contains($description, '<p>'),
             ));
     });
 
@@ -87,7 +77,7 @@ describe('show', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->where('pageSeo.description', 'Forest industry information, contacts, and resources for Alabama.')
                 ->where('state.state_page', null)
-                ->has('state.state_contacts', 0)
+                ->has('state.state_contacts', 0),
             );
     });
 

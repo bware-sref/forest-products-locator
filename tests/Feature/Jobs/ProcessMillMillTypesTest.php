@@ -29,9 +29,9 @@ test('it splits the type field on pipes or commas', function (string $type) {
 
     expect($mill->millTypes()->pluck('name')->sort()->values()->all())->toBe(['Pellet Mill', 'Sawmill']);
 })->with([
-            'pipes' => 'Sawmill | Pellet Mill',
-            'commas' => 'Sawmill, Pellet Mill',
-        ]);
+    'pipes' => 'Sawmill | Pellet Mill',
+    'commas' => 'Sawmill, Pellet Mill',
+]);
 
 test('running it again doesn\'t duplicate attachments', function () {
     $mill = makePendingMill(['type' => 'Sawmill|Pellet Mill']);
@@ -65,9 +65,9 @@ test('the word \'and\' gets removed', function (string $type) {
         'Pulp',
     ]);
 })->with([
-            'lower' => 'Pulp, Paper, and Paperboards',
-            'ucfirst' => 'Pulp, Paper, And Paperboards',
-        ]);
+    'lower' => 'Pulp, Paper, and Paperboards',
+    'ucfirst' => 'Pulp, Paper, And Paperboards',
+]);
 
 /**
  * This is the wrong place to test this because title case conversion

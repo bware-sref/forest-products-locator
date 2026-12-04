@@ -40,7 +40,7 @@ test('FAQs are ordered by order', function () {
     $this->get('/faqs')
         ->assertOk()
         ->assertInertia(
-            fn(Assert $page) => $page
+            fn (Assert $page) => $page
                 ->component('faqs')
                 // ->where('faqsByCategory.0.name', 'First')
                 // ->where('faqsByCategory.1.name', 'Second')
@@ -48,7 +48,7 @@ test('FAQs are ordered by order', function () {
                 // ->where('faqsByCategory.0.faqs.1.question', 'Later question?')
                 ->where('faqs.0.question', 'First question!')
                 ->where('faqs.1.question', 'Earlier question?')
-                ->where('faqs.2.question', 'Later question?')
+                ->where('faqs.2.question', 'Later question?'),
         );
 });
 
@@ -70,13 +70,13 @@ test('only currently published FAQs are shown', function (array $dates) {
 
     $this->get('/faqs')
         ->assertInertia(
-            fn(Assert $page) => $page
+            fn (Assert $page) => $page
                 // ->has('faqsByCategory.0.faqs', 1)
                 // ->where('faqsByCategory.0.faqs.0.question', 'Visible?')
                 ->has('faqs', 1)
-                ->where('faqs.0.question', 'Visible?')
+                ->where('faqs.0.question', 'Visible?'),
         );
 })->with([
-            'not published yet' => [['published_at' => now()->addDay(), 'unpublished_at' => null]],
-            'unpublished' => [['published_at' => now()->subWeek(), 'unpublished_at' => now()->subDay()]],
-        ]);
+    'not published yet' => [['published_at' => now()->addDay(), 'unpublished_at' => null]],
+    'unpublished' => [['published_at' => now()->subWeek(), 'unpublished_at' => now()->subDay()]],
+]);

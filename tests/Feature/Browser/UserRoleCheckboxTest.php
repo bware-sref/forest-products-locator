@@ -9,7 +9,6 @@ use Spatie\Permission\Models\Role;
  * user.js: one role per user, so ticking a role disables the other role checkboxes until it's unticked.
  * (The server enforces the same rule; see tests/Feature/Admin/UserRoleRulesTest.php.)
  */
-
 beforeEach(function () {
     $this->editor = Role::findOrCreate(UserRoles::EDITOR->value, 'web');
     $this->agent = Role::findOrCreate(UserRoles::AGENT->value, 'web');

@@ -3,13 +3,12 @@
 /**
  * Mill::booted()'s saving hook: a changed physical address without new coordinates flags needs_geocode.
  */
-
 test('a new mill with an address and coordinates is trusted', function () {
     $mill = makePendingMill([
         'physical_address' => '123 Timber Rd',
-        'physical_city'    => 'Athens',
-        'latitude'         => 33.95,
-        'longitude'        => -83.38,
+        'physical_city' => 'Athens',
+        'latitude' => 33.95,
+        'longitude' => -83.38,
     ]);
 
     expect(freshMill($mill)->needs_geocode)->toBeFalse();
