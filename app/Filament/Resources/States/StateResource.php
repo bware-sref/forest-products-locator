@@ -69,11 +69,13 @@ class StateResource extends Resource
 
     /**
      * The state page sections on this screen: relation => its table (for "{table}.edit") and its image column,
-     * whose old file is deleted when replaced (EditState).
+     * if any, whose old file is deleted when replaced (EditState).
      */
     public const array SECTIONS = [
         'statePage' => ['table' => 'state_pages', 'image' => 'hero_img_dt'],
         'stateForestOverview' => ['table' => 'state_forest_overviews', 'image' => 'image'],
+        'stateEconomicImpact' => ['table' => 'state_economic_impacts', 'image' => null],
+        'stateForestryAgency' => ['table' => 'state_forestry_agencies', 'image' => null],
     ];
 
     public static function canEditSection(string $relation): bool
@@ -111,6 +113,20 @@ class StateResource extends Resource
             ->visibility('public')
             ->maxSize(5120)
             ->columnSpanFull();
+    }
+
+    /**
+     * The stat label/value pairs (stat_1_label, stat_1_value, ...) some sections have.
+     */
+    protected static function statPairs(int $count): Fieldset
+    {
+        return Fieldset::make('Stats')
+            ->columns(2)
+            ->columnSpanFull()
+            ->schema(collect(range(1, $count))->flatMap(fn (int $i): array => [
+                TextInput::make("stat_{$i}_label")->label("Stat {$i} label")->maxLength(255),
+                TextInput::make("stat_{$i}_value")->label("Stat {$i} value")->maxLength(255),
+            ])->all());
     }
 
     protected static function richEditor(string $name, string $label): RichEditor
@@ -197,13 +213,37 @@ class StateResource extends Resource
                                 TextInput::make('headline')->maxLength(255)->columnSpanFull(),
                                 static::richEditor('body', 'Body'),
                                 static::imageUpload('image', 'Image'),
-                                Fieldset::make('Stats')
+                                static::statPairs(4),
+                            ]),
+                        ]),
+                    Tab::make('Economic Impact')
+                        ->visible(fn () => static::canEditSection('stateEconomicImpact'))
+                        ->schema([
+                            static::sectionGroup('stateEconomicImpact', [
+                                TextInput::make('headline')->maxLength(255)->columnSpanFull(),
+                                static::statPairs(3),
+                            ]),
+                        ]),
+                    Tab::make('Forestry Agency')
+                        ->visible(fn () => static::canEditSection('stateForestryAgency'))
+                        ->schema([
+                            static::sectionGroup('stateForestryAgency', [
+                                TextInput::make('headline')->label('Agency name / headline')->maxLength(255)->columnSpanFull(),
+                                static::richEditor('body', 'Body'),
+                                Fieldset::make('Calls to action')
                                     ->columns(2)
                                     ->columnSpanFull()
-                                    ->schema(collect(range(1, 4))->flatMap(fn (int $i): array => [
-                                        TextInput::make("stat_{$i}_label")->label("Stat {$i} label")->maxLength(255),
-                                        TextInput::make("stat_{$i}_value")->label("Stat {$i} value")->maxLength(255),
+                                    ->schema(collect(range(1, 2))->flatMap(fn (int $i): array => [
+                                        TextInput::make("cta_{$i}_label")->label("CTA {$i} label")->maxLength(255),
+                                        TextInput::make("cta_{$i}_url")->label("CTA {$i} URL")->maxLength(255),
                                     ])->all()),
+                                Fieldset::make('Available assistance')
+                                    ->columns(1)
+                                    ->columnSpanFull()
+                                    ->schema([
+                                        TextInput::make('assistance_headline')->label('Assistance headline')->maxLength(255),
+                                        Textarea::make('assistance_copy')->label('Assistance copy')->rows(4),
+                                    ]),
                             ]),
                         ]),
                 ]),

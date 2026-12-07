@@ -4,7 +4,9 @@ use App\Filament\Resources\States\Pages\EditState;
 use App\Filament\Resources\States\Pages\ListStates;
 use App\Models\Mill;
 use App\Models\State;
+use App\Models\StateEconomicImpact;
 use App\Models\StateForestOverview;
+use App\Models\StateForestryAgency;
 use App\Models\StatePage;
 use Filament\Events\ServingFilament;
 use Filament\Facades\Filament;
@@ -181,4 +183,28 @@ describe('forest overview', function () {
         Storage::disk('public')->assertMissing('old-overview.png');
         Storage::disk('public')->assertExists($newPath);
     });
+});
+
+test('economic impact and forestry agency save to their own records', function () {
+    $this->actingAs(filamentStateAgent($this->georgia->id, ['state_economic_impacts.edit', 'state_forestry_agencies.edit']));
+
+    Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+        ->assertFormFieldHidden('stateForestOverview.headline')
+        ->set('data.stateEconomicImpact.headline', 'A $40B industry')
+        ->set('data.stateEconomicImpact.stat_3_value', '140,000 jobs')
+        ->set('data.stateForestryAgency.headline', 'Georgia Forestry Commission')
+        ->set('data.stateForestryAgency.cta_1_url', 'https://gatrees.org')
+        ->set('data.stateForestryAgency.assistance_copy', 'Call your county forester.')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(StateEconomicImpact::sole())
+        ->state_id->toBe($this->georgia->id)
+        ->headline->toBe('A $40B industry')
+        ->stat_3_value->toBe('140,000 jobs')
+        ->and(StateForestryAgency::sole())
+        ->headline->toBe('Georgia Forestry Commission')
+        ->cta_1_url->toBe('https://gatrees.org')
+        ->assistance_copy->toBe('Call your county forester.')
+        ->and(StateForestOverview::count())->toBe(0);
 });

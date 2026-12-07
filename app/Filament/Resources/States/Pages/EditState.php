@@ -63,6 +63,7 @@ class EditState extends EditRecord
     private function sectionImages(): array
     {
         return collect(StateResource::SECTIONS)
+            ->filter(fn (array $section): bool => $section['image'] !== null)
             ->map(fn (array $section, string $relation): ?string => $this->getRecord()->{$relation}()->value($section['image']))
             ->all();
     }
