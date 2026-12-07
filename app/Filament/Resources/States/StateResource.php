@@ -15,6 +15,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -66,9 +67,58 @@ class StateResource extends Resource
         return $response;
     }
 
+    /**
+     * The state page sections on this screen: relation => its table (for "{table}.edit") and its image column,
+     * whose old file is deleted when replaced (EditState).
+     */
+    public const array SECTIONS = [
+        'statePage' => ['table' => 'state_pages', 'image' => 'hero_img_dt'],
+        'stateForestOverview' => ['table' => 'state_forest_overviews', 'image' => 'image'],
+    ];
+
+    public static function canEditSection(string $relation): bool
+    {
+        return (bool) auth()->user()?->can(static::SECTIONS[$relation]['table'].'.edit');
+    }
+
+    /**
+     * Any page section: what lets State Agents (no states.* permission) in.
+     */
     public static function canEditPages(): bool
     {
-        return (bool) auth()->user()?->can('state_pages.edit');
+        return collect(array_keys(static::SECTIONS))->contains(static::canEditSection(...));
+    }
+
+    /**
+     * A tab's fields, saved to its one-per-state relation. The record is created only once something is
+     * filled in, and the condition is never false for an existing one: that makes Filament delete it.
+     */
+    protected static function sectionGroup(string $relation, array $schema): Group
+    {
+        return Group::make()
+            ->relationship($relation, condition: fn (?State $record, Group $component): bool => (bool) $record?->{$relation}()->exists()
+                || collect($component->getChildSchema()->getRawState())->contains(static::hasContent(...)))
+            ->columns(2)
+            ->schema($schema);
+    }
+
+    protected static function imageUpload(string $name, string $label): FileUpload
+    {
+        return FileUpload::make($name)
+            ->label($label)
+            ->image()
+            ->disk('public')
+            ->visibility('public')
+            ->maxSize(5120)
+            ->columnSpanFull();
+    }
+
+    protected static function richEditor(string $name, string $label): RichEditor
+    {
+        return RichEditor::make($name)
+            ->label($label)
+            ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']])
+            ->columnSpanFull();
     }
 
     public static function canEditStateFields(): bool
@@ -130,30 +180,31 @@ class StateResource extends Resource
                             Textarea::make('resource_summary')->label('Summary')->rows(3)->columnSpanFull(),
                         ]),
                     Tab::make('Hero / Page Content')
-                        ->visible(fn () => static::canEditPages())
+                        ->visible(fn () => static::canEditSection('statePage'))
                         ->schema([
-                            Group::make()
-                                // Create a page only once something is filled in. Never false for an existing page:
-                                // a false condition makes Filament delete the related record.
-                                ->relationship('statePage', condition: fn (?State $record, Group $component): bool => (bool) $record?->statePage()->exists()
-                                    || collect($component->getChildSchema()->getRawState())->contains(static::hasContent(...)))
-                                ->columns(2)
-                                ->schema([
-                                    TextInput::make('hero_headline')->label('Hero headline')->maxLength(255)->columnSpanFull(),
-                                    FileUpload::make('hero_img_dt')
-                                        ->label('Hero image')
-                                        ->image()
-                                        ->disk('public')
-                                        ->visibility('public')
-                                        ->maxSize(5120)
-                                        ->columnSpanFull(),
-                                    RichEditor::make('hero_copy')
-                                        ->label('Hero copy')
-                                        ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']])
-                                        ->columnSpanFull(),
-                                    TextInput::make('contacts_headline')->label('Contacts headline')->maxLength(255)->columnSpanFull(),
-                                    Textarea::make('contacts_copy')->label('Contacts copy')->rows(4)->columnSpanFull(),
-                                ]),
+                            static::sectionGroup('statePage', [
+                                TextInput::make('hero_headline')->label('Hero headline')->maxLength(255)->columnSpanFull(),
+                                static::imageUpload('hero_img_dt', 'Hero image'),
+                                static::richEditor('hero_copy', 'Hero copy'),
+                                TextInput::make('contacts_headline')->label('Contacts headline')->maxLength(255)->columnSpanFull(),
+                                Textarea::make('contacts_copy')->label('Contacts copy')->rows(4)->columnSpanFull(),
+                            ]),
+                        ]),
+                    Tab::make('Forest Overview')
+                        ->visible(fn () => static::canEditSection('stateForestOverview'))
+                        ->schema([
+                            static::sectionGroup('stateForestOverview', [
+                                TextInput::make('headline')->maxLength(255)->columnSpanFull(),
+                                static::richEditor('body', 'Body'),
+                                static::imageUpload('image', 'Image'),
+                                Fieldset::make('Stats')
+                                    ->columns(2)
+                                    ->columnSpanFull()
+                                    ->schema(collect(range(1, 4))->flatMap(fn (int $i): array => [
+                                        TextInput::make("stat_{$i}_label")->label("Stat {$i} label")->maxLength(255),
+                                        TextInput::make("stat_{$i}_value")->label("Stat {$i} value")->maxLength(255),
+                                    ])->all()),
+                            ]),
                         ]),
                 ]),
         ]);

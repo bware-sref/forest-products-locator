@@ -13,10 +13,12 @@ class EditState extends EditRecord
     protected static string $resource = StateResource::class;
 
     /**
-     * The hero image before this save, so a replaced or removed one can be deleted from disk afterward
-     * (as Backpack's withFiles did).
+     * Each section's image before this save (relation => path), so a replaced or removed one can be deleted
+     * from disk afterward (as Backpack's withFiles did).
+     *
+     * @var array<string, ?string>
      */
-    private ?string $previousHeroImage = null;
+    private array $previousImages = [];
 
     protected function getHeaderActions(): array
     {
@@ -41,15 +43,27 @@ class EditState extends EditRecord
 
     protected function beforeSave(): void
     {
-        $this->previousHeroImage = $this->getRecord()->statePage()->value('hero_img_dt');
+        $this->previousImages = $this->sectionImages();
     }
 
     protected function afterSave(): void
     {
-        $current = $this->getRecord()->statePage()->value('hero_img_dt');
+        $current = $this->sectionImages();
 
-        if (filled($this->previousHeroImage) && $this->previousHeroImage !== $current) {
-            Storage::disk('public')->delete($this->previousHeroImage);
+        foreach ($this->previousImages as $relation => $previous) {
+            if (filled($previous) && $previous !== $current[$relation]) {
+                Storage::disk('public')->delete($previous);
+            }
         }
+    }
+
+    /**
+     * @return array<string, ?string>
+     */
+    private function sectionImages(): array
+    {
+        return collect(StateResource::SECTIONS)
+            ->map(fn (array $section, string $relation): ?string => $this->getRecord()->{$relation}()->value($section['image']))
+            ->all();
     }
 }

@@ -4,6 +4,7 @@ use App\Filament\Resources\States\Pages\EditState;
 use App\Filament\Resources\States\Pages\ListStates;
 use App\Models\Mill;
 use App\Models\State;
+use App\Models\StateForestOverview;
 use App\Models\StatePage;
 use Filament\Events\ServingFilament;
 use Filament\Facades\Filament;
@@ -140,4 +141,44 @@ test('saving without touching the hero image keeps the file', function () {
         ->assertHasNoFormErrors();
 
     Storage::disk('public')->assertExists('hero.png');
+});
+
+describe('forest overview', function () {
+    test('a State Agent with only the forest overview permission gets that tab', function () {
+        $this->actingAs(filamentStateAgent($this->georgia->id, ['state_forest_overviews.edit']));
+
+        Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+            ->assertFormFieldVisible('stateForestOverview.headline')
+            ->assertFormFieldHidden('statePage.hero_headline')
+            ->set('data.stateForestOverview.headline', 'Georgia forests')
+            ->set('data.stateForestOverview.stat_1_label', 'Forested acres')
+            ->set('data.stateForestOverview.stat_1_value', '24.8M')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect(StateForestOverview::sole())
+            ->state_id->toBe($this->georgia->id)
+            ->headline->toBe('Georgia forests')
+            ->stat_1_label->toBe('Forested acres')
+            ->stat_1_value->toBe('24.8M')
+            ->and(StatePage::count())->toBe(0);
+    });
+
+    test('replacing the image deletes the old file', function () {
+        Storage::fake('public');
+        Storage::disk('public')->put('old-overview.png', 'old');
+        StateForestOverview::factory()->for($this->georgia)->create(['image' => 'old-overview.png']);
+        $this->actingAs(filamentUser(['states.edit', 'state_forest_overviews.edit']));
+
+        Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+            ->set('data.stateForestOverview.image', [])
+            ->fillForm(['stateForestOverview.image' => UploadedFile::fake()->image('new-overview.png')])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $newPath = StateForestOverview::sole()->image;
+        expect($newPath)->not->toBe('old-overview.png');
+        Storage::disk('public')->assertMissing('old-overview.png');
+        Storage::disk('public')->assertExists($newPath);
+    });
 });
