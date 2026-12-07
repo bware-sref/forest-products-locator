@@ -14,6 +14,9 @@ pest()->group('sitemap');
 it('exits successfully', function () {
     $this->artisan('zed:sitemap', ['test-sitemap.xml'])
         ->assertSuccessful();
+
+    $file = public_path('test-sitemap.xml');
+    unlink($file);
 });
 
 /**
