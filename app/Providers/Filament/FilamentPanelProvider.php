@@ -10,7 +10,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -23,6 +22,29 @@ use Spatie\Activitylog\CauserResolver;
 
 class FilamentPanelProvider extends PanelProvider
 {
+    /**
+     * The brand green, shade by shade. Color::hex('#475044') can't be used: the color is so muted (OKLCH chroma 0.023)
+     * that Filament's generator made a pure gray palette, and white on its dark-mode buttons was 3.9:1.
+     *
+     * Anchored on the Backpack tokens (resources/css/fpn-backpack-color-palette.css): 600 is --fpn-nature-deep, which
+     * Filament puts behind white text on buttons and uses for links in light mode; 400 is --fpn-sage, dark mode's links
+     * and text. The rest share their hue (OKLCH 137.86). Contrast, white text on 600 / 500: 8.40 / 5.94;
+     * 600 on white: 8.40; 400 on the dark cards (gray-900) 9.52.
+     */
+    private const array PRIMARY = [
+        50 => '#f5f8f4',
+        100 => '#ebf0e9',
+        200 => '#d9e3d6',
+        300 => '#c7d4c2',
+        400 => '#b5c2ad', // --fpn-sage
+        500 => '#5c6758',
+        600 => '#475044', // --fpn-nature-deep
+        700 => '#394136',
+        800 => '#2c332a',
+        900 => '#21261f',
+        950 => '#111510',
+    ];
+
     public function boot(): void
     {
         /**
@@ -53,8 +75,7 @@ class FilamentPanelProvider extends PanelProvider
             ->login()
             ->brandName('FPN Admin (Filament trial)')
             ->colors([
-                // --fpn-nature-deep, same as Backpack's --tblr-primary
-                'primary' => Color::hex('#475044'),
+                'primary' => self::PRIMARY,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
