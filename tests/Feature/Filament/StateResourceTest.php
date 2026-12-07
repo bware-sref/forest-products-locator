@@ -7,6 +7,8 @@ use App\Models\State;
 use App\Models\StatePage;
 use Filament\Events\ServingFilament;
 use Filament\Facades\Filament;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /**
@@ -97,4 +99,45 @@ test('an existing page loads with its stored image and rich text', function () {
     expect(StatePage::sole())
         ->hero_headline->toBe('New headline')
         ->hero_img_dt->toBe('statehero-ga-LEXN.png');
+});
+
+test('replacing or removing the hero image deletes the old file', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('old-hero.png', 'old');
+    StatePage::factory()->for($this->georgia)->create(['hero_img_dt' => 'old-hero.png']);
+    $this->actingAs(filamentUser(['states.edit', 'state_pages.edit']));
+
+    Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+        // fillForm adds to the upload's state; clear the old file first, as removing it in the UI does
+        ->set('data.statePage.hero_img_dt', [])
+        ->fillForm(['statePage.hero_img_dt' => UploadedFile::fake()->image('new-hero.png')])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $newPath = StatePage::sole()->hero_img_dt;
+    expect($newPath)->not->toBe('old-hero.png');
+    Storage::disk('public')->assertMissing('old-hero.png');
+    Storage::disk('public')->assertExists($newPath);
+
+    Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+        ->set('data.statePage.hero_img_dt', [])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(StatePage::sole()->hero_img_dt)->toBeNull();
+    Storage::disk('public')->assertMissing($newPath);
+});
+
+test('saving without touching the hero image keeps the file', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('hero.png', 'img');
+    StatePage::factory()->for($this->georgia)->create(['hero_img_dt' => 'hero.png']);
+    $this->actingAs(filamentUser(['states.edit', 'state_pages.edit']));
+
+    Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+        ->set('data.statePage.hero_headline', 'Changed')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Storage::disk('public')->assertExists('hero.png');
 });
