@@ -75,7 +75,6 @@ return new class extends Migration
 
             $table->foreignId('state_id')
                 ->cascadeOnUpdate()
-                ->cacadeOnDelete()
                 ->constrained();
 
             $table->timestamps();
