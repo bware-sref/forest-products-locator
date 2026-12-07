@@ -80,6 +80,13 @@ describe('permissions', function () {
         $this->get("/filament/mills/{$mill->id}/edit")->assertForbidden();
     });
 
+    it('gives mills.see no bulk delete', function () {
+        millIn($this->georgia->id, 'Undeletable Mill');
+        $this->actingAs(filamentUser(['mills.see']));
+
+        Livewire::test(ListMills::class)->assertTableBulkActionHidden('delete');
+    });
+
     it('hides mills from users without mills permissions', function () {
         $this->actingAs(filamentUser(['faqs.edit']));
 

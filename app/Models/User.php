@@ -211,11 +211,12 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Filament trial panel: same rule as Backpack's CheckIfAdmin middleware.
+     * Filament trial panel: the same rules as Backpack's CheckIfAdmin and BlockIncompleteStateAgents middleware.
+     * A State Agent with no valid state would otherwise go unscoped (ScopesToAgentState has nothing to scope to).
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAdminAccess();
+        return $this->hasAdminAccess() && ! $this->isIncompleteStateAgent();
     }
 
     /**

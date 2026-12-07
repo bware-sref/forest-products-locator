@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Faqs\FaqResource;
 use App\Filament\Resources\Faqs\Pages\CreateFaq;
 use App\Filament\Resources\Faqs\Pages\EditFaq;
 use App\Filament\Resources\Faqs\Pages\ListFaqs;
@@ -117,4 +118,28 @@ it('filters FAQs by publication status', function () {
         ->filterTable('status', 'expired')
         ->assertCanSeeTableRecords([$expired])
         ->assertCanNotSeeTableRecords([$live, $scheduled]);
+});
+
+/**
+ * Delete, bulk delete and reorder authorize through Resource::getAuthorizationResponse(), not the can*() methods,
+ * so these guard UsesTablePermissions against a faqs.see user changing anything.
+ */
+describe('faqs.see is read-only', function () {
+    beforeEach(function () {
+        $this->faq = Faq::factory()->create(['published_at' => now()->subDay(), 'unpublished_at' => null]);
+        $this->actingAs(filamentUser(['faqs.see']));
+    });
+
+    it('can\'t bulk delete', function () {
+        // before UsesTablePermissions overrode getAuthorizationResponse(), this action ran and deleted the FAQ
+        Livewire::test(ListFaqs::class)->assertTableBulkActionHidden('delete');
+    });
+
+    it('can\'t delete, bulk delete or reorder, by the resource\'s own checks', function () {
+        expect(FaqResource::canDelete($this->faq))->toBeFalse()
+            ->and(FaqResource::canDeleteAny())->toBeFalse()
+            ->and(FaqResource::canReorder())->toBeFalse()
+            ->and(FaqResource::canViewAny())->toBeTrue()
+            ->and(FaqResource::canView($this->faq))->toBeTrue();
+    });
 });

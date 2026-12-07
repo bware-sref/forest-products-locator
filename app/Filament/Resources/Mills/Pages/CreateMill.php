@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Mills\Pages;
 
 use App\Filament\Resources\Mills\MillResource;
 use App\Filament\Resources\Mills\Pages\Concerns\SavesMills;
-use App\Support\RelationChanges;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateMill extends CreateRecord
@@ -21,7 +20,7 @@ class CreateMill extends CreateRecord
     protected function afterCreate(): void
     {
         // a new mill had no types or species, so any chosen here are logged as changes
-        $this->relationsBefore = RelationChanges::snapshot(null, static::$loggedRelations);
+        $this->snapshotRelations(null);
         $this->afterMillSaved($this->record);
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\Mills\Pages\Concerns;
 
+use App\Filament\Concerns\LogsRelationChanges;
 use App\Jobs\GeocodeMill;
 use App\Models\Mill;
-use App\Support\RelationChanges;
 
 /**
  * What MillCrudController::store()/update() do around a save, for the Filament create and edit pages:
@@ -12,15 +12,16 @@ use App\Support\RelationChanges;
  */
 trait SavesMills
 {
-    /** @var list<string> */
-    protected static array $loggedRelations = ['millTypes', 'woodSpecies'];
+    use LogsRelationChanges;
 
-    /** @var array<string, string> */
-    protected array $relationsBefore = [];
+    protected static function loggedRelations(): array
+    {
+        return ['millTypes', 'woodSpecies'];
+    }
 
     protected function afterMillSaved(Mill $mill): void
     {
-        RelationChanges::log($mill, $this->relationsBefore);
+        $this->logRelationChanges($mill);
         $this->geocodeIfNeeded($mill);
     }
 
