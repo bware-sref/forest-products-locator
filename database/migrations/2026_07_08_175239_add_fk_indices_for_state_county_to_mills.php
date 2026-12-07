@@ -49,11 +49,9 @@ return new class extends Migration
     {
         Schema::table('mills', function (Blueprint $table) {
             //
-            $table->dropForeign([
-                'state_id',
-                'county_id',
-                'mailing_state_id',
-            ]);
+            $table->dropForeign(['state_id']);
+            $table->dropForeign(['county_id']);
+            $table->dropForeign(['mailing_state_id']);
         });
     }
 };
