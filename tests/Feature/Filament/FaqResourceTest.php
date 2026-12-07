@@ -4,26 +4,13 @@ use App\Filament\Resources\Faqs\Pages\CreateFaq;
 use App\Filament\Resources\Faqs\Pages\EditFaq;
 use App\Filament\Resources\Faqs\Pages\ListFaqs;
 use App\Models\Faq;
-use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
-use Spatie\Permission\Models\Permission;
 
 /**
  * Filament trial panel (/filament, branch spike/filament).
  * Plain actingAs() works here: the panel runs on the `web` guard, where the Spatie permissions live.
  */
-function filamentUser(array $permissions = []): User
-{
-    $user = User::factory()->create();
-
-    foreach ($permissions as $permission) {
-        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
-    }
-
-    return $user;
-}
-
 beforeEach(function () {
     Filament::setCurrentPanel('filament');
 });

@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -13,13 +14,31 @@ use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Spatie\Activitylog\CauserResolver;
 
 class FilamentPanelProvider extends PanelProvider
 {
+    public function boot(): void
+    {
+        /**
+         * config('activitylog.default_auth_driver') is 'backpack', so on Filament requests (web guard) activity would
+         * be logged with no causer. Only while Filament is serving: resolve the default causer from the web guard.
+         * resolveUsing() rather than setCauser() so an explicit causedBy($someone) still wins.
+         */
+        Filament::serving(function (): void {
+            app(CauserResolver::class)->resolveUsing(fn (Model|int|string|null $subject): ?Model => match (true) {
+                $subject instanceof Model => $subject,
+                $subject === null => auth()->user(),
+                default => auth()->getProvider()->retrieveById($subject),
+            });
+        });
+    }
+
     public function panel(Panel $panel): Panel
     {
         /**

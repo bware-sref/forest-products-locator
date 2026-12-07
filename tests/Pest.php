@@ -211,6 +211,30 @@ function loginStateAgent(int $stateId, array $permissions): User
 }
 
 /**
+ * A user for the Filament trial panel, on the web guard (where the Spatie permissions live), so plain actingAs()
+ * works: no backpack_auth() workaround. Not logged in: pass it to actingAs().
+ */
+function filamentUser(array $permissions = [], ?UserRoles $role = null, ?int $stateId = null): User
+{
+    $user = User::factory()->create(['state_id' => $stateId]);
+
+    foreach ($permissions as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
+
+    if ($role) {
+        $user->assignRole(Role::findOrCreate($role->value, 'web'));
+    }
+
+    return $user;
+}
+
+function filamentStateAgent(int $stateId, array $permissions): User
+{
+    return filamentUser($permissions, UserRoles::AGENT, $stateId);
+}
+
+/**
  * The rows Backpack's list view would show (its DataTables search endpoint).
  */
 function listRows($test, string $segment): array
