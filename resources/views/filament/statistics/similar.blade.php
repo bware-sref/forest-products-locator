@@ -4,7 +4,7 @@
         'Abbreviation' => 'One is an abbreviation of the other',
     ];
     $nameCell = function (array $item, callable $editLink) {
-        $link = $editLink($item['id']);
+        $link = $editLink($item['id'], $item['name']);
 
         return $link ? '<a href="'.e($link).'">'.e($item['name']).'</a>' : e($item['name']);
     };
@@ -16,7 +16,7 @@
             Names that may mean the same thing, as candidates to discuss merging. Nothing here changes any data.
             The import mappers set some names in code, and pass every other value through as it appears in a state’s
             source data. A merged name that no mapper mentions would need a new mapper entry, or the next import
-            would bring it back. Name links open the Backpack admin, which still has the mill type and species pages.
+            would bring it back. Each name links to its list, where it can be edited.
         </x-slot>
     </x-filament::callout>
 

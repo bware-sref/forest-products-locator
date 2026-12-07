@@ -9,12 +9,14 @@ use App\Filament\Clusters\Statistics\Pages\Overview;
 use App\Filament\Clusters\Statistics\Pages\SimilarNames;
 use App\Filament\Clusters\Statistics\Pages\Submissions;
 use App\Filament\Resources\Mills\MillResource;
+use App\Filament\Resources\MillTypes\MillTypeResource;
+use App\Filament\Resources\WoodSpecies\WoodSpeciesResource;
 use App\Models\State;
 use App\Statistics\StatsLinks;
 
 /**
- * Statistics links inside the Filament panel. Anything the panel has no page for yet (mill types, wood species,
- * the activity log, the state page hub) still goes to Backpack.
+ * Statistics links inside the Filament panel. Anything the panel has no page for yet (the activity log, the state
+ * page hub) still goes to Backpack.
  */
 class FilamentStatsLinks extends StatsLinks
 {
@@ -35,6 +37,19 @@ class FilamentStatsLinks extends StatsLinks
     public function millList(State $state): string
     {
         return MillResource::getUrl('index', ['filters' => ['state_id' => ['value' => $state->id]]]);
+    }
+
+    /**
+     * Mill types are edited in a modal on their list, which has no per-record URL: search the list for the name.
+     */
+    public function millTypeEdit(int $id, string $name): string
+    {
+        return MillTypeResource::getUrl('index', ['search' => $name]);
+    }
+
+    public function woodSpeciesEdit(int $id, string $name): string
+    {
+        return WoodSpeciesResource::getUrl('index', ['search' => $name]);
     }
 
     public function millEdit(int $id): string

@@ -341,7 +341,8 @@ final class StatisticsPages
                 'count' => $names->count(),
                 'groups' => $names->groups(),
                 'related' => $names->related(),
-                'editLink' => $this->access->user->can("{$table}.edit") ? $edit : fn (int $id) => null,
+                // called with the name's id and the name itself
+                'editLink' => $this->access->user->can("{$table}.edit") ? $edit : fn (int $id, string $name) => null,
             ];
         }
 

@@ -114,7 +114,7 @@ test('links stay in the panel where it has a page, and go to Backpack where it d
     $this->get('/filament/statistics/activity')->assertOk()->assertSee('/admin/activity-log', false);
 });
 
-test('Similar Names links names to Backpack only with edit permission', function () {
+test('Similar Names links names to their Filament list only with edit permission', function () {
     $type = MillType::factory()->create(['name' => 'Pulp & Paper']);
     MillType::factory()->create(['name' => 'Pulp Paper']);
 
@@ -122,10 +122,10 @@ test('Similar Names links names to Backpack only with edit permission', function
         ->get('/filament/statistics/similar')
         ->assertOk()
         ->assertSee('Pulp &amp; Paper, Pulp Paper', false)
-        ->assertDontSee("/admin/mill-type/{$type->id}/edit", false);
+        ->assertDontSee('/filament/mill-types?search=', false);
 
     $this->actingAs(filamentUser(['statistics.see', 'mill_types.edit']))
         ->get('/filament/statistics/similar')
         ->assertOk()
-        ->assertSee("/admin/mill-type/{$type->id}/edit", false);
+        ->assertSee('/filament/mill-types?search=Pulp%20%26%20Paper', false);
 });

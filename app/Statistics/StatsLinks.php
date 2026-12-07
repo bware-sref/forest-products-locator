@@ -34,12 +34,15 @@ class StatsLinks
         return backpack_url("mill/{$id}/edit");
     }
 
-    public function millTypeEdit(int $id): string
+    /**
+     * Where to edit a mill type. $name is for panels that can only find one by searching for it.
+     */
+    public function millTypeEdit(int $id, string $name): string
     {
         return backpack_url("mill-type/{$id}/edit");
     }
 
-    public function woodSpeciesEdit(int $id): string
+    public function woodSpeciesEdit(int $id, string $name): string
     {
         return backpack_url("wood-species/{$id}/edit");
     }
