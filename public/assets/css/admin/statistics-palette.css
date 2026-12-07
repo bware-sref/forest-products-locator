@@ -1,0 +1,54 @@
+/*
+ * Statistics chart colors, shared by the Backpack (/admin) and Filament (/filament) Statistics pages.
+ * Colors are roles (see App\Statistics\Chart); public/assets/js/admin/statistics.js reads them off .stats-root.
+ * Each admin sets its own surfaces and text inks (--stats-surface, --stats-text, --stats-muted, --stats-grid,
+ * --stats-axis, --map-zero) to match its cards.
+ *
+ * Checked with the dataviz palette validator against both admins' cards: Backpack #fbfcfd / #2f454d and Filament
+ * #ffffff / #18181b. Every hard check passes in both. In light mode #1baf7a, #eda100 and #e87ba4 sit under 3:1
+ * against the card, which is why every chart has a "Show the numbers" table.
+ */
+.stats-root {
+    --series-1: #2a78d6;
+    --series-2: #eb6834;
+    --series-3: #1baf7a;
+    --series-4: #eda100;
+    --series-5: #e87ba4;
+    --series-6: #008300;
+    --series-7: #6250d6;
+    --series-8: #e34948;
+    --series-other: #898781;
+    /* ordinal: more = darker on light */
+    --ord-1: #86b6ef;
+    --ord-2: #5598e7;
+    --ord-3: #2a78d6;
+    --ord-4: #1c5cab;
+    --ord-5: #0d366b;
+}
+
+/* Backpack flips data-bs-theme on <html>; Filament adds the dark class */
+[data-bs-theme=dark] .stats-root,
+.dark .stats-root {
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+    --series-6: #008300;
+    --series-7: #9085e9;
+    --series-8: #e66767;
+    /* ordinal: more = lighter on dark */
+    --ord-1: #2a78d6;
+    --ord-2: #5598e7;
+    --ord-3: #86b6ef;
+    --ord-4: #b7d3f6;
+    --ord-5: #e6f0fd;
+}
+
+/* heat-table cells: one blue ramp, light to dark; text flips to white on the two darkest steps. Same in both modes. */
+.stats-root .heat-0 { background: transparent; }
+.stats-root .heat-1 { background: #cde2fb; color: #0b0b0b; }
+.stats-root .heat-2 { background: #9ec5f4; color: #0b0b0b; }
+.stats-root .heat-3 { background: #6da7ec; color: #0b0b0b; }
+.stats-root .heat-4 { background: #256abf; color: #fff; }
+.stats-root .heat-5 { background: #104281; color: #fff; }

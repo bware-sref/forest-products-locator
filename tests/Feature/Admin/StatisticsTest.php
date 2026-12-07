@@ -2,7 +2,6 @@
 
 use App\Enums\PublicationStatus;
 use App\Enums\UserRoles;
-use App\Http\Controllers\Admin\StatisticsController;
 use App\Models\County;
 use App\Models\Mill;
 use App\Models\MillEdit;
@@ -14,6 +13,7 @@ use App\Statistics\ActivityStats;
 use App\Statistics\MillStats;
 use App\Statistics\SimilarNames;
 use App\Statistics\Snapshots;
+use App\Statistics\StatisticsPages;
 use App\Statistics\StatsAccess;
 use App\Statistics\SubmissionStats;
 use App\Support\ActivitySource;
@@ -218,9 +218,9 @@ describe('mill numbers', function () {
     });
 
     test('map shading bins cover 1 to the busiest county', function () {
-        expect(StatisticsController::bins(0))->toBe([])
-            ->and(StatisticsController::bins(2))->toBe([[1, 1], [2, 2]])
-            ->and(StatisticsController::bins(10))->toBe([[1, 3], [4, 6], [7, 9], [10, 10]]);
+        expect(StatisticsPages::bins(0))->toBe([])
+            ->and(StatisticsPages::bins(2))->toBe([[1, 1], [2, 2]])
+            ->and(StatisticsPages::bins(10))->toBe([[1, 3], [4, 6], [7, 9], [10, 10]]);
     });
 });
 
