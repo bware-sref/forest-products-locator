@@ -111,7 +111,7 @@ test('links stay in the panel where it has a page, and go to Backpack where it d
         ->assertSee('/filament/statistics/submissions?state=GA', false)
         ->assertDontSee("/admin/mill/{$mill->id}/edit", false);
 
-    $this->get('/filament/statistics/activity')->assertOk()->assertSee('/admin/activity-log', false);
+    $this->get('/filament/statistics/activity')->assertOk()->assertSee('/filament/activity-log', false);
 });
 
 test('Similar Names links names to their Filament list only with edit permission', function () {

@@ -8,6 +8,7 @@ use App\Filament\Clusters\Statistics\Pages\CompareStates;
 use App\Filament\Clusters\Statistics\Pages\Overview;
 use App\Filament\Clusters\Statistics\Pages\SimilarNames;
 use App\Filament\Clusters\Statistics\Pages\Submissions;
+use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\Mills\MillResource;
 use App\Filament\Resources\MillTypes\MillTypeResource;
 use App\Filament\Resources\WoodSpecies\WoodSpeciesResource;
@@ -15,8 +16,8 @@ use App\Models\State;
 use App\Statistics\StatsLinks;
 
 /**
- * Statistics links inside the Filament panel. Anything the panel has no page for yet (the activity log, the state
- * page hub) still goes to Backpack.
+ * Statistics links inside the Filament panel. Anything the panel has no page for yet (the state page hub) still goes
+ * to Backpack.
  */
 class FilamentStatsLinks extends StatsLinks
 {
@@ -50,6 +51,16 @@ class FilamentStatsLinks extends StatsLinks
     public function woodSpeciesEdit(int $id, string $name): string
     {
         return WoodSpeciesResource::getUrl('index', ['search' => $name]);
+    }
+
+    public function activityLog(): string
+    {
+        return ActivityLogResource::getUrl('index');
+    }
+
+    public function activityEntry(int $id): string
+    {
+        return ActivityLogResource::getUrl('view', ['record' => $id]);
     }
 
     public function millEdit(int $id): string

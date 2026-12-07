@@ -58,7 +58,7 @@
 
     <x-filament::section heading="Latest changes">
         @if ($canSeeLog)
-            <x-slot name="description"><a class="fs-link" href="{{ $links->activityLog() }}">Open the full activity log</a> (in the Backpack admin)</x-slot>
+            <x-slot name="description"><a class="fs-link" href="{{ $links->activityLog() }}">Open the full activity log</a></x-slot>
         @endif
         <div class="fs-scroll">
             <table class="fs-table">
