@@ -6,6 +6,7 @@ use App\Filament\Resources\States\StateResource;
 use App\Models\State;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class EditState extends EditRecord
@@ -19,6 +20,25 @@ class EditState extends EditRecord
      * @var array<string, ?string>
      */
     private array $previousImages = [];
+
+    /**
+     * No <form> element around the form: the section lists (relation managers) sit inside its tabs, and their
+     * modals' forms can't be nested in another form. Save calls save() directly.
+     */
+    public function hasFormWrapper(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Just the form: the relation managers are placed in its tabs (StateResource::form), not listed below it.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            $this->getFormContentComponent(),
+        ]);
+    }
 
     protected function getHeaderActions(): array
     {

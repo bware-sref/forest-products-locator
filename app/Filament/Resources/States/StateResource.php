@@ -6,6 +6,11 @@ use App\Filament\Concerns\UsesTablePermissions;
 use App\Filament\Resources\States\Pages\CreateState;
 use App\Filament\Resources\States\Pages\EditState;
 use App\Filament\Resources\States\Pages\ListStates;
+use App\Filament\Resources\States\RelationManagers\StateAssistanceCategoriesRelationManager;
+use App\Filament\Resources\States\RelationManagers\StateContactsRelationManager;
+use App\Filament\Resources\States\RelationManagers\StateForestProductsRelationManager;
+use App\Filament\Resources\States\RelationManagers\StateForestTypesRelationManager;
+use App\Filament\Resources\States\RelationManagers\StateSectionRelationManager;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\State;
 use BackedEnum;
@@ -17,6 +22,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
@@ -27,6 +33,7 @@ use Filament\Tables\Table;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
@@ -84,11 +91,17 @@ class StateResource extends Resource
     }
 
     /**
-     * Any page section: what lets State Agents (no states.* permission) in.
+     * Any page section, the tabs' or the relation managers': what lets State Agents (no states.* permission) in.
      */
     public static function canEditPages(): bool
     {
-        return collect(array_keys(static::SECTIONS))->contains(static::canEditSection(...));
+        $user = auth()->user();
+        $tables = [
+            ...array_column(static::SECTIONS, 'table'),
+            ...array_map(fn (string $manager): string => $manager::permissionTable(), static::getRelations()),
+        ];
+
+        return (bool) $user && collect($tables)->contains(fn (string $table): bool => $user->can("{$table}.edit"));
     }
 
     /**
@@ -177,6 +190,11 @@ class StateResource extends Resource
         return $query;
     }
 
+    /**
+     * Tabs in the order the sections appear on the public state page, each with its many-per-state lists
+     * (relation managers) in place, then the state's own settings. The create page only has the settings.
+     * The lists work because the edit page's form has no <form> wrapper (EditState): their modals can't nest in one.
+     */
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -184,39 +202,44 @@ class StateResource extends Resource
                 ->persistTabInQueryString()
                 ->columnSpanFull()
                 ->tabs([
-                    Tab::make('State')
-                        ->columns(2)
-                        ->disabled(fn () => ! static::canEditStateFields())
-                        ->schema([
-                            TextInput::make('name')->required()->maxLength(255),
-                            TextInput::make('abbreviation')->required()->maxLength(2)->helperText('e.g., GA'),
-                            TextInput::make('slug')->maxLength(255)->helperText('Used in the public URL, e.g., georgia'),
-                            TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90),
-                            TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180),
-                            Textarea::make('resource_summary')->label('Summary')->rows(3)->columnSpanFull(),
-                        ]),
-                    Tab::make('Hero / Page Content')
+                    Tab::make('Hero')
+                        ->hiddenOn('create')
                         ->visible(fn () => static::canEditSection('statePage'))
                         ->schema([
                             static::sectionGroup('statePage', [
                                 TextInput::make('hero_headline')->label('Hero headline')->maxLength(255)->columnSpanFull(),
                                 static::imageUpload('hero_img_dt', 'Hero image'),
                                 static::richEditor('hero_copy', 'Hero copy'),
-                                TextInput::make('contacts_headline')->label('Contacts headline')->maxLength(255)->columnSpanFull(),
-                                Textarea::make('contacts_copy')->label('Contacts copy')->rows(4)->columnSpanFull(),
                             ]),
                         ]),
+                    Tab::make('Contacts')
+                        ->hiddenOn('create')
+                        ->visible(fn (?State $record) => static::canEditSection('statePage') || static::canSeeList(StateContactsRelationManager::class, $record))
+                        ->schema([
+                            // the same state page record as the Hero tab: Filament saves both groups together
+                            static::sectionGroup('statePage', [
+                                TextInput::make('contacts_headline')->label('Contacts headline')->maxLength(255)->columnSpanFull(),
+                                Textarea::make('contacts_copy')->label('Contacts copy')->rows(4)->columnSpanFull(),
+                            ])->visible(fn () => static::canEditSection('statePage')),
+                            static::sectionList(StateContactsRelationManager::class),
+                        ]),
                     Tab::make('Forest Overview')
-                        ->visible(fn () => static::canEditSection('stateForestOverview'))
+                        ->hiddenOn('create')
+                        ->visible(fn (?State $record) => static::canEditSection('stateForestOverview')
+                            || static::canSeeList(StateForestTypesRelationManager::class, $record)
+                            || static::canSeeList(StateForestProductsRelationManager::class, $record))
                         ->schema([
                             static::sectionGroup('stateForestOverview', [
                                 TextInput::make('headline')->maxLength(255)->columnSpanFull(),
                                 static::richEditor('body', 'Body'),
                                 static::imageUpload('image', 'Image'),
                                 static::statPairs(4),
-                            ]),
+                            ])->visible(fn () => static::canEditSection('stateForestOverview')),
+                            static::sectionList(StateForestTypesRelationManager::class),
+                            static::sectionList(StateForestProductsRelationManager::class),
                         ]),
                     Tab::make('Economic Impact')
+                        ->hiddenOn('create')
                         ->visible(fn () => static::canEditSection('stateEconomicImpact'))
                         ->schema([
                             static::sectionGroup('stateEconomicImpact', [
@@ -225,7 +248,9 @@ class StateResource extends Resource
                             ]),
                         ]),
                     Tab::make('Forestry Agency')
-                        ->visible(fn () => static::canEditSection('stateForestryAgency'))
+                        ->hiddenOn('create')
+                        ->visible(fn (?State $record) => static::canEditSection('stateForestryAgency')
+                            || static::canSeeList(StateAssistanceCategoriesRelationManager::class, $record))
                         ->schema([
                             static::sectionGroup('stateForestryAgency', [
                                 TextInput::make('headline')->label('Agency name / headline')->maxLength(255)->columnSpanFull(),
@@ -244,10 +269,43 @@ class StateResource extends Resource
                                         TextInput::make('assistance_headline')->label('Assistance headline')->maxLength(255),
                                         Textarea::make('assistance_copy')->label('Assistance copy')->rows(4),
                                     ]),
-                            ]),
+                            ])->visible(fn () => static::canEditSection('stateForestryAgency')),
+                            static::sectionList(StateAssistanceCategoriesRelationManager::class),
+                        ]),
+                    Tab::make('State')
+                        ->columns(2)
+                        ->disabled(fn () => ! static::canEditStateFields())
+                        ->schema([
+                            TextInput::make('name')->required()->maxLength(255),
+                            TextInput::make('abbreviation')->required()->maxLength(2)->helperText('e.g., GA'),
+                            TextInput::make('slug')->maxLength(255)->helperText('Used in the public URL, e.g., georgia'),
+                            TextInput::make('latitude')->numeric()->minValue(-90)->maxValue(90),
+                            TextInput::make('longitude')->numeric()->minValue(-180)->maxValue(180),
+                            Textarea::make('resource_summary')->label('Summary')->rows(3)->columnSpanFull(),
                         ]),
                 ]),
         ]);
+    }
+
+    /**
+     * @param  class-string<StateSectionRelationManager>  $manager
+     */
+    protected static function canSeeList(string $manager, ?State $record): bool
+    {
+        return $record?->exists && $manager::canViewForRecord($record, EditState::class);
+    }
+
+    /**
+     * A many-per-state list (relation manager) in its tab, on the edit page only.
+     *
+     * @param  class-string<StateSectionRelationManager>  $manager
+     */
+    protected static function sectionList(string $manager): Livewire
+    {
+        return Livewire::make($manager, fn (State $record): array => ['ownerRecord' => $record, 'pageClass' => EditState::class])
+            ->key(Str::kebab(class_basename($manager)))
+            ->visible(fn (?State $record): bool => static::canSeeList($manager, $record))
+            ->columnSpanFull();
     }
 
     public static function table(Table $table): Table
@@ -272,6 +330,16 @@ class StateResource extends Resource
             ->recordActions([
                 EditAction::make(),
             ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            StateContactsRelationManager::class,
+            StateForestTypesRelationManager::class,
+            StateForestProductsRelationManager::class,
+            StateAssistanceCategoriesRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

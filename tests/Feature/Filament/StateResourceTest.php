@@ -208,3 +208,59 @@ test('economic impact and forestry agency save to their own records', function (
         ->assistance_copy->toBe('Call your county forester.')
         ->and(StateForestOverview::count())->toBe(0);
 });
+
+describe('layout', function () {
+    test('the tabs follow the public state page, with each list in its tab and the settings last', function () {
+        $this->actingAs(filamentUser([
+            'states.edit', 'state_pages.edit', 'state_contacts.edit', 'state_forest_overviews.edit',
+            'state_forest_types.edit', 'state_forest_products.edit', 'state_economic_impacts.edit',
+            'state_forestry_agencies.edit', 'state_assistance_categories.edit', 'state_assistance_links.edit',
+        ]));
+
+        $this->get("/filament/states/{$this->georgia->id}/edit")
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Hero', 'Contacts', 'Forest Overview', 'Economic Impact', 'Forestry Agency', 'State',
+                'Hero headline',
+                'Contacts headline', 'Contacts',
+                'Body', 'Forest Types', 'Forest Products',
+                'Agency name / headline', 'Assistance Categories',
+                'Abbreviation',
+            ])
+            // the lists' modals can't be nested in a form
+            // the edit form isn't a <form> (the user menu's logout form is the only one)
+            ->assertDontSee('wire:submit="save"', false);
+    });
+
+    test('the create page only has the state settings', function () {
+        $this->actingAs(filamentUser(['states.edit', 'state_pages.edit', 'state_contacts.edit']));
+
+        $this->get('/filament/states/create')
+            ->assertOk()
+            ->assertSee('Abbreviation')
+            ->assertDontSee('Hero headline')
+            ->assertDontSee('Contacts headline');
+    });
+
+    test('a State Agent with only the contacts permission gets just the contacts list', function () {
+        $this->actingAs(filamentStateAgent($this->georgia->id, ['state_contacts.edit']));
+
+        $this->get("/filament/states/{$this->georgia->id}/edit")
+            ->assertOk()
+            ->assertSee('Contacts')
+            ->assertDontSee('Contacts headline')
+            ->assertDontSee('Hero headline')
+            ->assertDontSee('Forest Overview');
+    });
+
+    test('the contacts headline alone creates the state page', function () {
+        $this->actingAs(filamentStateAgent($this->georgia->id, ['state_pages.edit']));
+
+        Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+            ->set('data.statePage.contacts_headline', 'Talk to us')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        expect(StatePage::sole())->contacts_headline->toBe('Talk to us')->hero_headline->toBeNull();
+    });
+});
