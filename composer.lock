@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "80e28fbc817a7f3397c694793cccac53",
+    "content-hash": "7a1d8787227eee067278319774d3aa68",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -7344,53 +7344,6 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
-        },
-        {
-            "name": "redsquirrelstudio/laravel-backpack-import-operation",
-            "version": "dev-feature/backpack-7.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bware-sref/laravel-backpack-import-operation.git",
-                "reference": "380ffc1766613e5fad33e93ce17a0963f7b4b0ea"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bware-sref/laravel-backpack-import-operation/zipball/380ffc1766613e5fad33e93ce17a0963f7b4b0ea",
-                "reference": "380ffc1766613e5fad33e93ce17a0963f7b4b0ea",
-                "shasum": ""
-            },
-            "require": {
-                "backpack/crud": "^6.0 || ^7.0",
-                "maatwebsite/excel": "^3.1"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "RedSquirrelStudio\\LaravelBackpackImportOperation\\Providers\\ImportOperationProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "RedSquirrelStudio\\LaravelBackpackImportOperation\\": "src/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Lewis Raggett",
-                    "email": "lewisraggett17@gmail.com",
-                    "homepage": "https://github.com/redsquirrelstudio"
-                }
-            ],
-            "description": "An operation to make configurable imports for your CRUDs using the Backpack api you know and love",
-            "support": {
-                "source": "https://github.com/bware-sref/laravel-backpack-import-operation/tree/1.6.8"
-            },
-            "time": "2026-06-10T12:52:09+00:00"
         },
         {
             "name": "roave/better-reflection",
@@ -17729,18 +17682,9 @@
             "time": "2025-12-08T11:19:18+00:00"
         }
     ],
-    "aliases": [
-        {
-            "package": "redsquirrelstudio/laravel-backpack-import-operation",
-            "version": "dev-feature/backpack-7.0",
-            "alias": "1.6.8",
-            "alias_normalized": "1.6.8.0"
-        }
-    ],
+    "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "redsquirrelstudio/laravel-backpack-import-operation": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

@@ -1,7 +1,9 @@
 <?php
 
+use App\Enums\ImportStatus;
 use App\Models\County;
 use App\Models\Faq;
+use App\Models\Import;
 use App\Models\Mill;
 use App\Models\PageSeo;
 use App\Models\User;
@@ -36,6 +38,7 @@ beforeEach(function () {
     $this->permission = Permission::first();
     $this->activity = Activity::latest('id')->first();
     PageSeo::factory()->create(['route_name' => 'home']);
+    $this->import = Import::create(['state_id' => $this->state->id, 'file_path' => 'x.geojson', 'original_file_name' => 'Florida mills.csv', 'model' => Mill::class, 'status' => ImportStatus::Completed, 'total_rows' => 3, 'imported_rows' => 3, 'failed_rows' => 0, 'delete_from_state' => true, 'user_id' => $this->admin->id]);
 
     $this->actingAs($this->admin);
 });
@@ -50,6 +53,8 @@ $pages = [
     'mill create' => fn () => '/filament/mills/create',
     'mill view' => fn () => '/filament/mills/'.test()->mill->getRouteKey(),
     'mill edit' => fn () => '/filament/mills/'.test()->mill->getRouteKey().'/edit',
+    'imports' => fn () => '/filament/imports',
+    'import view' => fn () => '/filament/imports/'.test()->import->id,
     'mill types' => fn () => '/filament/mill-types',
     'wood species' => fn () => '/filament/wood-species',
     'counties' => fn () => '/filament/counties',
@@ -102,6 +107,7 @@ test('open modals have no accessibility issues', function (Closure $url, string 
         ->wait(FILAMENT_A11Y_SETTLE_SECONDS)
         ->assertNoAccessibilityIssues(a11yLevel());
 })->with([
+    'mill import' => [fn () => '/filament/mills', 'button[wire\\:click*="mountAction(\'importFile\'"]'],
     'mill type create' => [fn () => '/filament/mill-types', 'button[wire\\:click*="mountAction(\'create\'"]'],
     'page seo create' => [fn () => '/filament/page-seo', 'button[wire\\:click*="mountAction(\'create\'"]'],
     'state contact create' => [fn () => '/filament/states/'.test()->state->id.'/edit?tab=contacts::data::tab', '[wire\\:name$="StateContactsRelationManager"] button[wire\\:click*="mountAction(\'create\'"]'],

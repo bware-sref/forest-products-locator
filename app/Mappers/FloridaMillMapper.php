@@ -26,6 +26,29 @@ class FloridaMillMapper extends AbstractMillMapper
         return 'FL';
     }
 
+    /**
+     * Florida's own ID for each mill, stable from one spreadsheet to the next. Stored with each imported row
+     * (mill_raw_imports.raw_feature_id), so a later import can tell which new mill replaces which old one.
+     */
+    public function sourceIdColumn(): string
+    {
+        return 'ID';
+    }
+
+    /**
+     * The spreadsheet columns map() reads, so an upload with renamed or missing columns is caught before importing.
+     *
+     * @return list<string>
+     */
+    public function expectedColumns(): array
+    {
+        return [
+            'Company Name', 'Latitude dec deg', 'Longitude dec deg', 'County', 'Mill Type', 'Species', 'Mill Size',
+            'Contact Name:', 'Contact Phone #', 'Fax #', 'Contact Email Address', 'Mailing Address',
+            'Physical Address', 'Website',
+        ];
+    }
+
     public function map(array $feature): array
     {
         $props = $feature['properties'] ?? [];

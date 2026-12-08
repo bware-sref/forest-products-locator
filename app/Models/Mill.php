@@ -41,10 +41,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class Mill extends Model implements Sitemapable
 {
     use Concerns\AuditsChanges;
-
     use CrudTrait;
-
     use HasCoordinates;
+
     /** @use HasFactory<MillFactory> */
     use HasFactory;
 
@@ -777,79 +776,30 @@ class Mill extends Model implements Sitemapable
         $slugWithCity = Str::slug($mill['mill_name'].' '.($mill['physical_city'] ?? ''));
 
         /**
-         * see if there's an exact match
-         * Be sure to look at all mills, not just approved!
-         * i.e., withoutGlobalScope()
+         * The simplest free one wins: the name, then the name and city, then the name and city numbered.
+         * Only exact slugs and "{name-city}-N" count as taken: "acme-lumber-co" doesn't stop a new "Acme" from
+         * being "acme". Look at all mills, not just approved ones (withoutGlobalScope()).
          */
-        $others = Mill::withoutGlobalScope(ApprovedScope::class)
-            ->select('match_id')
-            ->where('match_id', $slug)
-            ->orWhere('match_id', $slugWithCity)
-            ->orWhereLike('match_id', "$slug%", caseSensitive: false)
-            ->orWhereLike('match_id', "$slugWithCity%", false)
-            ->orderBy('match_id', 'desc')
-            ->get()
-            ->withoutAppends()
+        $taken = Mill::withoutGlobalScope(ApprovedScope::class)
+            ->where(fn (Builder $query) => $query
+                ->whereIn('match_id', [$slug, $slugWithCity])
+                ->orWhereLike('match_id', "{$slugWithCity}-%"))
             ->pluck('match_id');
 
-        /**
-         * if not, go with the simplest version
-         */
-        if (empty($others)) {
+        if (! $taken->contains($slug)) {
             return $slug;
         }
 
-        /**
-         * here's where things get interesting and/or annoying.
-         * we have to make something unique...easiest way is to append a number instead of doing something more meaningful.
-         * in that case, we could change our earlier query to find Mills
-         * with match_id LIKE 'simple%' and order them by match_id descending so that we only get the latest (or the one that sorts last)
-         * now isolate the suffix by replacing $matchId in the fetched row.
-         * then what?
-         * Well now.
-         * They're not all numeric.
-         * Maybe we should look for both the mill name slug and the mill slug
-         * followed by city name
-         */
-        /**
-         * Next simplest version is appending the city
-         */
-        if (! $others->contains($slugWithCity)) {
+        if (! $taken->contains($slugWithCity)) {
             return $slugWithCity;
         }
 
-        /**
-         * since we've determined slugWithCity is already in there, we can use it as the basis for this slug
-         * but we need to find the last one that includes $slugWithCity
-         * then add a suffix to that one
-         *
-         * All the others should already start with $slugWithCity, so this filter is probably pointless...
-         */
-        $latest = $others->filter(function ($item) use ($slugWithCity) {
-            return Str::startsWith($item, $slugWithCity);
-        })->sortDesc()->first();
+        // one past the highest number in use, compared as numbers: -10 comes after -9
+        $highest = $taken
+            ->map(fn (string $matchId) => preg_match('/^'.preg_quote($slugWithCity, '/').'-(\d+)$/', $matchId, $m) ? (int) $m[1] : 0)
+            ->max();
 
-        /**
-         * Let's use replaceStart() instead of remove()
-         */
-        $suffix = Str::ltrim(Str::replaceStart($slugWithCity, '', $latest), '-_ ');
-
-        /**
-         * if the suffix is numeric, increment it and bail.
-         * if not, make a numeric suffix...however, if the current suffix is not numerica, we need to add the suffix to $latest
-         * instead of $slugWithCity
-         */
-        $newSuffix = is_numeric($suffix) ? (int) $suffix : 0;
-        $newSuffix += 1;
-
-        /**
-         * it might be as simple as $slugWithCity === $latest?
-         */
-        if ($slugWithCity !== $latest) {
-            $slugWithCity = Str::replaceEnd($slug, '', $latest);
-        }
-
-        return "{$slugWithCity}-{$newSuffix}";
+        return "{$slugWithCity}-".($highest + 1);
     }
 
     /**

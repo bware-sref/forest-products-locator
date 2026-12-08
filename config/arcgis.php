@@ -117,10 +117,11 @@ return [
         ],
 
         /**
-         * Florida?
-         * Nope!
+         * Florida: no ArcGIS service. Staff upload the spreadsheet Florida sends (mills:import-file, or Mills → Import
+         * from file in the Filament admin); its rows go through this mapper and the same import pipeline.
          */
         'fl' => [
+            'source' => 'file',
             'url' => env('ARCGIS_FL_URL', ''),
             'mapper' => env('ARCGIS_FL_MAPPER', FloridaMillMapper::class),
             'description' => env('ARCGIS_FL_DESCRIPTION', 'Florida Mills'),

@@ -50,6 +50,12 @@ class ArcGisImportCommand extends Command
             return self::FAILURE;
         }
 
+        if (($config['source'] ?? 'arcgis') === 'file') {
+            $this->error("{$config['description']} comes from a spreadsheet, not ArcGIS: use mills:import-file {$endpoint} <file>.");
+
+            return self::FAILURE;
+        }
+
         $stateAbbr = strtoupper($endpoint);
 
         $state = State::where('abbreviation', $stateAbbr)->first();
