@@ -264,3 +264,54 @@ describe('layout', function () {
         expect(StatePage::sole())->contacts_headline->toBe('Talk to us')->hero_headline->toBeNull();
     });
 });
+
+describe('seo', function () {
+    test('a State Agent sets their state page\'s SEO, and the public page uses it', function () {
+        Storage::fake('public');
+        $this->actingAs(filamentStateAgent($this->georgia->id, ['state_pages.edit']));
+
+        Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+            ->set('data.statePage.seo_title', 'Georgia timber')
+            ->set('data.statePage.seo_description', 'Mills and resources across Georgia.')
+            ->fillForm(['statePage.seo_image' => UploadedFile::fake()->image('share.png')])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $page = StatePage::sole();
+        expect($page->seo_image)->toStartWith('seo/');
+
+        $this->get("/states/{$this->georgia->slug}")
+            ->assertInertia(fn ($inertia) => $inertia
+                ->where('pageSeo.title', 'Georgia timber')
+                ->where('pageSeo.description', 'Mills and resources across Georgia.')
+                ->where('pageSeo.image', url(Storage::disk('public')->url($page->seo_image))));
+    });
+
+    test('without overrides the public page keeps its defaults', function () {
+        StatePage::factory()->for($this->georgia)->create(['hero_copy' => '<p>Pine everywhere.</p>']);
+
+        $this->get("/states/{$this->georgia->slug}")
+            ->assertInertia(fn ($inertia) => $inertia
+                ->where('pageSeo.title', 'Georgia Forest Products')
+                ->where('pageSeo.description', 'Pine everywhere.')
+                ->where('pageSeo.image', null));
+    });
+
+    test('replacing the share image keeps the hero image', function () {
+        Storage::fake('public');
+        Storage::disk('public')->put('hero.png', 'hero');
+        Storage::disk('public')->put('seo/old.png', 'old');
+        StatePage::factory()->for($this->georgia)->create(['hero_img_dt' => 'hero.png', 'seo_image' => 'seo/old.png']);
+        $this->actingAs(filamentUser(['states.edit', 'state_pages.edit']));
+
+        Livewire::test(EditState::class, ['record' => $this->georgia->getRouteKey()])
+            ->set('data.statePage.seo_image', [])
+            ->fillForm(['statePage.seo_image' => UploadedFile::fake()->image('new.png')])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        Storage::disk('public')->assertMissing('seo/old.png');
+        Storage::disk('public')->assertExists('hero.png');
+        Storage::disk('public')->assertExists(StatePage::sole()->seo_image);
+    });
+});

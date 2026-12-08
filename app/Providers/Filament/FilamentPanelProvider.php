@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Support\UploadedFileName;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\FileUpload;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -18,6 +20,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\Activitylog\CauserResolver;
 
 class FilamentPanelProvider extends PanelProvider
@@ -47,6 +50,10 @@ class FilamentPanelProvider extends PanelProvider
 
     public function boot(): void
     {
+        // uploads keep a readable name, like Backpack's ("georgia-share-a7Kq.png"), instead of a 40-character hash
+        FileUpload::configureUsing(fn (FileUpload $upload) => $upload
+            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => UploadedFileName::for($file)));
+
         /**
          * config('activitylog.default_auth_driver') is 'backpack', so on Filament requests (web guard) activity would
          * be logged with no causer. Only while Filament is serving: resolve the default causer from the web guard.

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\States;
 
 use App\Filament\Concerns\UsesTablePermissions;
+use App\Filament\Resources\PageSeos\PageSeoResource;
 use App\Filament\Resources\States\Pages\CreateState;
 use App\Filament\Resources\States\Pages\EditState;
 use App\Filament\Resources\States\Pages\ListStates;
@@ -75,14 +76,14 @@ class StateResource extends Resource
     }
 
     /**
-     * The state page sections on this screen: relation => its table (for "{table}.edit") and its image column,
-     * if any, whose old file is deleted when replaced (EditState).
+     * The state page sections on this screen: relation => its table (for "{table}.edit") and its image columns,
+     * whose old files are deleted when replaced (EditState).
      */
     public const array SECTIONS = [
-        'statePage' => ['table' => 'state_pages', 'image' => 'hero_img_dt'],
-        'stateForestOverview' => ['table' => 'state_forest_overviews', 'image' => 'image'],
-        'stateEconomicImpact' => ['table' => 'state_economic_impacts', 'image' => null],
-        'stateForestryAgency' => ['table' => 'state_forestry_agencies', 'image' => null],
+        'statePage' => ['table' => 'state_pages', 'images' => ['hero_img_dt', 'seo_image']],
+        'stateForestOverview' => ['table' => 'state_forest_overviews', 'images' => ['image']],
+        'stateEconomicImpact' => ['table' => 'state_economic_impacts', 'images' => []],
+        'stateForestryAgency' => ['table' => 'state_forestry_agencies', 'images' => []],
     ];
 
     public static function canEditSection(string $relation): bool
@@ -271,6 +272,25 @@ class StateResource extends Resource
                                     ]),
                             ])->visible(fn () => static::canEditSection('stateForestryAgency')),
                             static::sectionList(StateAssistanceCategoriesRelationManager::class),
+                        ]),
+                    Tab::make('SEO')
+                        ->hiddenOn('create')
+                        ->visible(fn () => static::canEditSection('statePage'))
+                        ->schema([
+                            // the state page record again: saved with the Hero and Contacts tabs' fields
+                            static::sectionGroup('statePage', [
+                                TextInput::make('seo_title')
+                                    ->label('Title override')
+                                    ->maxLength(255)
+                                    ->placeholder(fn (EditState $livewire): string => $livewire->getRecord()->name.' Forest Products')
+                                    ->helperText('The page title in browser tabs and search results. Leave blank for the default shown.'),
+                                Textarea::make('seo_description')
+                                    ->label('Description override')
+                                    ->rows(3)
+                                    ->helperText('Leave blank to use the start of the hero copy. Search results usually show about 155 characters.'),
+                                PageSeoResource::shareImageUpload('seo_image')
+                                    ->helperText('Shown when the page is shared on social media. Leave blank to use the site logo.'),
+                            ]),
                         ]),
                     Tab::make('State')
                         ->columns(2)

@@ -29,23 +29,9 @@ class PageSeoCrudController extends CrudController
     use UpdateOperation;
 
     /**
-     * Static pages that support an SEO override. Keep in sync with the
-     * `seo_for`/`PageSeo::resolve()` call sites in routes/web.php and the
-     * relevant controllers -- an entry here with no matching call site (or
-     * vice versa) is silently inert.
+     * Static pages that support an SEO override: see PageSeo::MANAGED_ROUTES.
      */
-    public const array MANAGED_ROUTES = [
-        'home' => 'Home',
-        'about-us' => 'About Us',
-        'accessibility' => 'Accessibility',
-        'sitemap' => 'Sitemap',
-        'faqs' => 'FAQs',
-        'contact' => 'Contact',
-        'add-business' => 'Add a Business',
-        'mill-list' => 'Mill List',
-        'mill-map' => 'Mill Map',
-        'state-resources' => 'State Resources',
-    ];
+    public const array MANAGED_ROUTES = PageSeo::MANAGED_ROUTES;
 
     /**
      * Configure the CrudPanel object. Apply settings to all operations.
@@ -120,9 +106,11 @@ class PageSeoCrudController extends CrudController
 
         CRUD::field([
             'name' => 'og_image',
-            'label' => 'Social share image URL',
-            'type' => 'text',
-            'hint' => 'Absolute or app-relative URL. Leave blank to use the site logo.',
+            'label' => 'Social share image',
+            'type' => 'upload',
+            'disk' => 'public',
+            'withFiles' => ['path' => 'seo'],
+            'hint' => 'Shown when the page is shared on social media. Leave blank to use the site logo.',
         ]);
     }
 
@@ -144,5 +132,15 @@ class PageSeoCrudController extends CrudController
     protected function setupShowOperation()
     {
         $this->setupListOperation();
+    }
+
+    /**
+     * Deletes the share image's file along with the record.
+     */
+    protected function setupDeleteOperation(): void
+    {
+        CRUD::field('og_image')
+            ->type('upload')
+            ->withFiles(['disk' => 'public']);
     }
 }

@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StatePage extends Model
 {
     use Concerns\AuditsChanges;
-
     use CrudTrait;
 
     /** @use HasFactory<StatePageFactory> */
@@ -31,6 +30,9 @@ class StatePage extends Model
         'hero_copy',
         'contacts_headline',
         'contacts_copy',
+        'seo_title',
+        'seo_description',
+        'seo_image',
     ];
 
     public function state(): BelongsTo

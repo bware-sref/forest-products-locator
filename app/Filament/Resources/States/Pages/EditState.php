@@ -14,8 +14,8 @@ class EditState extends EditRecord
     protected static string $resource = StateResource::class;
 
     /**
-     * Each section's image before this save (relation => path), so a replaced or removed one can be deleted
-     * from disk afterward (as Backpack's withFiles did).
+     * Each section image before this save ("relation.column" => path), so a replaced or removed one can be
+     * deleted from disk afterward (as Backpack's withFiles did).
      *
      * @var array<string, ?string>
      */
@@ -70,8 +70,8 @@ class EditState extends EditRecord
     {
         $current = $this->sectionImages();
 
-        foreach ($this->previousImages as $relation => $previous) {
-            if (filled($previous) && $previous !== $current[$relation]) {
+        foreach ($this->previousImages as $key => $previous) {
+            if (filled($previous) && $previous !== $current[$key]) {
                 Storage::disk('public')->delete($previous);
             }
         }
@@ -82,9 +82,20 @@ class EditState extends EditRecord
      */
     private function sectionImages(): array
     {
-        return collect(StateResource::SECTIONS)
-            ->filter(fn (array $section): bool => $section['image'] !== null)
-            ->map(fn (array $section, string $relation): ?string => $this->getRecord()->{$relation}()->value($section['image']))
-            ->all();
+        $images = [];
+
+        foreach (StateResource::SECTIONS as $relation => $section) {
+            if ($section['images'] === []) {
+                continue;
+            }
+
+            $paths = $this->getRecord()->{$relation}()->first($section['images'])?->only($section['images']) ?? [];
+
+            foreach ($section['images'] as $column) {
+                $images["{$relation}.{$column}"] = $paths[$column] ?? null;
+            }
+        }
+
+        return $images;
     }
 }
