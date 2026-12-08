@@ -56,7 +56,11 @@ class StateForestTypesRelationManager extends StateSectionRelationManager
     {
         return $this->sectionTable($table)
             ->columns([
-                ImageColumn::make('icon')->disk('public')->imageHeight(32),
+                ImageColumn::make('icon')
+                    ->disk('public')
+                    ->imageHeight(32)
+                    // the cell is the row's edit button: the image is its name
+                    ->extraImgAttributes(fn ($record): array => ['alt' => "{$record->title} icon"]),
                 TextColumn::make('title'),
                 TextColumn::make('description')->limit(80)->wrap(),
             ])

@@ -12,6 +12,10 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Facades\FilamentView;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -19,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\Activitylog\CauserResolver;
@@ -50,6 +55,21 @@ class FilamentPanelProvider extends PanelProvider
 
     public function boot(): void
     {
+        /**
+         * Clickable rows make every cell a link (or a button, for modal edits), so an empty cell is a link with no
+         * name to screen readers (axe: link-name / button-name). Show a dash; screen readers hear "None". Columns
+         * that set their own placeholder ("Default", ...) keep it.
+         */
+        $none = new HtmlString('<span aria-hidden="true">—</span><span class="fi-sr-only">None</span>');
+        TextColumn::configureUsing(fn (TextColumn $column) => $column->placeholder($none));
+        ImageColumn::configureUsing(fn (ImageColumn $column) => $column->placeholder($none));
+
+        // after Filament's own styles: placeholder contrast, see the file
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): string => '<link rel="stylesheet" href="'.e(asset('assets/css/admin/filament-panel.css')).'?v='.@filemtime(public_path('assets/css/admin/filament-panel.css')).'">',
+        );
+
         // uploads keep a readable name, like Backpack's ("georgia-share-a7Kq.png"), instead of a 40-character hash
         FileUpload::configureUsing(fn (FileUpload $upload) => $upload
             ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => UploadedFileName::for($file)));

@@ -113,6 +113,8 @@ class PageSeoResource extends Resource
                     ->label('Share image')
                     ->disk('public')
                     ->imageHeight(32)
+                    // the cell is the row's edit button: the image is its name
+                    ->extraImgAttributes(fn (PageSeo $record): array => ['alt' => 'Share image for '.static::pageLabel($record->route_name)])
                     ->placeholder('Site logo')
                     ->toggleable(),
             ])
