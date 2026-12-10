@@ -312,6 +312,17 @@ class Mill extends Model implements Sitemapable
          * GeocodeMill saves its own results through applyGeocodeResults(), which skips this hook.
          */
         static::saving(function (Mill $mill) {
+            /**
+             * raw_*_address is the address as an import delivered it, and getRawAddress() prefers it. Once someone
+             * edits the address it's out of date, so drop it: otherwise GeocodeMill would look up the old one.
+             */
+            foreach (self::ADDRESS_TYPES as $type) {
+                $parts = ["{$type}_address", "{$type}_city", "{$type}_state", "{$type}_zip"];
+                if ($mill->isDirty($parts) && ! $mill->isDirty("raw_{$type}_address")) {
+                    $mill->{"raw_{$type}_address"} = null;
+                }
+            }
+
             $addressChanged = $mill->isDirty(self::GEOCODE_ADDRESS_FIELDS);
             $coordinatesProvided = $mill->isDirty(['latitude', 'longitude']) && $mill->hasLatLng();
 
