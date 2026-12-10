@@ -114,8 +114,8 @@
         <x-filament::section heading="State page sections">
             <x-slot name="description">
                 Each section of {{ $state->name }}’s public page and when it last changed.
-                @if ($canSeeStateHub)
-                    <a class="fs-link" href="{{ $links->stateHub($state) }}">Edit the state page</a> (in the Backpack admin)
+                @if ($stateHubUrl = $links->stateHub($state))
+                    <a class="fs-link" href="{{ $stateHubUrl }}">Edit the state page</a>
                 @endif
             </x-slot>
             <table class="fs-table">

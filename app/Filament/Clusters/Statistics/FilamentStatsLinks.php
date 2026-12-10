@@ -11,13 +11,13 @@ use App\Filament\Clusters\Statistics\Pages\Submissions;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\Mills\MillResource;
 use App\Filament\Resources\MillTypes\MillTypeResource;
+use App\Filament\Resources\States\StateResource;
 use App\Filament\Resources\WoodSpecies\WoodSpeciesResource;
 use App\Models\State;
 use App\Statistics\StatsLinks;
 
 /**
- * Statistics links inside the Filament panel. Anything the panel has no page for yet (the state page hub) still goes
- * to Backpack.
+ * Statistics links inside the Filament panel.
  */
 class FilamentStatsLinks extends StatsLinks
 {
@@ -66,5 +66,14 @@ class FilamentStatsLinks extends StatsLinks
     public function millEdit(int $id): string
     {
         return MillResource::getUrl('edit', ['record' => $id]);
+    }
+
+    /**
+     * The state's edit screen, whose tabs replace Backpack's State Hub. Only for someone who may open it: a State
+     * Agent, say, for their own state only.
+     */
+    public function stateHub(State $state): ?string
+    {
+        return StateResource::canEdit($state) ? StateResource::getUrl('edit', ['record' => $state]) : null;
     }
 }

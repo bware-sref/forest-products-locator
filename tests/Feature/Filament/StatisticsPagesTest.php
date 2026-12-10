@@ -129,3 +129,30 @@ test('Similar Names links names to their Filament list only with edit permission
         ->assertOk()
         ->assertSee('/filament/mill-types?search=Pulp%20%26%20Paper', false);
 });
+
+describe('the state page link on By State', function () {
+    beforeEach(function () {
+        Mill::factory()->for($this->georgia)->create();
+    });
+
+    test('it opens the state\'s edit screen in Filament', function () {
+        $this->actingAs(filamentUser(['statistics.see', 'states.edit']))
+            ->get('/filament/statistics/state?state=GA')
+            ->assertOk()
+            ->assertSee("/filament/states/{$this->georgia->id}/edit", false)
+            ->assertDontSee('/admin/state-hub', false);
+    });
+
+    test('a State Agent who edits their state\'s page gets it', function () {
+        $this->actingAs(filamentStateAgent($this->georgia->id, ['statistics.see', 'state_pages.edit']))
+            ->get('/filament/statistics/state?state=GA')
+            ->assertSee("/filament/states/{$this->georgia->id}/edit", false);
+    });
+
+    test('someone who can\'t edit the state doesn\'t', function () {
+        $this->actingAs(filamentUser(['statistics.see', 'state_pages.see']))
+            ->get('/filament/statistics/state?state=GA')
+            ->assertOk()
+            ->assertDontSee('Edit the state page');
+    });
+});

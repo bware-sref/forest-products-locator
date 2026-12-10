@@ -14,7 +14,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 
 /**
  * The review links in notification emails: /mill-edits/{review_hash}, plus approve/reject POSTs keyed by their own
- * hashes. Anyone holding a link can act on it; there's no login.
+ * hashes. Anyone holding a link can act on it; there's no login. Once reviewed, the review link shows the result to
+ * whoever just reviewed it and to logged-in admins, and is a 404 for anyone else.
  */
 beforeEach(function () {
     Bus::fake([ProcessMill::class, SendMillEditApprovalNotice::class, SendMillEditRejectionNotice::class]);
@@ -52,11 +53,41 @@ describe('review page', function () {
             );
     });
 
-    test('an edit that was already reviewed 404s', function (string $status) {
+    test('an edit that was already reviewed 404s for someone not logged in', function (string $status) {
         $edit = MillEdit::factory()->for($this->mill)->{$status}()->create();
 
         $this->get("/mill-edits/{$edit->review_hash}")->assertNotFound();
     })->with(['approved', 'rejected']);
+
+    test('a logged-in admin sees that it was already reviewed, with the reason and where to go next', function () {
+        $edit = MillEdit::factory()->for($this->mill)->rejected()->create(['rejection_reason' => 'Closed in 2019.', 'reviewed_at' => now()]);
+
+        $this->actingAs(filamentUser(['mills.see']))
+            ->get("/mill-edits/{$edit->review_hash}")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('review-result')
+                ->where('status', 'rejected')
+                ->where('reviewedNow', false)
+                ->where('rejectionReason', 'Closed in 2019.')
+                ->where('millName', 'Old Name Lumber')
+                ->where('millUrl', route('mills.show', $this->mill))
+                ->where('dashboardUrl', url('/filament')),
+            );
+    });
+
+    test('a Backpack login counts too', function () {
+        $edit = MillEdit::factory()->for($this->mill)->approved()->create();
+        backpack_auth()->setUser(filamentUser(['mills.see']));
+
+        $this->get("/mill-edits/{$edit->review_hash}")->assertOk();
+    });
+
+    test('a user with no admin access doesn\'t', function () {
+        $edit = MillEdit::factory()->for($this->mill)->approved()->create();
+
+        $this->actingAs(filamentUser())->get("/mill-edits/{$edit->review_hash}")->assertNotFound();
+    });
 
     test('the approve and reject hashes don\'t open the review page', function () {
         $edit = MillEdit::factory()->for($this->mill)->create();
@@ -77,7 +108,7 @@ describe('approving', function () {
         ])->create();
 
         $this->post("/mill-edits/{$edit->approve_hash}/approve")
-            ->assertRedirect(route('mills.show', $this->mill->fresh()));
+            ->assertRedirect(route('mill-edits.show', $edit));
 
         $mill = $this->mill->fresh();
         expect($mill->mill_name)->toBe('New Name Lumber')
@@ -141,10 +172,26 @@ describe('approving', function () {
         Bus::assertNotDispatched(SendMillEditRejectionNotice::class);
     });
 
+    test('afterwards, the reviewer sees what they did, logged in or not', function () {
+        $edit = MillEdit::factory()->for($this->mill)->withChanges(['mill_name' => 'New Name Lumber'])->create();
+
+        $this->followingRedirects()
+            ->post("/mill-edits/{$edit->approve_hash}/approve")
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('review-result')
+                ->where('status', 'approved')
+                ->where('reviewedNow', true)
+                ->where('millName', 'New Name Lumber')
+                ->where('dashboardUrl', null),
+            );
+    });
+
     test('an edit can only be approved once', function () {
         $edit = MillEdit::factory()->for($this->mill)->approved()->create();
 
-        $this->post("/mill-edits/{$edit->approve_hash}/approve")->assertNotFound();
+        // back to the review link, which says it's already approved (to admins)
+        $this->post("/mill-edits/{$edit->approve_hash}/approve")->assertRedirect(route('mill-edits.show', $edit));
 
         Bus::assertNotDispatched(ProcessMill::class);
         Bus::assertNotDispatched(SendMillEditApprovalNotice::class);
@@ -165,7 +212,7 @@ describe('rejecting', function () {
         $edit = MillEdit::factory()->for($this->mill)->withChanges(['mill_name' => 'Rejected Name'])->create();
 
         $this->post("/mill-edits/{$edit->reject_hash}/reject")
-            ->assertRedirect(route('mills.show', $this->mill));
+            ->assertRedirect(route('mill-edits.show', $edit));
 
         expect($this->mill->fresh()->mill_name)->toBe('Old Name Lumber')
             ->and($edit->fresh())
@@ -174,10 +221,20 @@ describe('rejecting', function () {
         Bus::assertNotDispatched(ProcessMill::class);
     });
 
-    test('a rejected new business creates no mill and sends the reviewer home', function () {
+    test('a rejected new business creates no mill, and the reviewer is told so', function () {
         $edit = MillEdit::factory()->newBusiness(['mill_name' => 'Spam Mill', 'state_id' => $this->state->id])->create();
 
-        $this->post("/mill-edits/{$edit->reject_hash}/reject")->assertRedirect(route('home'));
+        $this->followingRedirects()
+            ->post("/mill-edits/{$edit->reject_hash}/reject", ['rejection_reason' => 'Spam.'])
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('review-result')
+                ->where('status', 'rejected')
+                ->where('reviewedNow', true)
+                ->where('isNewMill', true)
+                ->where('millName', 'Spam Mill')
+                ->where('millUrl', null)
+                ->where('rejectionReason', 'Spam.'),
+            );
 
         expect(Mill::withoutGlobalScopes()->where('mill_name', 'Spam Mill')->exists())->toBeFalse();
     });
@@ -212,7 +269,7 @@ describe('rejecting', function () {
     test('an edit can only be rejected once', function () {
         $edit = MillEdit::factory()->for($this->mill)->rejected()->create();
 
-        $this->post("/mill-edits/{$edit->reject_hash}/reject")->assertNotFound();
+        $this->post("/mill-edits/{$edit->reject_hash}/reject")->assertRedirect(route('mill-edits.show', $edit));
 
         Bus::assertNotDispatched(SendMillEditRejectionNotice::class);
     });

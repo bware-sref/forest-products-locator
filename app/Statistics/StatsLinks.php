@@ -57,7 +57,10 @@ class StatsLinks
         return backpack_url("activity-log/{$id}/show");
     }
 
-    public function stateHub(State $state): string
+    /**
+     * Where to edit a state's page, or null when the user can't. Backpack's view decides that itself ($canSeeStateHub).
+     */
+    public function stateHub(State $state): ?string
     {
         return route('admin.page.state-hub.show', ['state' => $state]);
     }

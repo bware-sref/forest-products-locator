@@ -8,7 +8,11 @@ use App\Jobs\SendMillEditApprovalNotice;
 use App\Jobs\SendMillEditRejectionNotice;
 use App\Mail\MillAddNotification;
 use App\Mail\MillEditNotification;
+use App\Models\Mill;
 use App\Models\MillEdit;
+use App\Models\Scopes\ApprovedScope;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -22,7 +26,9 @@ class MillEditController extends Controller
      */
     public function approve(MillEdit $millEdit)
     {
-        self::pendingOrDie($millEdit);
+        if ($millEdit->status !== PublicationStatus::Pending) {
+            return self::alreadyReviewed($millEdit);
+        }
 
         /**
          * I think it might be as simple as using fill(), then looping over the N_to_N relations.
@@ -64,17 +70,14 @@ class MillEditController extends Controller
          */
         SendMillEditApprovalNotice::dispatch($millEdit);
 
-        Inertia::flash([
-            'type' => 'success',
-            'message' => $msg,
-        ]);
-
-        return to_route('mills.show', $millEdit->mill);
+        return self::reviewedNow($millEdit);
     }
 
     public function reject(Request $request, MillEdit $millEdit)
     {
-        self::pendingOrDie($millEdit);
+        if ($millEdit->status !== PublicationStatus::Pending) {
+            return self::alreadyReviewed($millEdit);
+        }
 
         $reason = $request->input('rejection_reason', null);
 
@@ -100,19 +103,7 @@ class MillEditController extends Controller
          */
         SendMillEditRejectionNotice::dispatch($millEdit);
 
-        Inertia::flash([
-            'type' => 'success',
-            'message' => $msg,
-        ]);
-
-        /**
-         * The only thing that changes when we reject a new mill is where we redirect to
-         */
-        if ($millEdit->isNewMill()) {
-            return to_route('home');
-        }
-
-        return to_route('mills.show', $millEdit->mill);
+        return self::reviewedNow($millEdit);
     }
 
     /**
@@ -127,7 +118,9 @@ class MillEditController extends Controller
      */
     public function show(MillEdit $millEdit)
     {
-        self::pendingOrDie($millEdit);
+        if ($millEdit->status !== PublicationStatus::Pending) {
+            return $this->result($millEdit);
+        }
 
         /**
          * we need this for all paths
@@ -177,18 +170,61 @@ class MillEditController extends Controller
      *
      * @return void
      */
-    protected static function pendingOrDie(MillEdit $millEdit)
+    /**
+     * What a reviewed edit's review link shows: approved or rejected, when, and where to go next. Only to whoever
+     * just reviewed it (they may have come from an email, without logging in) and to logged-in admins; anyone else
+     * gets the 404 a reviewed edit always got, so a forwarded link says nothing.
+     */
+    protected function result(MillEdit $millEdit): Response
     {
-        if ($millEdit->status === PublicationStatus::Pending) {
-            return;
+        $reviewedNow = session('reviewed_now') === $millEdit->id;
+        if (! $reviewedNow && ! self::isAdmin()) {
+            abort(404);
         }
-        Log::error("\n".self::class."::pendingOrDie():\nattempt to approve, reject, or review MillEdits which are no longer pending?!?\n", [
-            'millEdit' => $millEdit->toArray(),
+
+        $mill = $millEdit->mill_id ? Mill::withoutGlobalScope(ApprovedScope::class)->find($millEdit->mill_id) : null;
+        // millName() reads the relation, which would skip a mill that isn't published
+        $millEdit->setRelation('mill', $mill);
+
+        return Inertia::render('review-result', [
+            'status' => $millEdit->status->value,
+            'reviewedNow' => $reviewedNow,
+            'reviewedAt' => $millEdit->reviewed_at?->toIso8601String(),
+            'rejectionReason' => $millEdit->rejection_reason,
+            'millName' => $millEdit->millName(),
+            'isNewMill' => $millEdit->isNewMill(),
+            // only a published mill has a public page
+            'millUrl' => $mill?->status === PublicationStatus::Approved ? route('mills.show', $mill) : null,
+            'dashboardUrl' => self::isAdmin() ? url('/filament') : null,
         ]);
-        /**
-         * Where to redirect to?
-         * 404'd!
-         */
-        abort(404);
+    }
+
+    /**
+     * After approving or rejecting: the review link again, which now shows the result.
+     */
+    protected static function reviewedNow(MillEdit $millEdit): RedirectResponse
+    {
+        return to_route('mill-edits.show', $millEdit)->with('reviewed_now', $millEdit->id);
+    }
+
+    /**
+     * Approve or Reject on an edit someone already reviewed (two reviewers got the same email): the review link,
+     * which says what happened, for admins.
+     */
+    protected static function alreadyReviewed(MillEdit $millEdit): RedirectResponse
+    {
+        Log::info(self::class.": MillEdit #{$millEdit->id} was already {$millEdit->status->value}.");
+
+        return to_route('mill-edits.show', $millEdit);
+    }
+
+    /**
+     * Logged in to either admin panel (Filament's web guard, or Backpack's own while both exist).
+     */
+    protected static function isAdmin(): bool
+    {
+        $user = auth('web')->user() ?? backpack_auth()->user();
+
+        return $user instanceof User && $user->hasAdminAccess();
     }
 }
