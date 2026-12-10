@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\UserRoles;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 test('guests are redirected to the login page', function () {
     $this->get(route('backpack.dashboard'))->assertRedirect(route('backpack.auth.login'));
@@ -13,7 +15,7 @@ test('authenticated users can visit the dashboard', function () {
      * The user needs a role (or a direct permission): CheckIfAdmin turns away users with neither.
      */
     $user = User::factory()->create();
-    $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate(\App\Enums\UserRoles::EDITOR->value, 'web'));
+    $user->assignRole(Role::findOrCreate(UserRoles::EDITOR->value, 'web'));
 
     $backpackGuard = config('backpack.base.guard', 'backpack');
 

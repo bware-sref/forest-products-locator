@@ -3,7 +3,7 @@
 use App\Models\Faq;
 use Database\Seeders\FaqSeeder;
 
-beforeEach(fn() => $this->seed(FaqSeeder::class));
+beforeEach(fn () => $this->seed(FaqSeeder::class));
 
 test('it seeds every FAQ, in order', function () {
     // $this->seed(FaqSeeder::class);

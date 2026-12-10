@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use App\Enums\ImportStatus;
+use App\Enums\MillRawImportStatus;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
 
 /**
  * @property int $id
@@ -63,10 +64,10 @@ use RedSquirrelStudio\LaravelBackpackImportOperation\Models\ImportLog;
  * @mixin \Eloquent
  * @mixin IdeHelperImport
  */
-class Import extends ImportLog
+class Import extends Model
 {
     /**
-     * Yoinked from ImportLog so we can adapt the values for our purposes.
+     * Originally from the Backpack import plugin's ImportLog model, which this used to extend.
      *
      * @var string
      */
@@ -113,12 +114,27 @@ class Import extends ImportLog
         'status' => ImportStatus::class,
     ];
 
-    /**
-     * User relationship defined on the parent class.
-     */
     public function state(): BelongsTo
     {
         return $this->belongsTo(State::class);
+    }
+
+    /**
+     * Who started it: null for the command line and the ArcGIS fetch.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function rawImports(): HasMany
+    {
+        return $this->hasMany(MillRawImport::class);
+    }
+
+    public function failedRawImports(): HasMany
+    {
+        return $this->rawImports()->where('status', MillRawImportStatus::Failed);
     }
 
     /**

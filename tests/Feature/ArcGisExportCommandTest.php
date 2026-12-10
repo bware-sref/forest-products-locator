@@ -12,26 +12,26 @@ beforeEach(function () {
 
     Config::set('arcgis', [
         'default_disk' => 'fake',
-        'timeout'      => 30,
-        'export_path'  => 'arcgis',
+        'timeout' => 30,
+        'export_path' => 'arcgis',
         'file_name_pattern' => ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:',
-        'timestamp_format'  => 'Y-m-d\TH-i-s',
+        'timestamp_format' => 'Y-m-d\TH-i-s',
 
         'endpoints' => [
             'ga' => [
-                'url'         => 'https://services2.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services2.arcgis.com/fake/FeatureServer/0',
                 'description' => 'Georgia Wood Mills',
-                'disk'        => 'fake',
-                'slug'        => 'georgia',
+                'disk' => 'fake',
+                'slug' => 'georgia',
             ],
             'nc' => [
-                'url'         => 'https://services6.arcgis.com/fake/FeatureServer/1',
+                'url' => 'https://services6.arcgis.com/fake/FeatureServer/1',
                 'description' => 'North Carolina Primary Processors',
-                'disk'        => 'fake',
-                'slug'        => 'north-carolina',
+                'disk' => 'fake',
+                'slug' => 'north-carolina',
             ],
             'no_paths' => [
-                'url'  => 'https://services.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services.arcgis.com/fake/FeatureServer/0',
                 'disk' => 'fake',
                 'slug' => 'nope',
                 // intentionally missing 'geojson' and 'csv'

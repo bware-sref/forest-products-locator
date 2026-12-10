@@ -23,7 +23,27 @@ final class ArcGisEndpointConfig
         public readonly string $slug,
         public readonly string $geojsonPath,
         public readonly string $csvPath,
+        // 'arcgis': fetched from its ArcGIS service; 'file': the state sends a spreadsheet that staff upload
+        public readonly string $source = 'arcgis',
     ) {}
+
+    public function isFileSource(): bool
+    {
+        return $this->source === 'file';
+    }
+
+    /**
+     * The endpoints whose data arrives as a spreadsheet: key => description.
+     *
+     * @return array<string, string>
+     */
+    public static function fileSources(): array
+    {
+        return collect(config('arcgis.endpoints', []))
+            ->filter(fn (array $config): bool => ($config['source'] ?? 'arcgis') === 'file')
+            ->map(fn (array $config, string $key): string => $config['description'] ?? $key)
+            ->all();
+    }
 
     /**
      * @throws RuntimeException When the endpoint is not configured or has no URL.
@@ -38,7 +58,9 @@ final class ArcGisEndpointConfig
             );
         }
 
-        if (blank($config['url'] ?? null)) {
+        $source = $config['source'] ?? 'arcgis';
+
+        if ($source !== 'file' && blank($config['url'] ?? null)) {
             throw new RuntimeException(
                 "ArcGIS endpoint \"{$key}\" is missing a 'url' value.",
             );
@@ -49,7 +71,7 @@ final class ArcGisEndpointConfig
 
         return new self(
             key: $key,
-            url: rtrim($config['url'], '/'),
+            url: rtrim($config['url'] ?? '', '/'),
             description: $config['description'] ?? $key,
             disk: $config['disk'] ?? config('arcgis.default_disk', 'local'),
             timeoutSeconds: config('arcgis.timeout', 30),
@@ -58,6 +80,7 @@ final class ArcGisEndpointConfig
             slug: $slug,
             geojsonPath: $config['geojson'] ?? self::formatFileName($slug, 'geojson', $timestamp),
             csvPath: $config['csv'] ?? self::formatFileName($slug, 'csv', $timestamp),
+            source: $source,
         );
     }
 

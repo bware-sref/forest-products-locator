@@ -6,8 +6,8 @@ use App\Http\Controllers\FaqController;
 use App\Http\Controllers\MillController;
 use App\Http\Controllers\MillEditController;
 use App\Http\Controllers\StatePageController;
-use App\Models\State;
 use App\Models\PageSeo;
+use App\Models\State;
 // use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,7 +23,7 @@ Route::get('/', function () {
             /**
              * This might be better as a config value...
              */
-            'Find sawmills, pulp mills, and other forest product processors near you.'
+            'Find sawmills, pulp mills, and other forest product processors near you.',
         ),
     ]);
 })->name('home');
@@ -100,8 +100,6 @@ Route::post('/mill-edits/{mill_edit:approve_hash}/approve', [MillEditController:
 Route::post('/mill-edits/{mill_edit:reject_hash}/reject', [MillEditController::class, 'reject'])
     ->name('mill-edits.reject');
 
-
-
 /**
  * FAQ
  * PagesController
@@ -118,7 +116,7 @@ Route::get('/about-us', function () {
         'pageSeo' => PageSeo::resolve(
             'about-us',
             'About Us',
-            'Learn about the mission behind the Forest Products Locator.'
+            'Learn about the mission behind the Forest Products Locator.',
         ),
     ]);
 })->name('about-us');

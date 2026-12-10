@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PublicationStatus;
+use App\Models\Scopes\ApprovedScope;
 use App\Support\ActivitySource;
 use App\Support\RelationChanges;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
@@ -61,6 +62,7 @@ class MillEdit extends Model
     protected $casts = [
         'status' => PublicationStatus::class,
         'proposed_changes' => 'array',
+        'reviewed_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -108,6 +110,18 @@ class MillEdit extends Model
     protected function pending(Builder $query): void
     {
         $query->where('status', PublicationStatus::Pending);
+    }
+
+    /**
+     * Edits for mills in $stateId: an edit's mill is in the state, or a new business proposes it
+     * (it has no mill yet, so the state is in its proposed changes).
+     */
+    #[Scope]
+    protected function forState(Builder $query, int $stateId): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereHas('mill', fn (Builder $mill) => $mill->withoutGlobalScope(ApprovedScope::class)->where('state_id', $stateId))
+            ->orWhere(fn (Builder $query) => $query->whereNull('mill_id')->where('proposed_changes->changes->state_id', $stateId)));
     }
 
     #[Scope]

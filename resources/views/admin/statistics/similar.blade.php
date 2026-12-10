@@ -6,7 +6,7 @@
         'Abbreviation' => 'One is an abbreviation of the other',
     ];
     $nameCell = function (array $item, callable $editLink) {
-        $link = $editLink($item['id']);
+        $link = $editLink($item['id'], $item['name']);
 
         return $link ? '<a href="'.e($link).'">'.e($item['name']).'</a>' : e($item['name']);
     };

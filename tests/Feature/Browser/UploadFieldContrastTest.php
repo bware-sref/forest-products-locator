@@ -9,7 +9,6 @@ use Spatie\Permission\Models\Permission;
  * hardcodes (#5c6873). theme-tabler swaps that label's background in dark mode, so the name was ~1.2:1.
  * (A saved record's file shows in .existing-file as a link instead, which was already fine.)
  */
-
 const UPLOAD_LABEL_CONTRAST_JS = <<<'JS'
     (() => {
         const label = document.querySelector('[bp-field-name=icon] .backstrap-file-label');

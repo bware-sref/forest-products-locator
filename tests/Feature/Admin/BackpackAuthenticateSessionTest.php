@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\UserRoles;
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 /**
  * App\Http\Middleware\BackpackAuthenticateSession (our patched copy of Backpack's AuthenticateSession).
@@ -15,7 +17,7 @@ use App\Models\User;
 function panelUser(array $attributes = []): User
 {
     $user = User::factory()->create($attributes);
-    $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate(\App\Enums\UserRoles::EDITOR->value, 'web'));
+    $user->assignRole(Role::findOrCreate(UserRoles::EDITOR->value, 'web'));
 
     return $user;
 }
@@ -70,7 +72,7 @@ it('still accepts a raw password hash stored in the session by older code', func
     $user = panelUser();
 
     $this->actingAs($user, backpack_guard_name())
-        ->withSession(['password_hash_' . backpack_guard_name() => $user->getAuthPassword()])
+        ->withSession(['password_hash_'.backpack_guard_name() => $user->getAuthPassword()])
         ->get(route('backpack.dashboard'))
         ->assertOk();
 });

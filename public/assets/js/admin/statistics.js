@@ -3,6 +3,7 @@
  *
  * Chart configs come from App\Statistics\Chart. Colors are role names (series-1, ord-3, other...) resolved from CSS
  * variables on .stats-root, so switching between light and dark mode redraws everything with that mode's colors.
+ * Used by both the Backpack and the Filament Statistics pages.
  */
 (function () {
     'use strict';
@@ -289,7 +290,9 @@
             fillOpacity: 1,
         }).bindTooltip(name))).addTo(map);
 
-        const toggle = el.closest('.card-body').querySelector('[data-stats-map-dots]');
+        // the "Show mills" checkbox in the same card: Backpack's .card-body or Filament's section
+        const card = el.closest('.card-body, .fi-section');
+        const toggle = card && card.querySelector('[data-stats-map-dots]');
         if (toggle) {
             toggle.addEventListener('change', () => (toggle.checked ? dots.addTo(map) : dots.remove()));
         }
@@ -312,11 +315,16 @@
     drawCharts();
     document.querySelectorAll('[data-stats-map]').forEach(drawMap);
 
-    // the theme toggle flips data-bs-theme on <html>
-    new MutationObserver(() => {
-        drawCharts();
-        restyleMaps();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
+    // the theme toggle flips data-bs-theme on <html> (Backpack) or the dark class (Filament)
+    let dark = document.documentElement.classList.contains('dark');
+    new MutationObserver((mutations) => {
+        const nowDark = document.documentElement.classList.contains('dark');
+        if (mutations.some((m) => m.attributeName === 'data-bs-theme') || nowDark !== dark) {
+            dark = nowDark;
+            drawCharts();
+            restyleMaps();
+        }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'class'] });
 
     // charts inside a closed <details> or a resized card need a nudge to measure themselves
     window.addEventListener('beforeprint', () => charts.forEach((chart) => chart.resize()));

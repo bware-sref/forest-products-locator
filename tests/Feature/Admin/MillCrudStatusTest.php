@@ -12,7 +12,6 @@ use Spatie\Permission\Models\Permission;
  * The public site shows only approved mills; the admin panel must show every status,
  * or a mill set to Pending can't be found again to approve it.
  */
-
 beforeEach(function () {
     Bus::fake([GeocodeMill::class]);
 

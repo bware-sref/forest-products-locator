@@ -33,6 +33,8 @@ class County extends Model
         'geo_shape',
         // relics of the data set
         'county_code',
+        // two-digit state FIPS code; with fips_code, how the Statistics county map finds the county's shape
+        'state_code',
         // Federal Information Processing Standards
         'fips_code',
         // Geographic Names Information System

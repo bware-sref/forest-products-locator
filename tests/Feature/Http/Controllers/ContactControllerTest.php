@@ -9,7 +9,6 @@ use Inertia\Testing\AssertableInertia as Assert;
  * The email rule checks the domain's MX record, so a valid submission needs real DNS. Those tests are grouped
  * 'network'; skip them offline with --exclude-group=network.
  */
-
 beforeEach(function () {
     Bus::fake([SendContactEmail::class]);
 });

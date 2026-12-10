@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\UserRoles;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @mixin IdeHelperUser
  */
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use Concerns\AuditsChanges {
         attributeValuesToBeLogged as auditedAttributeValues;
@@ -206,6 +208,15 @@ class User extends Authenticatable
     public function hasAdminAccess(): bool
     {
         return $this->roles()->exists() || $this->permissions()->exists();
+    }
+
+    /**
+     * Filament trial panel: the same rules as Backpack's CheckIfAdmin and BlockIncompleteStateAgents middleware.
+     * A State Agent with no valid state would otherwise go unscoped (ScopesToAgentState has nothing to scope to).
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->hasAdminAccess() && ! $this->isIncompleteStateAgent();
     }
 
     /**

@@ -10,7 +10,6 @@ use App\Models\WoodSpecies;
 /**
  * /api/v1/mills: the JSON behind the mill list and map. Responses aren't wrapped in 'data' (see AppServiceProvider).
  */
-
 beforeEach(function () {
     $this->state = State::factory()->create();
 });

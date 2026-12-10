@@ -93,7 +93,7 @@ test('focus is clearly visible on the popup link and close button, and the mill 
         ->wait(1)
         ->keys('.leaflet-popup', 'Tab');
 
-    $outline = fn() => $page->script('(() => { const s = getComputedStyle(document.activeElement); return `${s.outlineStyle} ${s.outlineWidth}`; })()');
+    $outline = fn () => $page->script('(() => { const s = getComputedStyle(document.activeElement); return `${s.outlineStyle} ${s.outlineWidth}`; })()');
 
     expect($outline())->toBe('solid 2px');
     $page->keys('.leaflet-popup a[href*="mill"]', 'Tab')->wait(0.5);

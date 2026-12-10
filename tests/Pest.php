@@ -1,5 +1,34 @@
 <?php
 
+use App\Enums\ImportStatus;
+use App\Enums\PublicationStatus;
+use App\Enums\UserRoles;
+use App\Models\County;
+use App\Models\Import;
+use App\Models\Mill;
+use App\Models\MillEdit;
+use App\Models\MillType;
+use App\Models\State;
+use App\Models\StateAssistanceCategory;
+use App\Models\StateAssistanceLink;
+use App\Models\StateContact;
+use App\Models\StateEconomicImpact;
+use App\Models\StateForestOverview;
+use App\Models\StateForestProduct;
+use App\Models\StateForestryAgency;
+use App\Models\StateForestType;
+use App\Models\StatePage;
+use App\Models\User;
+use App\Models\WoodSpecies;
+use App\Statistics\Snapshots;
+use App\Support\ActivitySource;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -11,8 +40,8 @@
 |
 */
 
-pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
     ->beforeEach(function () {
         /**
          * Basset (Backpack's asset loader) registers its own "basset" disk at boot with
@@ -125,14 +154,14 @@ function northCarolinaFeature(int $objectId = 1, string $company = 'Acme Lumber'
  * Mill import pipeline helpers (tests/Feature/Jobs).
  * Mill's and State's factories are empty, so these build the bare minimum by hand.
  */
-function makeImport(?int $stateId = null, array $attributes = []): \App\Models\Import
+function makeImport(?int $stateId = null, array $attributes = []): Import
 {
-    return \App\Models\Import::create([
+    return Import::create([
         'state_id' => $stateId,
         'file_path' => 'imports/test.xlsx',
         'disk' => 'local',
-        'model' => \App\Models\Mill::class,
-        'status' => \App\Enums\ImportStatus::Processing,
+        'model' => Mill::class,
+        'status' => ImportStatus::Processing,
         ...$attributes,
     ]);
 }
@@ -141,11 +170,11 @@ function makeImport(?int $stateId = null, array $attributes = []): \App\Models\I
  * A pending (i.e., freshly imported, unpublished) Mill.
  * Pending mills are hidden by Mill's global ApprovedScope; use freshMill() to reload one.
  */
-function makePendingMill(array $attributes = []): \App\Models\Mill
+function makePendingMill(array $attributes = []): Mill
 {
-    return \App\Models\Mill::create([
-        'mill_name' => 'Test Mill ' . \Illuminate\Support\Str::random(6),
-        'status' => \App\Enums\PublicationStatus::Pending,
+    return Mill::create([
+        'mill_name' => 'Test Mill '.Str::random(6),
+        'status' => PublicationStatus::Pending,
         ...$attributes,
     ]);
 }
@@ -153,9 +182,9 @@ function makePendingMill(array $attributes = []): \App\Models\Mill
 /**
  * Reload a Mill regardless of its status.
  */
-function freshMill(\App\Models\Mill $mill): ?\App\Models\Mill
+function freshMill(Mill $mill): ?Mill
 {
-    return \App\Models\Mill::withoutGlobalScopes()->find($mill->id);
+    return Mill::withoutGlobalScopes()->find($mill->id);
 }
 
 /**
@@ -166,16 +195,16 @@ function freshMill(\App\Models\Mill $mill): ?\App\Models\Mill
  * Not actingAs(): it also makes backpack the default guard, so Spatie checks the 'web' permissions against the
  * wrong guard (see UploadFieldContrastTest).
  */
-function loginAdminUser(array $permissions, ?\App\Enums\UserRoles $role = null, ?int $stateId = null): \App\Models\User
+function loginAdminUser(array $permissions, ?UserRoles $role = null, ?int $stateId = null): User
 {
-    $user = \App\Models\User::factory()->create(['state_id' => $stateId]);
+    $user = User::factory()->create(['state_id' => $stateId]);
 
     foreach ($permissions as $permission) {
-        $user->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate($permission, 'web'));
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
     }
 
     if ($role) {
-        $user->assignRole(\Spatie\Permission\Models\Role::findOrCreate($role->value, 'web'));
+        $user->assignRole(Role::findOrCreate($role->value, 'web'));
     }
 
     backpack_auth()->setUser($user);
@@ -183,9 +212,33 @@ function loginAdminUser(array $permissions, ?\App\Enums\UserRoles $role = null, 
     return $user;
 }
 
-function loginStateAgent(int $stateId, array $permissions): \App\Models\User
+function loginStateAgent(int $stateId, array $permissions): User
 {
-    return loginAdminUser($permissions, \App\Enums\UserRoles::AGENT, $stateId);
+    return loginAdminUser($permissions, UserRoles::AGENT, $stateId);
+}
+
+/**
+ * A user for the Filament trial panel, on the web guard (where the Spatie permissions live), so plain actingAs()
+ * works: no backpack_auth() workaround. Not logged in: pass it to actingAs().
+ */
+function filamentUser(array $permissions = [], ?UserRoles $role = null, ?int $stateId = null): User
+{
+    $user = User::factory()->create(['state_id' => $stateId]);
+
+    foreach ($permissions as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
+
+    if ($role) {
+        $user->assignRole(Role::findOrCreate($role->value, 'web'));
+    }
+
+    return $user;
+}
+
+function filamentStateAgent(int $stateId, array $permissions): User
+{
+    return filamentUser($permissions, UserRoles::AGENT, $stateId);
 }
 
 /**
@@ -198,28 +251,28 @@ function listRows($test, string $segment): array
         ->json();
 }
 
-function namedState(string $name, string $abbreviation): \App\Models\State
+function namedState(string $name, string $abbreviation): State
 {
-    return \App\Models\State::factory()->create(['name' => $name, 'abbreviation' => $abbreviation, 'slug' => \Illuminate\Support\Str::slug($name)]);
+    return State::factory()->create(['name' => $name, 'abbreviation' => $abbreviation, 'slug' => Str::slug($name)]);
 }
 
 /**
  * A state with every section of its public page filled in.
  */
-function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'): \App\Models\State
+function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'): State
 {
     $state = namedState($name, $abbreviation);
 
-    \App\Models\StatePage::factory()->for($state)->create(['hero_copy' => "<ul><li>{$state->name} grows trees.</li></ul>"]);
-    \App\Models\StateContact::factory()->count(2)->for($state)->create();
-    \App\Models\StateForestOverview::factory()->for($state)->create();
-    \App\Models\StateForestType::factory()->count(2)->for($state)->create();
-    \App\Models\StateForestProduct::factory()->count(3)->for($state)->create();
-    \App\Models\StateEconomicImpact::factory()->for($state)->create();
-    \App\Models\StateForestryAgency::factory()->for($state)->create();
+    StatePage::factory()->for($state)->create(['hero_copy' => "<ul><li>{$state->name} grows trees.</li></ul>"]);
+    StateContact::factory()->count(2)->for($state)->create();
+    StateForestOverview::factory()->for($state)->create();
+    StateForestType::factory()->count(2)->for($state)->create();
+    StateForestProduct::factory()->count(3)->for($state)->create();
+    StateEconomicImpact::factory()->for($state)->create();
+    StateForestryAgency::factory()->for($state)->create();
 
-    $category = \App\Models\StateAssistanceCategory::factory()->for($state)->create();
-    \App\Models\StateAssistanceLink::factory()->count(2)->for($category, 'category')->create();
+    $category = StateAssistanceCategory::factory()->for($state)->create();
+    StateAssistanceLink::factory()->count(2)->for($category, 'category')->create();
 
     return $state;
 }
@@ -231,4 +284,55 @@ function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'):
 function a11yLevel(): int
 {
     return (int) (getenv('A11Y_LEVEL') ?: 1);
+}
+
+/**
+ * Two states of mills with types, species, counties, submissions, logged changes and snapshots, plus a Superadmin
+ * with every statistics permission: enough for every Statistics chart to draw. Returns that user, not logged in.
+ */
+function seedStatisticsForBrowser(): User
+{
+    $georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
+    $alabama = State::factory()->create(['name' => 'Alabama', 'abbreviation' => 'AL']);
+
+    // a few real Georgia counties (FIPS 13xxx), so the map has shapes to shade
+    $counties = collect(['Fulton' => '121', 'Cobb' => '067', 'DeKalb' => '089', 'Gwinnett' => '135', 'Appling' => '001', 'Bibb' => '021'])
+        ->map(fn ($fips, $name) => County::forceCreate(['name' => $name, 'state_id' => $georgia->id, 'state_code' => '13', 'fips_code' => $fips]))
+        ->values();
+
+    $types = collect(['Sawmill', 'Pallet', 'Pulp & Paper', 'Chip Mill', 'Pellet', 'Other'])->map(fn ($name) => MillType::factory()->create(['name' => $name]));
+    $species = collect(['Pine', 'Oak', 'Poplar'])->map(fn ($name) => WoodSpecies::factory()->create(['name' => $name]));
+
+    foreach ([$georgia, $alabama] as $state) {
+        Mill::factory()->for($state)->count($state->is($georgia) ? 30 : 12)->create()->each(function (Mill $mill, int $i) use ($types, $species, $counties, $state) {
+            $mill->millTypes()->attach($types->random(random_int(1, 2)));
+            $mill->woodSpecies()->attach($species->random(random_int(1, 3)));
+            DB::table('mills')->where('id', $mill->id)->update([
+                'county_id' => $state->name === 'Georgia' ? $counties[$i % 4]->id : null,
+                'size' => ['Small', 'Medium', 'Large', ''][$i % 4],
+                'email' => $i % 3 ? $mill->email : null,
+                'created_at' => now()->subMonths($i % 14),
+                'updated_at' => now()->subDays($i * 17),
+            ]);
+        });
+    }
+
+    $mill = Mill::where('state_id', $georgia->id)->first();
+    MillEdit::factory()->for($mill)->withChanges(['email' => 'new@example.com', 'web_site' => 'https://new.example'])->create(['created_at' => now()->subDays(12)]);
+    MillEdit::factory()->newBusiness(['state_id' => $georgia->id])->create(['created_at' => now()->subDays(50)]);
+    MillEdit::factory()->newBusiness(['state_id' => $alabama->id])->create(['status' => PublicationStatus::Approved, 'created_at' => now()->subDays(40), 'reviewed_at' => now()->subDays(37)]);
+
+    $user = User::factory()->create(['name' => 'Stats Tester']);
+    foreach (['statistics.see', 'statistics.compare_states', 'mills.edit', 'activity_log.see'] as $permission) {
+        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+    }
+    $user->assignRole(Role::findOrCreate(UserRoles::SUPER->value, 'web'));
+
+    ActivitySource::as(ActivitySource::ADMIN, fn () => $mill->fresh()->update(['mill_name' => 'Edited In Admin']));
+    ActivitySource::as(ActivitySource::PUBLIC_SUBMISSION, fn () => $mill->fresh()->update(['telephone' => '404-555-0100']));
+
+    Snapshots::capture(now()->subDays(40));
+    Snapshots::capture(now()->subDays(10));
+
+    return $user;
 }

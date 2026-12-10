@@ -33,7 +33,6 @@ class PageSeoRequest extends FormRequest
             ],
             'title' => 'nullable|string|max:255',
             'description' => 'nullable|string',
-            'og_image' => 'nullable|string|max:2048',
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use Closure;
+use Filament\Facades\Filament;
 
 /**
  * Where a logged change came from. It becomes the activity's log_name, so the activity log (and future statistics)
@@ -36,6 +37,11 @@ final class ActivitySource
         }
 
         if (backpack_auth()->check()) {
+            return self::ADMIN;
+        }
+
+        // Filament trial panel (web guard). isServing() is also set on its Livewire update requests.
+        if (Filament::isServing() && auth()->check()) {
             return self::ADMIN;
         }
 

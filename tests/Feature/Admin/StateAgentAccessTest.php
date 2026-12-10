@@ -7,6 +7,7 @@ use App\Models\StateAssistanceCategory;
 use App\Models\StateAssistanceLink;
 use App\Models\StateContact;
 use App\Models\StatePage;
+use Spatie\Permission\Models\Role;
 
 /**
  * SetsUpForStateAgents: State Agents only see and change records for their own state.
@@ -14,7 +15,6 @@ use App\Models\StatePage;
  * One admin request per test: Backpack's CRUD panel holds per-request state, so a second request in the same test
  * can see the first one's setup.
  */
-
 beforeEach(function () {
     $this->home = State::forceCreate(['name' => 'Alabama', 'abbreviation' => 'AL']);
     $this->other = State::forceCreate(['name' => 'Georgia', 'abbreviation' => 'GA']);
@@ -125,7 +125,7 @@ describe('records with a state_id (StateContact)', function () {
     test('Superadmins and Administrators aren\'t limited to a state, even with the agent role and a state', function (UserRoles $role) {
         $user = loginStateAgent($this->home->id, ['state_contacts.edit']);
         // a second role can only come from a raw attach now (User::assignRole() refuses it); the exemption is the safety net
-        $user->roles()->attach(\Spatie\Permission\Models\Role::findOrCreate($role->value, 'web')->id);
+        $user->roles()->attach(Role::findOrCreate($role->value, 'web')->id);
 
         $rows = listRows($this, 'state-contact');
 
