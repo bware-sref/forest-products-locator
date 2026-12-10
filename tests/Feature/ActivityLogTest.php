@@ -7,7 +7,9 @@ use App\Models\Faq;
 use App\Models\Mill;
 use App\Models\MillEdit;
 use App\Models\MillType;
+use App\Models\PageSeo;
 use App\Models\State;
+use App\Models\StateContact;
 use App\Models\StatePage;
 use App\Models\User;
 use App\Models\WoodSpecies;
@@ -20,7 +22,6 @@ use Spatie\Permission\Models\Role;
  * The activity log: who changed what, from what, to what, and where the change came from (ActivitySource, the
  * entry's log_name). See AuditsChanges for what's logged, and RelationChanges for many-to-many changes.
  */
-
 function lastActivity(): ?Activity
 {
     return Activity::query()->latest('id')->first();
@@ -63,7 +64,7 @@ describe('what gets logged', function () {
 
     test('state pages, mill types, wood species, states, state contacts and page SEO are logged', function (string $model) {
         // StatePage's and StateContact's factories pick an existing state
-        $needsState = in_array($model, [StatePage::class, \App\Models\StateContact::class], true);
+        $needsState = in_array($model, [StatePage::class, StateContact::class], true);
         $created = $model::factory()->create($needsState ? ['state_id' => State::factory()->create()->id] : []);
 
         expect(lastActivity()->subject->is($created))->toBeTrue();
@@ -72,12 +73,12 @@ describe('what gets logged', function () {
         'mill type' => MillType::class,
         'wood species' => WoodSpecies::class,
         'state' => State::class,
-        'state contact' => \App\Models\StateContact::class,
-        'page SEO' => \App\Models\PageSeo::class,
+        'state contact' => StateContact::class,
+        'page SEO' => PageSeo::class,
     ]);
 
     test('roles and permissions are logged', function () {
-        $role = \App\Models\Role::create(['name' => 'Reviewer', 'guard_name' => 'web']);
+        $role = App\Models\Role::create(['name' => 'Reviewer', 'guard_name' => 'web']);
 
         expect(lastActivity())->event->toBe('created')->subject->is($role)->toBeTrue();
     });

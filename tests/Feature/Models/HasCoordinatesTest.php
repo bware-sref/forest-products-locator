@@ -1,13 +1,11 @@
 <?php
 
 use App\Models\County;
-use App\Models\Mill;
 use App\Models\State;
 
 /**
  * latitude/longitude are DOUBLE columns on mills, states and counties (HasCoordinates).
  */
-
 test('coordinates come back as floats, whether given as numbers or numeric strings', function (mixed $latitude, mixed $longitude) {
     $mill = makePendingMill(['latitude' => $latitude, 'longitude' => $longitude]);
 

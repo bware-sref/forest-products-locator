@@ -11,7 +11,6 @@ use Spatie\Permission\Models\Permission;
  * Mills saved in the admin panel get geocoded when they lack coordinates or their address changed.
  * GeocodeMill's own decisions are covered in tests/Feature/Jobs/GeocodeMillTest.php.
  */
-
 beforeEach(function () {
     Bus::fake([GeocodeMill::class]);
 
@@ -32,8 +31,7 @@ test('a new mill without coordinates is geocoded', function () {
         'physical_city' => 'Athens',
     ])->assertRedirect();
 
-    Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) =>
-        $job->mill->mill_name === 'New Admin Mill' && $job->allowFailures
+    Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->mill_name === 'New Admin Mill' && $job->allowFailures,
     );
 });
 

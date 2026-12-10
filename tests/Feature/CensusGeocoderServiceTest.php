@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\CensusGeocoderService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -76,7 +77,7 @@ describe('oneLineAddress()', function () {
     it('returns the formatted first match when addressMatches are found', function () {
         Http::fake(['*/locations/onelineaddress*' => Http::response(censusOneLineAddressResponse())]);
 
-        $result = (new CensusGeocoderService())->oneLineAddress('4600 Silver Hill Rd, Washington, DC 20233');
+        $result = (new CensusGeocoderService)->oneLineAddress('4600 Silver Hill Rd, Washington, DC 20233');
 
         expect($result)->toBe([
             'query' => '4600 Silver Hill Rd, Washington, DC 20233',
@@ -106,7 +107,7 @@ describe('oneLineAddress()', function () {
         );
         Http::fake(['*/locations/onelineaddress*' => Http::response($response)]);
 
-        $result = (new CensusGeocoderService())->oneLineAddress($matchedAddress);
+        $result = (new CensusGeocoderService)->oneLineAddress($matchedAddress);
 
         expect($result['street_address'])->toBe($expectedStreet);
     })->with([
@@ -118,7 +119,7 @@ describe('oneLineAddress()', function () {
     it('returns the raw result when rawOutput is true', function () {
         Http::fake(['*/locations/onelineaddress*' => Http::response(censusOneLineAddressResponse())]);
 
-        $result = (new CensusGeocoderService())->oneLineAddress('4600 Silver Hill Rd, Washington, DC 20233', rawOutput: true);
+        $result = (new CensusGeocoderService)->oneLineAddress('4600 Silver Hill Rd, Washington, DC 20233', rawOutput: true);
 
         expect($result)->toBe(censusOneLineAddressResponse()['result'])
             ->and($result['addressMatches'])->toHaveCount(1)
@@ -128,7 +129,7 @@ describe('oneLineAddress()', function () {
     it('sends the address, benchmark, and json format params', function () {
         Http::fake(['*/locations/onelineaddress*' => Http::response(['result' => ['addressMatches' => []]])]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St');
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -147,7 +148,7 @@ describe('oneLineAddress()', function () {
             ]),
         ]);
 
-        $result = (new CensusGeocoderService())->oneLineAddress('not a real address');
+        $result = (new CensusGeocoderService)->oneLineAddress('not a real address');
 
         expect($result)->toBeNull();
     });
@@ -172,7 +173,7 @@ describe('coordinates()', function () {
             ]),
         ]);
 
-        $result = (new CensusGeocoderService())->coordinates(-76.92748, 38.84601);
+        $result = (new CensusGeocoderService)->coordinates(-76.92748, 38.84601);
 
         expect($result['geographies']['Counties'][0]['NAME'])->toBe("Prince George's County");
     });
@@ -180,7 +181,7 @@ describe('coordinates()', function () {
     it('sends x, y, benchmark, vintage, and json format params', function () {
         Http::fake(['*/geographies/coordinates*' => Http::response(['result' => ['geographies' => []]])]);
 
-        (new CensusGeocoderService())->coordinates('-76.92748', '38.84601');
+        (new CensusGeocoderService)->coordinates('-76.92748', '38.84601');
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -197,7 +198,7 @@ describe('coordinates()', function () {
     it('joins an array of layers into a comma-delimited param', function () {
         Http::fake(['*/geographies/coordinates*' => Http::response(['result' => ['geographies' => []]])]);
 
-        (new CensusGeocoderService())->coordinates(-76.92748, 38.84601, layers: ['10', '86']);
+        (new CensusGeocoderService)->coordinates(-76.92748, 38.84601, layers: ['10', '86']);
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -213,7 +214,7 @@ describe('coordinates()', function () {
             ]),
         ]);
 
-        $result = (new CensusGeocoderService())->coordinates(0, 0);
+        $result = (new CensusGeocoderService)->coordinates(0, 0);
 
         expect($result)->toBeNull();
     });
@@ -232,7 +233,7 @@ describe('benchmark/vintage defaults', function () {
 
         Http::fake(['*/locations/onelineaddress*' => Http::response(['result' => ['addressMatches' => []]])]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St');
 
         Http::assertSent(fn (Request $request) => str_contains($request->url(), 'benchmark=4'));
     });
@@ -243,7 +244,7 @@ describe('benchmark/vintage defaults', function () {
 
         Http::fake(['*/geographies/coordinates*' => Http::response(['result' => ['geographies' => []]])]);
 
-        (new CensusGeocoderService())->coordinates(-76.92748, 38.84601);
+        (new CensusGeocoderService)->coordinates(-76.92748, 38.84601);
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -258,7 +259,7 @@ describe('benchmark/vintage defaults', function () {
 
         Http::fake(['*/locations/onelineaddress*' => Http::response(['result' => ['addressMatches' => []]])]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St', benchmark: 'Public_AR_ACS2023');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St', benchmark: 'Public_AR_ACS2023');
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -278,11 +279,11 @@ describe('addressBatch()', function () {
     it('posts a multipart CSV file to locations/addressbatch by default', function () {
         Http::fake([
             '*/locations/addressbatch*' => Http::response(
-                "1,\"123 Main St, Anytown, ST, 00000\",Match,Exact,\"123 MAIN ST, ANYTOWN, ST, 00000\",\"-76.92,38.84\",12345,L\n"
+                "1,\"123 Main St, Anytown, ST, 00000\",Match,Exact,\"123 MAIN ST, ANYTOWN, ST, 00000\",\"-76.92,38.84\",12345,L\n",
             ),
         ]);
 
-        $rows = (new CensusGeocoderService())->addressBatch([
+        $rows = (new CensusGeocoderService)->addressBatch([
             [1, '123 Main St', 'Anytown', 'ST', '00000'],
         ]);
 
@@ -300,7 +301,7 @@ describe('addressBatch()', function () {
     it('adds vintage and posts to geographies/addressbatch when requested', function () {
         Http::fake(['*/geographies/addressbatch*' => Http::response('')]);
 
-        (new CensusGeocoderService())->addressBatch(
+        (new CensusGeocoderService)->addressBatch(
             [[1, '123 Main St', 'Anytown', 'ST', '00000']],
             returnType: 'geographies',
         );
@@ -314,7 +315,7 @@ describe('addressBatch()', function () {
     it('returns an empty array for an empty response body', function () {
         Http::fake(['*/locations/addressbatch*' => Http::response('')]);
 
-        $rows = (new CensusGeocoderService())->addressBatch([[1, '123 Main St', 'Anytown', 'ST', '00000']]);
+        $rows = (new CensusGeocoderService)->addressBatch([[1, '123 Main St', 'Anytown', 'ST', '00000']]);
 
         expect($rows)->toBe([]);
     });
@@ -322,7 +323,7 @@ describe('addressBatch()', function () {
     it('throws when given more than MAX_BATCH_ROWS rows', function () {
         $rows = array_map(fn ($i) => [$i, "{$i} Main St", 'Anytown', 'ST', '00000'], range(1, CensusGeocoderService::MAX_BATCH_ROWS + 1));
 
-        (new CensusGeocoderService())->addressBatch($rows);
+        (new CensusGeocoderService)->addressBatch($rows);
     })->throws(InvalidArgumentException::class, 'limited to');
 
 });
@@ -336,11 +337,11 @@ describe('coordinatesBatch()', function () {
     it('posts a multipart CSV file to geographies/coordinatesbatch', function () {
         Http::fake([
             '*/geographies/coordinatesbatch*' => Http::response(
-                "1,-76.92748,38.84601,\"Prince George's County\"\n"
+                "1,-76.92748,38.84601,\"Prince George's County\"\n",
             ),
         ]);
 
-        $rows = (new CensusGeocoderService())->coordinatesBatch([
+        $rows = (new CensusGeocoderService)->coordinatesBatch([
             [1, -76.92748, 38.84601],
         ]);
 
@@ -374,7 +375,7 @@ describe('benchmarks()', function () {
             ]),
         ]);
 
-        $benchmarks = (new CensusGeocoderService())->benchmarks();
+        $benchmarks = (new CensusGeocoderService)->benchmarks();
 
         expect($benchmarks)->toHaveCount(2)
             ->and($benchmarks[0]['benchmarkName'])->toBe('Public_AR_Current');
@@ -390,7 +391,7 @@ describe('benchmarks()', function () {
     it('returns an empty array when the response has no benchmarks key', function () {
         Http::fake(['*/benchmarks*' => Http::response([])]);
 
-        expect((new CensusGeocoderService())->benchmarks())->toBe([]);
+        expect((new CensusGeocoderService)->benchmarks())->toBe([]);
     });
 
 });
@@ -412,7 +413,7 @@ describe('vintages()', function () {
             ]),
         ]);
 
-        $vintages = (new CensusGeocoderService())->vintages();
+        $vintages = (new CensusGeocoderService)->vintages();
 
         expect($vintages)->toHaveCount(1)
             ->and($vintages[0]['vintageName'])->toBe('Current_Current');
@@ -428,7 +429,7 @@ describe('vintages()', function () {
     it('queries an explicit benchmark instead of the configured default', function () {
         Http::fake(['*/vintages*' => Http::response(['vintages' => []])]);
 
-        (new CensusGeocoderService())->vintages('Public_AR_Census2020');
+        (new CensusGeocoderService)->vintages('Public_AR_Census2020');
 
         Http::assertSent(function (Request $request) {
             parse_str(parse_url($request->url(), PHP_URL_QUERY), $params);
@@ -440,7 +441,7 @@ describe('vintages()', function () {
     it('returns an empty array when the response has no vintages key', function () {
         Http::fake(['*/vintages*' => Http::response(['selectedBenchmark' => '4', 'benchmarks' => []])]);
 
-        expect((new CensusGeocoderService())->vintages())->toBe([]);
+        expect((new CensusGeocoderService)->vintages())->toBe([]);
     });
 
 });
@@ -454,21 +455,21 @@ describe('error handling', function () {
     it('throws on a non-2xx HTTP response', function () {
         Http::fake(['*/locations/onelineaddress*' => Http::response([], 500)]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St');
     })->throws(RuntimeException::class, 'HTTP 500');
 
     it('throws when the response body has no result array', function () {
         Http::fake(['*/locations/onelineaddress*' => Http::response(['errors' => ['boom']])]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St');
     })->throws(RuntimeException::class, 'unexpected response shape');
 
     it('throws on a connection exception', function () {
         Http::fake([
-            '*/locations/onelineaddress*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'),
+            '*/locations/onelineaddress*' => fn () => throw new ConnectionException('timeout'),
         ]);
 
-        (new CensusGeocoderService())->oneLineAddress('123 Main St');
+        (new CensusGeocoderService)->oneLineAddress('123 Main St');
     })->throws(RuntimeException::class, 'connection failed');
 
 });

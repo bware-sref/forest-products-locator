@@ -44,26 +44,33 @@ beforeEach(function () {
 
     $this->edit = MillEdit::factory()->for($this->mill)->withChanges(['mill_name' => 'Renamed Lumber Co'])->create();
     $this->newBusiness = MillEdit::factory()->newBusiness(['state_id' => $this->state->id])->create();
+    $this->reviewed = MillEdit::factory()->for($this->mill)->rejected()->create(['rejection_reason' => 'Duplicate of another submission.', 'reviewed_at' => now()]);
 });
 
 /**
  * Closures, because the URLs depend on records made in beforeEach.
  */
 $pages = [
-    'home' => fn() => '/',
-    'mill map' => fn() => '/mill-map',
-    'mill list' => fn() => '/mill-list',
-    'single mill' => fn() => route('mills.show', test()->mill, false),
-    'add a business' => fn() => '/add-business',
-    'edit a mill' => fn() => '/mills/' . test()->mill->match_id . '/edit',
-    'review an edit' => fn() => '/mill-edits/' . test()->edit->review_hash,
-    'review a new business' => fn() => '/mill-edits/' . test()->newBusiness->review_hash,
-    'faqs' => fn() => '/faqs',
-    'about us' => fn() => '/about-us',
-    'states' => fn() => '/states',
-    'state page' => fn() => '/states/' . test()->state->slug,
-    'contact' => fn() => '/contact',
-    'not found' => fn() => '/no-such-page',
+    'home' => fn () => '/',
+    'mill map' => fn () => '/mill-map',
+    'mill list' => fn () => '/mill-list',
+    'single mill' => fn () => route('mills.show', test()->mill, false),
+    'add a business' => fn () => '/add-business',
+    'edit a mill' => fn () => '/mills/'.test()->mill->match_id.'/edit',
+    'review an edit' => fn () => '/mill-edits/'.test()->edit->review_hash,
+    'review a new business' => fn () => '/mill-edits/'.test()->newBusiness->review_hash,
+    // only logged-in admins see a reviewed edit's result (everyone else gets the 404 page, checked below)
+    'already reviewed' => function () {
+        test()->actingAs(filamentUser(['mills.see']));
+
+        return '/mill-edits/'.test()->reviewed->review_hash;
+    },
+    'faqs' => fn () => '/faqs',
+    'about us' => fn () => '/about-us',
+    'states' => fn () => '/states',
+    'state page' => fn () => '/states/'.test()->state->slug,
+    'contact' => fn () => '/contact',
+    'not found' => fn () => '/no-such-page',
 ];
 
 test('pages have no accessibility issues on desktop', function (Closure $url) {

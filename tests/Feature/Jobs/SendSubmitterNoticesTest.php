@@ -19,7 +19,6 @@ use Spatie\Permission\Models\Role;
  * The approve/reject notices sent to whoever submitted a new business or an edit. They go to the submitter, with
  * Superadmins and Administrators BCC'd. State Agents and state contacts aren't copied.
  */
-
 beforeEach(function () {
     // approve() for a new business dispatches nothing itself, but keep geocoding etc. out of the way regardless
     Bus::fake([ProcessMill::class]);
@@ -111,7 +110,7 @@ describe('approval email', function () {
         $edit->approve();
 
         (new MillEditApprovalNotice($edit->fresh()))
-            ->assertHasSubject(config('mail.test.subject.prefix') . 'Your edits for "New Name Lumber" have been approved.')
+            ->assertHasSubject(config('mail.test.subject.prefix').'Your edits for "New Name Lumber" have been approved.')
             ->assertSeeInHtml(route('mills.show', $this->mill->fresh()), false)
             ->assertSeeInHtml('View the listing for New Name Lumber', false);
     });
@@ -122,7 +121,7 @@ describe('approval email', function () {
         $mill = Mill::where('mill_name', 'Brand New Mill')->firstOrFail();
 
         (new MillEditApprovalNotice($edit->fresh()))
-            ->assertHasSubject(config('mail.test.subject.prefix') . 'Your new mill submission for "Brand New Mill" has been approved.')
+            ->assertHasSubject(config('mail.test.subject.prefix').'Your new mill submission for "Brand New Mill" has been approved.')
             ->assertSeeInHtml(route('mills.show', $mill), false);
     });
 });
@@ -133,7 +132,7 @@ describe('rejection email', function () {
         $edit->reject();
 
         (new MillEditRejectionNotice($edit->fresh()))
-            ->assertHasSubject(config('mail.test.subject.prefix') . 'Your edits for "Old Name Lumber" have been rejected.');
+            ->assertHasSubject(config('mail.test.subject.prefix').'Your edits for "Old Name Lumber" have been rejected.');
     });
 
     test('for a new business, it names the submitted mill', function () {
@@ -141,7 +140,7 @@ describe('rejection email', function () {
         $edit->reject();
 
         (new MillEditRejectionNotice($edit->fresh()))
-            ->assertHasSubject(config('mail.test.subject.prefix') . 'Your new mill submission for "Spam Mill" has been rejected.');
+            ->assertHasSubject(config('mail.test.subject.prefix').'Your new mill submission for "Spam Mill" has been rejected.');
     });
 
     test('the reviewer\'s reason is included', function () {

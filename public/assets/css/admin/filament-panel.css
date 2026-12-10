@@ -1,0 +1,21 @@
+/*
+ * Panel-wide fixes to Filament's default styles, loaded after them (FilamentPanelProvider, HEAD_END render hook).
+ * No Tailwind build here: plain CSS on Filament's own classes and color variables.
+ */
+
+/*
+ * Placeholder text ("None", "Default", ...) is gray-400 / dark gray-500 in Filament: 2.5-2.6:1 on white and 4.1:1 on
+ * the dark background, under WCAG AA's 4.5:1. One step darker / lighter clears it (about 4.6:1 on the light page
+ * background, 6.4:1+ in dark mode).
+ */
+.fi-ta-placeholder,
+.fi-ta-state-placeholder,
+.fi-in-placeholder {
+    color: var(--gray-500);
+}
+
+.dark .fi-ta-placeholder,
+.dark .fi-ta-state-placeholder,
+.dark .fi-in-placeholder {
+    color: var(--gray-400);
+}

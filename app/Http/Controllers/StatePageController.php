@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PageSeo;
 use App\Models\State;
-// use App\Models\PageSeo;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
@@ -51,15 +51,19 @@ class StatePageController extends Controller
             'stateForestryAgency.assistanceCategories.links',
         ]);
 
-        $description = $state->statePage?->hero_copy
-            ? Str::limit(strip_tags($state->statePage->hero_copy), 160)
+        $page = $state->statePage;
+        $title = $state->name.' Forest Products';
+        $description = $page?->hero_copy
+            ? Str::limit(strip_tags($page->hero_copy), 160)
             : "Forest industry information, contacts, and resources for {$state->name}.";
 
         return Inertia::render('state-page', [
-            'pageTitle' => $state->name.' Forest Products',
+            'pageTitle' => $title,
+            // the state page's SEO overrides (StatePage seo_*), over these defaults
             'pageSeo' => [
-                'title' => $state->name.' Forest Products',
-                'description' => $description,
+                'title' => $page?->seo_title ?: $title,
+                'description' => $page?->seo_description ?: $description,
+                'image' => PageSeo::imageUrl($page?->seo_image),
             ],
             'state' => $state,
         ]);

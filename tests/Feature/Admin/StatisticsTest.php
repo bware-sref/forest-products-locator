@@ -2,27 +2,27 @@
 
 use App\Enums\PublicationStatus;
 use App\Enums\UserRoles;
-use App\Http\Controllers\Admin\StatisticsController;
 use App\Models\County;
 use App\Models\Mill;
 use App\Models\MillEdit;
 use App\Models\MillType;
-use App\Models\WoodSpecies;
 use App\Models\State;
 use App\Models\StatisticsSnapshot;
+use App\Models\WoodSpecies;
 use App\Statistics\ActivityStats;
 use App\Statistics\MillStats;
 use App\Statistics\SimilarNames;
 use App\Statistics\Snapshots;
+use App\Statistics\StatisticsPages;
 use App\Statistics\StatsAccess;
 use App\Statistics\SubmissionStats;
 use App\Support\ActivitySource;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Admin Statistics: who can see which page, and that the numbers behind the charts are right.
  */
-
 beforeEach(function () {
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
     $this->alabama = State::factory()->create(['name' => 'Alabama', 'abbreviation' => 'AL']);
@@ -146,7 +146,7 @@ describe('mill numbers', function () {
             'email' => 'a@example.com', 'web_site' => 'https://example.com', 'contact_name' => 'Pat', 'size' => 'Large',
         ]);
         $full->millTypes()->attach($type);
-        $full->woodSpecies()->attach(\App\Models\WoodSpecies::factory()->create());
+        $full->woodSpecies()->attach(WoodSpecies::factory()->create());
         Mill::factory()->for($this->georgia)->create(['email' => '  ', 'email_2' => 'b@example.com', 'web_site' => '', 'contact_name' => null]);
         Mill::factory()->for($this->georgia)->create(['email' => '', 'email_2' => null, 'web_site' => null]);
         Mill::factory()->for($this->georgia)->pending()->create(['email' => 'hidden@example.com']);
@@ -218,9 +218,9 @@ describe('mill numbers', function () {
     });
 
     test('map shading bins cover 1 to the busiest county', function () {
-        expect(StatisticsController::bins(0))->toBe([])
-            ->and(StatisticsController::bins(2))->toBe([[1, 1], [2, 2]])
-            ->and(StatisticsController::bins(10))->toBe([[1, 3], [4, 6], [7, 9], [10, 10]]);
+        expect(StatisticsPages::bins(0))->toBe([])
+            ->and(StatisticsPages::bins(2))->toBe([[1, 1], [2, 2]])
+            ->and(StatisticsPages::bins(10))->toBe([[1, 3], [4, 6], [7, 9], [10, 10]]);
     });
 });
 
@@ -262,7 +262,7 @@ describe('snapshots', function () {
     });
 
     test('the snapshot is scheduled daily', function () {
-        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+        $events = collect(app(Schedule::class)->events());
 
         expect($events->contains(fn ($event) => str_contains($event->command, 'statistics:snapshot')))->toBeTrue();
     });

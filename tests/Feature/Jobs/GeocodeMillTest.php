@@ -9,7 +9,6 @@ use App\Services\GeocodingService;
  * GeocodingService (AWS Location) and the Census geocoder are stubbed: these tests cover what GeocodeMill does
  * with their results, not the lookups themselves (see CensusGeocoderServiceTest for that side).
  */
-
 beforeEach(function () {
     $this->geo = Mockery::mock(GeocodingService::class);
     $this->census = Mockery::mock(CensusGeocoderService::class);
@@ -23,11 +22,11 @@ function geocodeResult(array $overrides = []): array
 {
     return [[
         'street_address' => '123 Timber Rd',
-        'city'           => 'Athens',
-        'county'         => 'Clarke',
-        'zip'            => '30601',
-        'latitude'       => 33.95,
-        'longitude'      => -83.38,
+        'city' => 'Athens',
+        'county' => 'Clarke',
+        'zip' => '30601',
+        'latitude' => 33.95,
+        'longitude' => -83.38,
         ...$overrides,
     ]];
 }
@@ -35,7 +34,7 @@ function geocodeResult(array $overrides = []): array
 test('a mill with an address gets its coordinates and normalized address', function () {
     $mill = makePendingMill([
         'raw_physical_address' => '123 timber road athens ga',
-        'physical_state'       => 'GA',
+        'physical_state' => 'GA',
     ]);
 
     $this->geo->shouldReceive('geocode')
@@ -90,9 +89,9 @@ test('a street address with coordinates is trusted and not looked up', function 
      */
     $mill = makePendingMill([
         'physical_address' => '123 Timber Rd',
-        'physical_city'    => 'Athens',
-        'latitude'         => 33.95,
-        'longitude'        => -83.38,
+        'physical_city' => 'Athens',
+        'latitude' => 33.95,
+        'longitude' => -83.38,
     ]);
 
     $this->geo->shouldNotReceive('geocode');
@@ -133,9 +132,9 @@ test('a lookup that confirms what the mill already has still clears the flag', f
     $mill = makePendingMill([...array_intersect_key($result, array_flip(['city', 'zip'])), 'latitude' => 1, 'longitude' => 1]);
     $mill->update([
         'physical_address' => $result['street_address'],
-        'physical_city'    => $result['city'],
-        'county_name'      => $result['county'],
-        'physical_zip'     => $result['zip'],
+        'physical_city' => $result['city'],
+        'county_name' => $result['county'],
+        'physical_zip' => $result['zip'],
     ]);
     // coordinates already right, but set in a separate save, so the address change above flagged the mill
     $mill->updateQuietly(['latitude' => $result['latitude'], 'longitude' => $result['longitude']]);

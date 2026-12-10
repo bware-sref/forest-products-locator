@@ -1,4 +1,5 @@
 <?php
+
 // words
 
 test('it can visit the login page', function () {
@@ -7,7 +8,7 @@ test('it can visit the login page', function () {
     $page->wait(2)
         ->screenshot(
             fullPage: true,
-            filename: date('Y-m-d__') . 'it-can-visit-login'
+            filename: date('Y-m-d__').'it-can-visit-login',
         );
 
     $page->assertSee('Login')

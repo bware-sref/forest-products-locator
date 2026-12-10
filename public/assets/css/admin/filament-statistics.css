@@ -1,0 +1,119 @@
+/*
+ * Layout and tables for the Filament Statistics pages (resources/views/filament/statistics).
+ * Plain CSS rather than Tailwind classes: the panel has no custom theme build, so classes Filament doesn't already
+ * ship wouldn't exist. Colors come from Filament's gray scale (--gray-*) and statistics-palette.css.
+ */
+.stats-root {
+    /* chart inks, read by statistics.js; hex because Chart.js can't parse oklch */
+    --stats-surface: #ffffff;     /* Filament section, light */
+    --stats-text: #18181b;        /* zinc-900 */
+    --stats-muted: #52525b;       /* zinc-600: 7.7:1 on white */
+    --stats-grid: #e4e4e7;        /* zinc-200 */
+    --stats-axis: #d4d4d8;        /* zinc-300 */
+    --map-zero: #e4e4e7;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+.dark .stats-root {
+    --stats-surface: #18181b;     /* Filament section, dark (gray-900) */
+    --stats-text: #fafafa;
+    --stats-muted: #a1a1aa;       /* zinc-400: 7.8:1 on #18181b */
+    --stats-grid: #27272a;
+    --stats-axis: #3f3f46;
+    --map-zero: #3f3f46;
+}
+
+/* grids: one column on small screens, the given split from 1280px */
+.stats-root .fs-grid { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.stats-root .fs-stack { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+@media (min-width: 1280px) {
+    .stats-root .fs-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats-root .fs-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .stats-root .fs-grid-5-7 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .stats-root .fs-grid-7-5 { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+.stats-root .fs-tiles { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+
+/* stat tiles, styled like Filament's stats-overview widget */
+.stats-root .fs-tile {
+    padding: 1rem 1.25rem;
+    border-radius: .75rem;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+    outline: 1px solid rgb(9 9 11 / .05);
+}
+.dark .stats-root .fs-tile { background: var(--gray-900); outline-color: rgb(255 255 255 / .1); }
+.stats-root .fs-tiles-flat .fs-tile { box-shadow: none; outline-color: var(--gray-200); }
+.dark .stats-root .fs-tiles-flat .fs-tile { background: var(--gray-950); outline-color: var(--gray-800); }
+.stats-root .fs-tile-label { font-size: .875rem; color: var(--gray-600); }
+.stats-root .fs-tile-value { font-size: 1.75rem; font-weight: 600; line-height: 1.25; color: var(--gray-950); font-variant-numeric: tabular-nums; }
+.stats-root .fs-tile-value a { color: inherit; text-decoration: underline; text-decoration-color: var(--gray-300); text-underline-offset: 3px; }
+.stats-root .fs-tile-value a:hover { text-decoration-color: currentColor; }
+.stats-root .fs-tile-detail { font-size: .8125rem; color: var(--gray-600); }
+.dark .stats-root .fs-tile-label, .dark .stats-root .fs-tile-detail { color: var(--gray-400); }
+.dark .stats-root .fs-tile-value { color: #fff; }
+.dark .stats-root .fs-tile-value a { text-decoration-color: var(--gray-600); }
+.stats-root .stats-spark { height: 40px; margin-top: .5rem; }
+
+/* text */
+.stats-root .fs-muted { color: var(--gray-600); font-size: .875rem; }
+.dark .stats-root .fs-muted { color: var(--gray-400); }
+.stats-root .fs-small { font-size: .8125rem; }
+.stats-root .fs-mt { margin-top: .75rem; }
+.stats-root .fs-mb { margin-bottom: .75rem; }
+.stats-root a.fs-link, .stats-root .fs-table a, .stats-root .fs-prose a {
+    color: var(--primary-600); text-decoration: underline; text-underline-offset: 2px;
+}
+.dark .stats-root a.fs-link, .dark .stats-root .fs-table a, .dark .stats-root .fs-prose a { color: var(--primary-400); }
+
+/* charts */
+.stats-root .stats-canvas { position: relative; width: 100%; }
+.stats-root details.stats-table { margin-top: .75rem; }
+.stats-root details.stats-table > summary { cursor: pointer; font-size: .8125rem; color: var(--gray-600); }
+.dark .stats-root details.stats-table > summary { color: var(--gray-400); }
+.stats-root details.stats-table > summary:focus-visible { outline: 2px solid var(--primary-600); outline-offset: 2px; border-radius: 2px; }
+
+/* tables */
+.stats-root .fs-scroll { overflow-x: auto; }
+.stats-root .fs-scroll-tall { max-height: 24rem; overflow-y: auto; }
+.stats-root .fs-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.stats-root .fs-table caption.fs-caption { text-align: start; padding-bottom: .375rem; }
+.stats-root .fs-table th, .stats-root .fs-table td { padding: .375rem .5rem; text-align: start; border-bottom: 1px solid var(--gray-200); vertical-align: top; }
+.dark .stats-root .fs-table th, .dark .stats-root .fs-table td { border-bottom-color: var(--gray-800); }
+.stats-root .fs-table thead th { font-weight: 600; color: var(--gray-700); white-space: nowrap; }
+.dark .stats-root .fs-table thead th { color: var(--gray-300); }
+.stats-root .fs-table tbody th { font-weight: 400; }
+.stats-root .fs-table tfoot th, .stats-root .fs-table tfoot td { font-weight: 600; border-bottom: 0; }
+.stats-root .fs-table-striped tbody tr:nth-child(odd) { background: var(--gray-50); }
+.dark .stats-root .fs-table-striped tbody tr:nth-child(odd) { background: rgb(255 255 255 / .03); }
+.stats-root .fs-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats-root .fs-table .center { text-align: center; }
+.stats-root .fs-table .nowrap { white-space: nowrap; }
+.stats-root .fs-heat th, .stats-root .fs-heat td { border: 1px solid var(--gray-200); }
+.dark .stats-root .fs-heat th, .dark .stats-root .fs-heat td { border-color: var(--gray-800); }
+.stats-root .fs-heat td a { color: inherit; }
+.stats-root .fs-heat tbody th a { color: var(--primary-600); }
+.dark .stats-root .fs-heat tbody th a { color: var(--primary-400); }
+
+/* map */
+.stats-root .fs-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; font-size: .8125rem; margin-bottom: .5rem; }
+.stats-root .fs-legend .fs-push { margin-inline-start: auto; display: inline-flex; align-items: center; gap: .375rem; }
+.stats-root .stats-swatch { display: inline-block; width: .875rem; height: .875rem; border-radius: 3px; vertical-align: -2px; margin-inline-end: .375rem; }
+.stats-root .stats-map { height: 440px; background: var(--stats-surface); border-radius: 4px; }
+.stats-root .stats-map .leaflet-tooltip { font-size: .8125rem; }
+
+/* state picker */
+.stats-root .fs-filter { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.stats-root .fs-filter label { font-size: .875rem; font-weight: 500; }
+.stats-root .fs-filter .fi-input-wrp { min-width: 12rem; }
+
+.stats-root .fs-jump { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.sr-only-stats { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media print {
+    .stats-root details.stats-table { display: block; }
+    .stats-root details.stats-table > summary { display: none; }
+    .stats-root .fs-filter { display: none; }
+}

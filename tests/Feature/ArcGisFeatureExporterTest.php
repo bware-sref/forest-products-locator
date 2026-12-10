@@ -17,7 +17,7 @@ describe('writeGeoJson()', function () {
     it('writes a valid GeoJSON file to storage', function () {
         $features = collect([georgiaFeature(1, 'Mill A')]);
 
-        (new ArcGisFeatureExporter())->writeGeoJson($features, 'arcgis/test.geojson', 'fake');
+        (new ArcGisFeatureExporter)->writeGeoJson($features, 'arcgis/test.geojson', 'fake');
 
         Storage::disk('fake')->assertExists('arcgis/test.geojson');
 
@@ -39,11 +39,11 @@ describe('writeCsv()', function () {
     it('writes a CSV whose headers match the georgiaFeature schema', function () {
         $features = collect([georgiaFeature()]);
 
-        (new ArcGisFeatureExporter())->writeCsv($features, 'arcgis/mills.csv', 'fake');
+        (new ArcGisFeatureExporter)->writeCsv($features, 'arcgis/mills.csv', 'fake');
 
         Storage::disk('fake')->assertExists('arcgis/mills.csv');
 
-        $lines   = explode("\n", trim(Storage::disk('fake')->get('arcgis/mills.csv')));
+        $lines = explode("\n", trim(Storage::disk('fake')->get('arcgis/mills.csv')));
         $headers = str_getcsv($lines[0]);
 
         /**
@@ -59,9 +59,9 @@ describe('writeCsv()', function () {
     it('writes a CSV whose headers match the northCarolinaFeature schema', function () {
         $features = collect([northCarolinaFeature()]);
 
-        (new ArcGisFeatureExporter())->writeCsv($features, 'arcgis/processors.csv', 'fake');
+        (new ArcGisFeatureExporter)->writeCsv($features, 'arcgis/processors.csv', 'fake');
 
-        $lines   = explode("\n", trim(Storage::disk('fake')->get('arcgis/processors.csv')));
+        $lines = explode("\n", trim(Storage::disk('fake')->get('arcgis/processors.csv')));
         $headers = str_getcsv($lines[0]);
 
         expect($headers)->toContain('Company')
@@ -76,10 +76,10 @@ describe('writeCsv()', function () {
     it('appends geometry coordinates as Longitude and Latitude columns', function () {
         $features = collect([georgiaFeature()]);
 
-        (new ArcGisFeatureExporter())->writeCsv($features, 'arcgis/coords.csv', 'fake');
+        (new ArcGisFeatureExporter)->writeCsv($features, 'arcgis/coords.csv', 'fake');
 
-        $lines  = explode("\n", trim(Storage::disk('fake')->get('arcgis/coords.csv')));
-        $data   = str_getcsv($lines[1]);
+        $lines = explode("\n", trim(Storage::disk('fake')->get('arcgis/coords.csv')));
+        $data = str_getcsv($lines[1]);
         $header = str_getcsv($lines[0]);
 
         $lonIdx = array_search('Longitude', $header);
@@ -92,7 +92,7 @@ describe('writeCsv()', function () {
     it('does not write a CSV file when there are no features', function () {
         Log::spy();
 
-        (new ArcGisFeatureExporter())->writeCsv(collect(), 'arcgis/empty.csv', 'fake');
+        (new ArcGisFeatureExporter)->writeCsv(collect(), 'arcgis/empty.csv', 'fake');
 
         Storage::disk('fake')->assertMissing('arcgis/empty.csv');
 
@@ -112,7 +112,7 @@ describe('writeAll()', function () {
     it('writes both GeoJSON and CSV from the same Collection', function () {
         $features = collect([georgiaFeature()]);
 
-        (new ArcGisFeatureExporter())->writeAll(
+        (new ArcGisFeatureExporter)->writeAll(
             $features,
             'arcgis/out.geojson',
             'arcgis/out.csv',

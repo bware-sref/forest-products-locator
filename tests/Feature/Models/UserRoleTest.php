@@ -7,7 +7,6 @@ use Spatie\Permission\Models\Role;
 /**
  * User::assignRole(): one role per user, whatever code assigns it (seeders, tinker, the app).
  */
-
 beforeEach(function () {
     $this->editor = Role::findOrCreate(UserRoles::EDITOR->value, 'web');
     $this->agent = Role::findOrCreate(UserRoles::AGENT->value, 'web');

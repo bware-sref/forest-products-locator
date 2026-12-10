@@ -11,21 +11,21 @@ use Illuminate\Support\Facades\Config;
 beforeEach(function () {
     Config::set('arcgis', [
         'default_disk' => 'fake',
-        'timeout'      => 30,
-        'export_path'  => 'arcgis',
+        'timeout' => 30,
+        'export_path' => 'arcgis',
         'file_name_pattern' => ':export_path:'.DIRECTORY_SEPARATOR.':timestamp:__:slug:.:extension:',
-        'timestamp_format'  => 'Y-m-d\TH-i-s',
+        'timestamp_format' => 'Y-m-d\TH-i-s',
 
         'endpoints' => [
             'ga' => [
-                'url'         => 'https://services2.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services2.arcgis.com/fake/FeatureServer/0',
                 'description' => 'Georgia Wood Mills',
-                'disk'        => 'fake',
-                'slug'        => 'georgia',
-                'mapper'      => GeorgiaMillMapper::class,
+                'disk' => 'fake',
+                'slug' => 'georgia',
+                'mapper' => GeorgiaMillMapper::class,
             ],
             'no_paths' => [
-                'url'  => 'https://services.arcgis.com/fake/FeatureServer/0',
+                'url' => 'https://services.arcgis.com/fake/FeatureServer/0',
                 'disk' => 'fake',
                 'slug' => 'nope',
                 // intentionally missing 'geojson', 'csv', 'description', and 'mapper'

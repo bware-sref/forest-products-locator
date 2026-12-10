@@ -89,9 +89,8 @@ test('when the batch finishes, it dispatches FinalizeMillImport for this import'
     $batch = dispatchedBatch(new ProcessImportedMills($this->import));
     $batch->finallyCallbacks()[0](fakeBatch());
 
-    Bus::assertDispatched(FinalizeMillImport::class, fn (FinalizeMillImport $job) =>
-        $job->importId === $this->import->id
+    Bus::assertDispatched(FinalizeMillImport::class, fn (FinalizeMillImport $job) => $job->importId === $this->import->id
         && $job->stateId === $this->state->id
-        && $job->deleteFromState === true
+        && $job->deleteFromState === true,
     );
 });

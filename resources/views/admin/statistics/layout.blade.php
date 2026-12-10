@@ -4,9 +4,8 @@
   Shared frame for the Statistics pages: heading, page tabs, chart colors, and the chart/map scripts.
   Pages fill @section('stats'), and may fill @section('stats-filter') (shown beside the heading).
 
-  Chart colors are roles (see App\Statistics\Chart), defined here per theme. The categorical eight and the ordinal
-  ramps were checked with the dataviz palette validator against these cards (#fbfcfd light, #2f454d dark):
-  every hard check passes; some light hues sit under 3:1 against the card, so every chart has a data table.
+  Chart colors are roles (see App\Statistics\Chart). The series and ordinal colors are in
+  public/assets/css/admin/statistics-palette.css, shared with the Filament panel; this page sets only its surfaces.
 --}}
 
 @php
@@ -26,6 +25,7 @@
 @if (! empty($map))
     @basset('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css')
 @endif
+<link rel="stylesheet" href="{{ asset('assets/css/admin/statistics-palette.css') }}?v={{ @filemtime(public_path('assets/css/admin/statistics-palette.css')) }}">
 <style>
     .stats-root {
         --stats-surface: #fbfcfd;
@@ -33,21 +33,6 @@
         --stats-muted: #5c6166;
         --stats-grid: #e1e0d9;
         --stats-axis: #c3c2b7;
-        --series-1: #2a78d6;
-        --series-2: #eb6834;
-        --series-3: #1baf7a;
-        --series-4: #eda100;
-        --series-5: #e87ba4;
-        --series-6: #008300;
-        --series-7: #6250d6;
-        --series-8: #e34948;
-        --series-other: #898781;
-        /* ordinal: more = darker on light */
-        --ord-1: #86b6ef;
-        --ord-2: #5598e7;
-        --ord-3: #2a78d6;
-        --ord-4: #1c5cab;
-        --ord-5: #0d366b;
         --map-zero: #eceae4;
     }
     [data-bs-theme=dark] .stats-root {
@@ -56,20 +41,6 @@
         --stats-muted: #d3d8d6;
         --stats-grid: #44585f;
         --stats-axis: #627479;
-        --series-1: #3987e5;
-        --series-2: #d95926;
-        --series-3: #199e70;
-        --series-4: #c98500;
-        --series-5: #d55181;
-        --series-6: #008300;
-        --series-7: #9085e9;
-        --series-8: #e66767;
-        /* ordinal: more = lighter on dark */
-        --ord-1: #2a78d6;
-        --ord-2: #5598e7;
-        --ord-3: #86b6ef;
-        --ord-4: #b7d3f6;
-        --ord-5: #e6f0fd;
         --map-zero: #3c535b;
     }
     .stats-root h2.card-title { font-size: 1rem; font-weight: 600; }
@@ -84,13 +55,6 @@
     .stats-root .stats-map { height: 440px; background: var(--stats-surface); border-radius: 4px; }
     .stats-root .stats-map .leaflet-tooltip { font-size: .8125rem; }
     .stats-root .stats-heat td.heat { text-align: end; font-variant-numeric: tabular-nums; }
-    /* heat cells: one blue ramp, light to dark; text flips to white on the two darkest steps */
-    .stats-root .heat-0 { background: transparent; }
-    .stats-root .heat-1 { background: #cde2fb; color: #0b0b0b; }
-    .stats-root .heat-2 { background: #9ec5f4; color: #0b0b0b; }
-    .stats-root .heat-3 { background: #6da7ec; color: #0b0b0b; }
-    .stats-root .heat-4 { background: #256abf; color: #fff; }
-    .stats-root .heat-5 { background: #104281; color: #fff; }
     .stats-root .nav-tabs .nav-link.active { font-weight: 600; }
     @media print {
         .stats-root details.stats-table { display: block; }

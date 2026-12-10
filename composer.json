@@ -8,12 +8,6 @@
         "framework"
     ],
     "license": "MIT",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/bware-sref/laravel-backpack-import-operation.git"
-        }
-    ],
     "require": {
         "php": "^8.4",
         "aws/aws-sdk-php-laravel": "^3.11",
@@ -22,6 +16,7 @@
         "backpack/crud": "^7.0",
         "backpack/permissionmanager": "^7.3",
         "backpack/theme-tabler": "^2.0",
+        "filament/filament": "^5.12",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/fortify": "^1.30",
         "laravel/framework": "^13.0",
@@ -29,7 +24,6 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.9",
         "maatwebsite/excel": "^3.1",
-        "redsquirrelstudio/laravel-backpack-import-operation": "dev-feature/backpack-7.0 as 1.6.8",
         "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-honeypot": "^4.7",
         "spatie/laravel-sitemap": "^8.2",
@@ -89,7 +83,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
