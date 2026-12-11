@@ -1,6 +1,6 @@
 # Tester Scripts: UAT and VoiceOver
 
-As of 2026-12-03. This is the copy to keep. Testers can also use the online copy, which has pick-lists in the results table: https://claude.ai/artifact/RGx1j5otDhJh4ZvGkXeCdn
+As of 2026-12-11. This is the copy to keep. Testers can also use the online copy, which has pick-lists in the results table: https://claude.ai/artifact/RGx1j5otDhJh4ZvGkXeCdn
 
 ## Before you start
 
@@ -9,7 +9,7 @@ These scripts walk you through the Forest Products Network site task by task: wh
 | Part             | What it covers                                                               | Who                                | Time                                       |
 | ---------------- | ---------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------ |
 | 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us | Anyone                             | About 75 minutes                           |
-| 2. Admin review  | Approving and rejecting what visitors submit, and checking the result        | Testers with a reviewer account    | About 30 minutes                           |
+| 2. Admin review  | Approving and rejecting what visitors submit, and checking the result        | Testers with a reviewer account    | About 40 minutes                           |
 | 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in               | Anyone with a Mac; iPhone optional | About 90 minutes, can be split across days |
 
 **Use the test site, never the live one.** Your submissions create real records and send real emails.
@@ -216,9 +216,9 @@ What you should see:
 
 ## Part 2: Admin review
 
-Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link; the review happens on that link's page, not inside the admin panel. The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
+Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link to a review page, where they approve or reject it. Reviewers who are logged in to the admin panel can also reach the same page from the dashboard (script 2.7). The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
 
-You need the submissions from scripts 1.7 and 1.8, plus one extra of each to reject. Make the extras the same way, with different `TEST` names. **Don't delete anything**: we clean up `TEST` records after testing.
+You need the submissions from scripts 1.7 and 1.8, plus one extra of each to reject, and one more suggested edit for 2.7. Make the extras the same way, with different `TEST` names. **Don't delete anything**: we clean up `TEST` records after testing.
 
 ### 2.1 Approve a suggested edit
 
@@ -226,70 +226,96 @@ You need the submissions from scripts 1.7 and 1.8, plus one extra of each to rej
 2. Check it shows the mill's name, your email, and when it was sent. Click **Review Edits**.
 3. On the review page, compare the current and proposed values.
 4. Click **Approve Updates**.
+5. Click the **View** link with the mill's name.
 
 What you should see:
 
 - The review page shows a table of current and proposed values, with your changes clearly marked.
-- After approving, you land on the mill's page with "Approved MillEdit #N for Mill #M." and your changes are showing.
+- After approving, a page headed "Approved" says you approved the change for that mill, that the person who submitted it will get an email, and that you can close the tab.
+- The mill's page shows your changes. If it doesn't yet, wait a few seconds and refresh.
 
 ### 2.2 Reject a suggested edit
 
 1. Open the review email for your extra edit and click **Review Edits**.
-2. Click **Reject Changes**.
+2. In **Reason for rejection (optional)**, type `TEST rejection reason`.
+3. Click **Reject Changes**.
+4. Open the mill's page on the public site.
+5. Check the inbox of the email address you gave when you suggested the edit.
 
 What you should see:
 
-- You land on the mill's page with "Rejected MillEdit #N."
+- A page headed "Rejected" says you rejected the change, shows the reason you typed, and says the person who submitted it will get an email.
 - The mill's details are unchanged.
+- The rejection email includes your reason.
 
 ### 2.3 Approve a new business
 
 1. Find the email titled "New Mill Submitted (#N)" for your business from 1.7, and open its review link.
 2. Check every detail you entered is listed.
 3. Click **Approve Updates**.
-4. Search the mill list for the business. Then look for it on the map.
+4. Click the **View** link with the business's name.
+5. Search the mill list for the business. Then look for it on the map.
 
 What you should see:
 
-- After approving, you land on the new business's page with an "Approved" message.
-- It appears in the mill list straight away.
+- After approving, a page headed "Approved" says you approved the new business.
+- The business's page opens from the **View** link, and it appears in the mill list straight away.
 - Its map pin may take a few minutes: the address is turned into map coordinates in the background. If there is no pin after 15 minutes, note it.
 
 ### 2.4 Reject a new business
 
-1. Open the review link for your extra business and click **Reject Changes**.
-2. Search the mill list for it.
+1. Open the review link for your extra business.
+2. Leave **Reason for rejection (optional)** empty and click **Reject Changes**.
+3. Search the mill list for it.
 
 What you should see:
 
-- You land on the home page with "Rejected MillEdit #N."
+- A page headed "Rejected" says you rejected the new business. It has no reason section and no link to the business.
 - The business does not appear anywhere on the site.
 
 ### 2.5 Reuse a review link
 
-1. Open the review link from 2.1 again, after it has been approved.
+1. Make sure you are logged out of the admin panel, or use a private browser window. Open the review link from 2.1 again.
+2. Log in to the admin panel at /admin with your reviewer account. In the same browser, open the review link from 2.1 again.
+3. Open the review link from 2.2 the same way, while still logged in.
 
 What you should see:
 
-- A not-found page. A decided review can't be approved or rejected twice.
+- Logged out: a not-found page.
+- Logged in: a page headed "Already approved" that says when the change was approved, with links to the mill and to the admin dashboard. There are no Approve or Reject buttons.
+- The link from 2.2 shows "Already rejected", with the reason you typed.
 
 ### 2.6 Check and hide a mill in the admin panel
 
 1. Log in to the admin panel at /admin with your reviewer account.
-2. Open **Mills** and search for the business you approved in 2.3.
-3. Open it and check the details match what you submitted.
-4. Change its phone number and save. Open its page on the public site.
-5. Back in the admin panel, change its **Status** to **Pending** and save.
+2. Open **Mills** from the menu and search for the business you approved in 2.3.
+3. Click its row to open it, and check the details on each tab match what you submitted.
+4. On the **Contact Information** tab, change its **Telephone** and click **Save changes**. Open its page on the public site.
+5. Back in the admin panel, on the **Basic Information** tab, change **Status** to **Pending** and click **Save changes**.
 6. Search for it on the public mill list and map.
-7. In the admin panel, search for it again, set its Status back to **Approved**, and save.
+7. In the admin panel, open **Mills** again and use the filter button to show only **Pending** mills. Open the business, set its Status back to **Approved**, and save.
 
 What you should see:
 
 - If your account is a State Agent, the Mills list shows only your state's mills.
 - The admin details match what was submitted and approved.
-- The new phone number shows on the public page straight away.
-- While Pending, the business disappears from the public list and map, but still shows in the admin Mills list.
+- The new telephone number shows on the public page straight away.
+- While Pending, the business disappears from the public list and map, but still shows in the admin Mills list, including when it's filtered to Pending.
 - Once Approved again, it is back on the public site.
+
+### 2.7 Find pending reviews on the dashboard
+
+1. Suggest another edit to a mill, as in 1.8. Don't open its review email.
+2. Log in to the admin panel at /admin. The dashboard opens.
+3. Find **Pending mill edits** and your edit in it.
+4. Click **Review** on your edit's row.
+5. Approve or reject it, close that tab, and go back to the dashboard.
+
+What you should see:
+
+- **Pending mill edits** lists the edits waiting for review, oldest first, with the mill, its state, which fields changed, who submitted it and when. A State Agent sees only their own state's.
+- **Review** opens the same review page as the email, in a new tab. The dashboard stays open in the first tab.
+- Within about 30 seconds of your review, the edit drops off the list without refreshing.
 
 ## Part 3: Accessibility setup
 
@@ -515,6 +541,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 2.4 Reject a new business                    | Not done |                    |               |
 | 2.5 Reuse a review link                      | Not done |                    |               |
 | 2.6 Check and hide a mill in the admin panel | Not done |                    |               |
+| 2.7 Find pending reviews on the dashboard    | Not done |                    |               |
 | 3.1 Keyboard only                            | Not done |                    |               |
 | 3.2 VoiceOver: page structure                | Not done |                    |               |
 | 3.3 VoiceOver: forms                         | Not done |                    |               |

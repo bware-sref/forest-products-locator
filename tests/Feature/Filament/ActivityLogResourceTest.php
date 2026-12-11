@@ -17,14 +17,14 @@ use Spatie\Activitylog\Models\Activity;
  * Filament activity log: read-only, activity_log.see only, filterable, and each entry shows its changes.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel('filament');
+    Filament::setCurrentPanel('admin');
     ServingFilament::dispatch();
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
 });
 
 test('the log needs activity_log.see', function () {
-    $this->actingAs(filamentUser(['mills.edit']))->get('/filament/activity-log')->assertForbidden();
-    $this->actingAs(filamentUser(['activity_log.see']))->get('/filament/activity-log')->assertOk();
+    $this->actingAs(filamentUser(['mills.edit']))->get('/admin/activity-log')->assertForbidden();
+    $this->actingAs(filamentUser(['activity_log.see']))->get('/admin/activity-log')->assertOk();
 });
 
 test('it is read-only, even for someone with every other permission', function () {
@@ -51,7 +51,7 @@ test('an admin\'s mill edit shows its source, who did it, and a link to the mill
         ->assertTableColumnStateSet('subject_type', "Mill #{$mill->id}", $entry)
         ->assertTableColumnStateSet('causer.name', $editor->name, $entry);
 
-    expect(ActivityLogResource::recordUrl($entry))->toEndWith("/filament/mills/{$mill->id}");
+    expect(ActivityLogResource::recordUrl($entry))->toEndWith("/admin/mills/{$mill->id}");
 });
 
 test('an entry shows each changed field before and after', function () {
@@ -81,7 +81,7 @@ test('relation changes and extra details show too', function () {
     expect(ActivityLogResource::changeRows($entry))->toBe([['field' => 'Mill Types', 'before' => null, 'after' => 'Sawmill']])
         ->and(ActivityLogResource::detailRows($entry))->toBe([['key' => 'Mill Edit Id', 'value' => '42']]);
 
-    $this->get("/filament/activity-log/{$entry->id}")->assertOk()->assertSee('Public submission')->assertSee('Sawmill');
+    $this->get("/admin/activity-log/{$entry->id}")->assertOk()->assertSee('Public submission')->assertSee('Sawmill');
 });
 
 test('a deleted record has no link', function () {

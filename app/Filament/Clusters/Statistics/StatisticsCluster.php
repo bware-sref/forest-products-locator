@@ -8,8 +8,7 @@ use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Support\Icons\Heroicon;
 
 /**
- * Statistics: the same six pages as Backpack's /admin/statistics, as tabs across the top.
- * The numbers come from App\Statistics\StatisticsPages, shared with Backpack.
+ * Statistics: six pages, as tabs across the top. The numbers come from App\Statistics\StatisticsPages.
  */
 class StatisticsCluster extends Cluster
 {

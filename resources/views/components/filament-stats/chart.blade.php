@@ -1,8 +1,7 @@
 @props(['chart'])
 {{--
-  A Statistics chart in a Filament section: title, description, the chart (drawn by public/assets/js/admin/statistics.js),
+  A Statistics chart in a Filament section: title, description, the chart (drawn by resources/js/admin/statistics.js),
   any note, and the same numbers in a table, so nothing depends on seeing the chart. Extra content goes in the slot.
-  Filament twin of <x-stats.chart>.
 --}}
 @php
     $config = $chart->toArray();

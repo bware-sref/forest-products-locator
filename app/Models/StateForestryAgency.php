@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\StateForestryAgencyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,8 +14,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class StateForestryAgency extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
 
     /** @use HasFactory<StateForestryAgencyFactory> */
     use HasFactory;

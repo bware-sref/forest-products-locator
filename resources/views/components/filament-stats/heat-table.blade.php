@@ -1,7 +1,7 @@
 @props(['columns', 'rows', 'max', 'rowHeading' => '', 'unit' => '', 'caption' => '', 'links' => []])
 {{--
   A table whose number cells are shaded by value (one blue ramp, darker = more), for grids like states × mill types.
-  The numbers are always printed, so the shading only helps scanning. Filament twin of <x-stats.heat-table>.
+  The numbers are always printed, so the shading only helps scanning.
 --}}
 @php
     $step = function ($value) use ($max) {

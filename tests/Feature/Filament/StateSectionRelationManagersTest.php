@@ -23,7 +23,7 @@ use Livewire\Livewire;
  * The many-per-state page sections, as relation managers on the state's edit page.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel(Filament::getPanel('filament'));
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
     ServingFilament::dispatch();
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
     $this->florida = State::factory()->create(['name' => 'Florida', 'abbreviation' => 'FL']);
@@ -37,8 +37,8 @@ function sectionManager(string $manager, State $state)
 test('a State Agent with only the contacts permission gets into their state and its contacts', function () {
     $this->actingAs(filamentStateAgent($this->georgia->id, ['state_contacts.edit']));
 
-    $this->get("/filament/states/{$this->georgia->id}/edit")->assertOk();
-    $this->get("/filament/states/{$this->florida->id}/edit")->assertNotFound();
+    $this->get("/admin/states/{$this->georgia->id}/edit")->assertOk();
+    $this->get("/admin/states/{$this->florida->id}/edit")->assertNotFound();
 
     expect(StateContactsRelationManager::canViewForRecord($this->georgia, EditState::class))->toBeTrue()
         ->and(StateForestProductsRelationManager::canViewForRecord($this->georgia, EditState::class))->toBeFalse();

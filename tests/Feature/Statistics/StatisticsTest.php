@@ -17,11 +17,12 @@ use App\Statistics\StatisticsPages;
 use App\Statistics\StatsAccess;
 use App\Statistics\SubmissionStats;
 use App\Support\ActivitySource;
+use Filament\Facades\Filament;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Admin Statistics: who can see which page, and that the numbers behind the charts are right.
+ * The numbers behind the Statistics pages. Who can open which page is in tests/Feature/Filament/StatisticsPagesTest.php.
  */
 beforeEach(function () {
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
@@ -36,67 +37,16 @@ function setMillDates(Mill $mill, array $dates): void
     DB::table('mills')->where('id', $mill->id)->update($dates);
 }
 
+/**
+ * Log in someone with mills.edit, as on an admin panel request, so their changes count as admin edits.
+ */
+function actAsAdminInPanel(): void
+{
+    test()->actingAs(filamentUser(['mills.edit']));
+    Filament::setServingStatus();
+}
+
 describe('access', function () {
-    test('every page needs statistics.see', function (string $path) {
-        loginAdminUser(['mills.see']);
-
-        $this->get("/admin/{$path}")->assertForbidden();
-    })->with([
-        'overview' => 'statistics',
-        'by state' => 'statistics/state/GA',
-        'submissions' => 'statistics/submissions',
-        'activity' => 'statistics/activity',
-        'similar names' => 'statistics/similar',
-        'compare' => 'statistics/compare',
-    ]);
-
-    test('every page renders with data', function (string $path) {
-        $mills = Mill::factory()->count(3)->for($this->georgia)->create();
-        Mill::factory()->for($this->alabama)->create();
-        MillEdit::factory()->for($mills[0])->withChanges(['email' => 'new@example.com'])->create();
-        MillEdit::factory()->newBusiness(['state_id' => $this->georgia->id])->create(['status' => PublicationStatus::Rejected, 'reviewed_at' => now()]);
-        loginAdminUser(['statistics.see', 'statistics.compare_states', 'mills.edit', 'activity_log.see']);
-        $mills[1]->update(['mill_name' => 'Renamed']);
-
-        $this->get("/admin/{$path}")->assertOk();
-    })->with([
-        'overview' => 'statistics',
-        'by state' => 'statistics/state/GA',
-        'by state, picked with the form' => 'statistics/state?state=AL',
-        'submissions' => 'statistics/submissions',
-        'submissions for a state' => 'statistics/submissions?state=GA',
-        'activity' => 'statistics/activity',
-        'activity for a state' => 'statistics/activity?state=GA',
-        'similar names' => 'statistics/similar',
-        'compare' => 'statistics/compare',
-    ]);
-
-    test('every page renders with no data at all', function (string $path) {
-        loginAdminUser(['statistics.see', 'statistics.compare_states']);
-
-        $this->get("/admin/{$path}")->assertOk();
-    })->with([
-        'overview' => 'statistics',
-        'submissions' => 'statistics/submissions',
-        'activity' => 'statistics/activity',
-        'similar names' => 'statistics/similar',
-        'compare' => 'statistics/compare',
-    ]);
-
-    test('By State with no states that have mills is a 404', function () {
-        loginAdminUser(['statistics.see']);
-
-        $this->get('/admin/statistics/state')->assertNotFound();
-    });
-
-    test('Compare States needs statistics.compare_states, and its tab only shows with it', function () {
-        Mill::factory()->for($this->georgia)->create();
-        loginAdminUser(['statistics.see']);
-
-        $this->get('/admin/statistics/compare')->assertForbidden();
-        $this->get('/admin/statistics')->assertOk()->assertDontSee('Compare States');
-    });
-
     test('Superadmins get statistics.compare_states from the seed data', function () {
         $byRole = json_decode(file_get_contents(database_path('data/permissions-by-role.json')), true);
 
@@ -105,20 +55,8 @@ describe('access', function () {
             ->and($byRole[UserRoles::AGENT->value])->not->toContain(StatsAccess::COMPARE_PERMISSION);
     });
 
-    test('a State Agent sees their own state by default and can\'t open another', function () {
-        Mill::factory()->for($this->georgia)->create(['mill_name' => 'Peach Lumber']);
-        Mill::factory()->for($this->alabama)->create();
-        loginStateAgent($this->georgia->id, ['statistics.see']);
-
-        $this->get('/admin/statistics/state')->assertOk()->assertSee('Georgia')->assertSee('Peach Lumber');
-        $this->get('/admin/statistics/state/AL')->assertForbidden();
-        $this->get('/admin/statistics/state?state=AL')->assertForbidden();
-    });
-
     test('a State Agent filtering another state\'s submissions gets the region-wide view instead', function () {
-        loginStateAgent($this->georgia->id, ['statistics.see']);
-
-        $access = StatsAccess::current();
+        $access = new StatsAccess(filamentStateAgent($this->georgia->id, ['statistics.see']));
 
         expect($access->filterState('AL'))->toBeNull()
             ->and($access->filterState('GA')?->id)->toBe($this->georgia->id)
@@ -128,9 +66,8 @@ describe('access', function () {
     test('an Administrator can open any state with mills, by abbreviation or id', function () {
         Mill::factory()->for($this->georgia)->create();
         Mill::factory()->for($this->alabama)->create();
-        loginAdminUser(['statistics.see'], UserRoles::ADMIN);
 
-        $access = StatsAccess::current();
+        $access = new StatsAccess(filamentUser(['statistics.see'], UserRoles::ADMIN));
 
         expect($access->resolveState('ga')?->id)->toBe($this->georgia->id)
             ->and($access->resolveState((string) $this->alabama->id)?->id)->toBe($this->alabama->id)
@@ -253,10 +190,10 @@ describe('snapshots', function () {
 
     test('opening a Statistics page records today\'s snapshot if nobody has', function () {
         Mill::factory()->for($this->georgia)->create();
-        loginAdminUser(['statistics.see']);
+        $this->actingAs(filamentUser(['statistics.see']));
 
-        $this->get('/admin/statistics')->assertOk();
-        $this->get('/admin/statistics')->assertOk();
+        $this->get('/admin/statistics/overview')->assertOk();
+        $this->get('/admin/statistics/overview')->assertOk();
 
         expect(StatisticsSnapshot::whereDate('captured_on', today())->count())->toBe(1);
     });
@@ -325,7 +262,7 @@ describe('activity', function () {
         // fresh(): as an admin edit would, start from the stored row (with its column defaults)
         $georgia = Mill::factory()->for($this->georgia)->create()->fresh();
         $alabama = Mill::factory()->for($this->alabama)->create()->fresh();
-        loginAdminUser(['mills.edit']);
+        actAsAdminInPanel();
         $georgia->update(['mill_name' => 'Admin Edit']);
         $alabama->update(['mill_name' => 'Elsewhere']);
         ActivitySource::as(ActivitySource::PUBLIC_SUBMISSION, fn () => $georgia->update(['mill_name' => 'Public Edit']));
@@ -345,7 +282,7 @@ describe('activity', function () {
 
         expect(ActivityStats::for($this->georgia)->millsEditedSince(30))->toBe(0);
 
-        loginAdminUser(['mills.edit']);
+        actAsAdminInPanel();
         $mill->update(['mill_name' => 'Edited']);
 
         expect(ActivityStats::for($this->georgia)->millsEditedSince(30))->toBe(1);
@@ -422,25 +359,5 @@ describe('similar names', function () {
         // Georgia's crosswalk outputs "Sawmill"; its "Pole - Post" mapping is commented out
         expect($strings['sawmill'] ?? [])->toContain('Georgia')
             ->and($strings['pole - post'] ?? [])->not->toContain('Georgia');
-    });
-
-    test('the page lists the groups and links names to their edit page for users who can edit', function () {
-        $a = MillType::factory()->create(['name' => 'Pulp & Paper']);
-        MillType::factory()->create(['name' => 'Pulp Paper']);
-        loginAdminUser(['statistics.see', 'mill_types.edit']);
-
-        $this->get('/admin/statistics/similar')->assertOk()
-            ->assertSee('Pulp &amp; Paper, Pulp Paper', false)
-            ->assertSee(backpack_url("mill-type/{$a->id}/edit"))
-            ->assertSee('No wood species look like the same name written differently.');
-    });
-
-    test('without edit permission the names are plain text', function () {
-        $a = MillType::factory()->create(['name' => 'Pulp & Paper']);
-        MillType::factory()->create(['name' => 'Pulp Paper']);
-        loginAdminUser(['statistics.see']);
-
-        $this->get('/admin/statistics/similar')->assertOk()
-            ->assertDontSee(backpack_url("mill-type/{$a->id}/edit"));
     });
 });

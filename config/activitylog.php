@@ -27,10 +27,8 @@ return [
     /*
      * You can specify an auth driver here that gets user models.
      * If this is null we'll use the current Laravel auth driver.
-     *
-     * Admins log in through Backpack's guard, not the default one.
      */
-    'default_auth_driver' => 'backpack',
+    'default_auth_driver' => null,
 
     /*
      * If set to true, the subject returns soft deleted models.

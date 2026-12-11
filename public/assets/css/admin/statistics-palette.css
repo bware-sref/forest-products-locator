@@ -1,11 +1,10 @@
 /*
- * Statistics chart colors, shared by the Backpack (/admin) and Filament (/filament) Statistics pages.
- * Colors are roles (see App\Statistics\Chart); public/assets/js/admin/statistics.js reads them off .stats-root.
- * Each admin sets its own surfaces and text inks (--stats-surface, --stats-text, --stats-muted, --stats-grid,
- * --stats-axis, --map-zero) to match its cards.
+ * Statistics chart colors for the admin Statistics pages.
+ * Colors are roles (see App\Statistics\Chart); resources/js/admin/statistics.js reads them off .stats-root.
+ * filament-statistics.css sets the surfaces and text inks (--stats-surface, --stats-text, --stats-muted, --stats-grid,
+ * --stats-axis, --map-zero) to match the panel's cards.
  *
- * Checked with the dataviz palette validator against both admins' cards: Backpack #fbfcfd / #2f454d and Filament
- * #ffffff / #18181b. Every hard check passes in both. In light mode #1baf7a, #eda100 and #e87ba4 sit under 3:1
+ * Checked with the dataviz palette validator against the panel's cards, #ffffff / #18181b. Every hard check passes. In light mode #1baf7a, #eda100 and #e87ba4 sit under 3:1
  * against the card, which is why every chart has a "Show the numbers" table.
  */
 .stats-root {
@@ -26,8 +25,7 @@
     --ord-5: #0d366b;
 }
 
-/* Backpack flips data-bs-theme on <html>; Filament adds the dark class */
-[data-bs-theme=dark] .stats-root,
+/* the panel adds the dark class to <html> */
 .dark .stats-root {
     --series-1: #3987e5;
     --series-2: #d95926;

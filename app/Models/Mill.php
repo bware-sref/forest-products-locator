@@ -6,9 +6,9 @@ use App\Enums\ImportSourceType;
 use App\Enums\MillRawImportStatus;
 use App\Enums\PublicationStatus;
 use App\Helpers\Geo;
+use App\Jobs\GeocodeMill;
 use App\Models\Concerns\HasCoordinates;
 use App\Models\Scopes\ApprovedScope;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Carbon\Carbon;
 use Closure;
 use Database\Factories\MillFactory;
@@ -41,7 +41,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class Mill extends Model implements Sitemapable
 {
     use Concerns\AuditsChanges;
-    use CrudTrait;
     use HasCoordinates;
 
     /** @use HasFactory<MillFactory> */
@@ -915,6 +914,21 @@ class Mill extends Model implements Sitemapable
         }
 
         return true;
+    }
+
+    /**
+     * Queue a geocode after an admin save, when the address changed or there are no coordinates yet.
+     * Not for mills with neither address nor coordinates: GeocodeMill would mark those Invalid, which hides them.
+     */
+    public function geocodeIfNeeded(): void
+    {
+        if (! ($this->hasAddress() || $this->hasLatLng())) {
+            return;
+        }
+
+        if ($this->needs_geocode || ! $this->hasLatLng()) {
+            GeocodeMill::dispatch($this, allowFailures: true);
+        }
     }
 
     /**

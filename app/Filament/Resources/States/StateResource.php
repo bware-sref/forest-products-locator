@@ -38,8 +38,7 @@ use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
- * One screen per state: the state's own fields, plus its state page sections as tabs
- * (replaces Backpack's States CRUD, State Hub and the per-section CRUDs, one section at a time).
+ * One screen per state: the state's own fields, plus its state page sections as tabs.
  *
  * Access:
  *  - states.see / states.edit: as usual (list, view / everything).

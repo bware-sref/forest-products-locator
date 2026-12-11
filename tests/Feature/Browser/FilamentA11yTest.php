@@ -44,42 +44,42 @@ beforeEach(function () {
 });
 
 $pages = [
-    'dashboard' => fn () => '/filament',
-    'faqs' => fn () => '/filament/faqs',
-    'faq create' => fn () => '/filament/faqs/create',
-    'faq view' => fn () => '/filament/faqs/'.test()->faq->id,
-    'faq edit' => fn () => '/filament/faqs/'.test()->faq->id.'/edit',
-    'mills' => fn () => '/filament/mills',
-    'mill create' => fn () => '/filament/mills/create',
-    'mill view' => fn () => '/filament/mills/'.test()->mill->getRouteKey(),
-    'mill edit' => fn () => '/filament/mills/'.test()->mill->getRouteKey().'/edit',
-    'imports' => fn () => '/filament/imports',
-    'import view' => fn () => '/filament/imports/'.test()->import->id,
-    'mill types' => fn () => '/filament/mill-types',
-    'wood species' => fn () => '/filament/wood-species',
-    'counties' => fn () => '/filament/counties',
-    'county view' => fn () => '/filament/counties/'.test()->county->id,
-    'county edit' => fn () => '/filament/counties/'.test()->county->id.'/edit',
-    'states' => fn () => '/filament/states',
-    'state create' => fn () => '/filament/states/create',
-    'page seo' => fn () => '/filament/page-seo',
-    'users' => fn () => '/filament/users',
-    'user create' => fn () => '/filament/users/create',
-    'user view' => fn () => '/filament/users/'.test()->otherUser->id,
-    'user edit' => fn () => '/filament/users/'.test()->otherUser->id.'/edit',
-    'roles' => fn () => '/filament/roles',
-    'role view' => fn () => '/filament/roles/'.test()->role->id,
-    'role edit' => fn () => '/filament/roles/'.test()->role->id.'/edit',
-    'permissions' => fn () => '/filament/permissions',
-    'permission edit' => fn () => '/filament/permissions/'.test()->permission->id.'/edit',
-    'activity log' => fn () => '/filament/activity-log',
-    'activity entry' => fn () => '/filament/activity-log/'.test()->activity->id,
-    'statistics overview' => fn () => '/filament/statistics/overview',
-    'statistics by state' => fn () => '/filament/statistics/state?state=GA',
-    'statistics submissions' => fn () => '/filament/statistics/submissions',
-    'statistics activity' => fn () => '/filament/statistics/activity',
-    'statistics similar names' => fn () => '/filament/statistics/similar',
-    'statistics compare states' => fn () => '/filament/statistics/compare',
+    'dashboard' => fn () => '/admin',
+    'faqs' => fn () => '/admin/faqs',
+    'faq create' => fn () => '/admin/faqs/create',
+    'faq view' => fn () => '/admin/faqs/'.test()->faq->id,
+    'faq edit' => fn () => '/admin/faqs/'.test()->faq->id.'/edit',
+    'mills' => fn () => '/admin/mills',
+    'mill create' => fn () => '/admin/mills/create',
+    'mill view' => fn () => '/admin/mills/'.test()->mill->getRouteKey(),
+    'mill edit' => fn () => '/admin/mills/'.test()->mill->getRouteKey().'/edit',
+    'imports' => fn () => '/admin/imports',
+    'import view' => fn () => '/admin/imports/'.test()->import->id,
+    'mill types' => fn () => '/admin/mill-types',
+    'wood species' => fn () => '/admin/wood-species',
+    'counties' => fn () => '/admin/counties',
+    'county view' => fn () => '/admin/counties/'.test()->county->id,
+    'county edit' => fn () => '/admin/counties/'.test()->county->id.'/edit',
+    'states' => fn () => '/admin/states',
+    'state create' => fn () => '/admin/states/create',
+    'page seo' => fn () => '/admin/page-seo',
+    'users' => fn () => '/admin/users',
+    'user create' => fn () => '/admin/users/create',
+    'user view' => fn () => '/admin/users/'.test()->otherUser->id,
+    'user edit' => fn () => '/admin/users/'.test()->otherUser->id.'/edit',
+    'roles' => fn () => '/admin/roles',
+    'role view' => fn () => '/admin/roles/'.test()->role->id,
+    'role edit' => fn () => '/admin/roles/'.test()->role->id.'/edit',
+    'permissions' => fn () => '/admin/permissions',
+    'permission edit' => fn () => '/admin/permissions/'.test()->permission->id.'/edit',
+    'activity log' => fn () => '/admin/activity-log',
+    'activity entry' => fn () => '/admin/activity-log/'.test()->activity->id,
+    'statistics overview' => fn () => '/admin/statistics/overview',
+    'statistics by state' => fn () => '/admin/statistics/state?state=GA',
+    'statistics submissions' => fn () => '/admin/statistics/submissions',
+    'statistics activity' => fn () => '/admin/statistics/activity',
+    'statistics similar names' => fn () => '/admin/statistics/similar',
+    'statistics compare states' => fn () => '/admin/statistics/compare',
 ];
 
 test('filament pages have no accessibility issues', function (Closure $url) {
@@ -96,7 +96,7 @@ test('filament pages have no accessibility issues in dark mode', function (Closu
 })->with($pages)->group('a11y', 'filament');
 
 test('each state edit tab has no accessibility issues', function (string $tab) {
-    visit('/filament/states/'.test()->state->id."/edit?tab={$tab}::data::tab")
+    visit('/admin/states/'.test()->state->id."/edit?tab={$tab}::data::tab")
         ->wait(FILAMENT_A11Y_SETTLE_SECONDS)
         ->assertNoAccessibilityIssues(a11yLevel());
 })->with(['hero', 'contacts', 'forest-overview', 'economic-impact', 'forestry-agency', 'seo', 'state'])->group('a11y', 'filament');
@@ -107,15 +107,15 @@ test('open modals have no accessibility issues', function (Closure $url, string 
         ->wait(FILAMENT_A11Y_SETTLE_SECONDS)
         ->assertNoAccessibilityIssues(a11yLevel());
 })->with([
-    'mill import' => [fn () => '/filament/mills', 'button[wire\\:click*="mountAction(\'importFile\'"]'],
-    'mill type create' => [fn () => '/filament/mill-types', 'button[wire\\:click*="mountAction(\'create\'"]'],
-    'page seo create' => [fn () => '/filament/page-seo', 'button[wire\\:click*="mountAction(\'create\'"]'],
-    'state contact create' => [fn () => '/filament/states/'.test()->state->id.'/edit?tab=contacts::data::tab', '[wire\\:name$="StateContactsRelationManager"] button[wire\\:click*="mountAction(\'create\'"]'],
-    'assistance category create' => [fn () => '/filament/states/'.test()->state->id.'/edit?tab=forestry-agency::data::tab', '[wire\\:name$="StateAssistanceCategoriesRelationManager"] button[wire\\:click*="mountAction(\'create\'"]'],
+    'mill import' => [fn () => '/admin/mills', 'button[wire\\:click*="mountAction(\'importFile\'"]'],
+    'mill type create' => [fn () => '/admin/mill-types', 'button[wire\\:click*="mountAction(\'create\'"]'],
+    'page seo create' => [fn () => '/admin/page-seo', 'button[wire\\:click*="mountAction(\'create\'"]'],
+    'state contact create' => [fn () => '/admin/states/'.test()->state->id.'/edit?tab=contacts::data::tab', '[wire\\:name$="StateContactsRelationManager"] button[wire\\:click*="mountAction(\'create\'"]'],
+    'assistance category create' => [fn () => '/admin/states/'.test()->state->id.'/edit?tab=forestry-agency::data::tab', '[wire\\:name$="StateAssistanceCategoriesRelationManager"] button[wire\\:click*="mountAction(\'create\'"]'],
 ])->group('a11y', 'filament');
 
 test('the login page has no accessibility issues', function () {
     auth()->logout();
 
-    visit('/filament/login')->assertNoAccessibilityIssues(a11yLevel());
+    visit('/admin/login')->assertNoAccessibilityIssues(a11yLevel());
 })->group('a11y', 'filament');

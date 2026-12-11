@@ -18,7 +18,7 @@ use Livewire\Livewire;
  * Filament States: the state's own fields plus its page sections as tabs, and the State Agent rules.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel(Filament::getPanel('filament'));
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
     ServingFilament::dispatch();
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
     $this->florida = State::factory()->create(['name' => 'Florida', 'abbreviation' => 'FL']);
@@ -28,9 +28,9 @@ beforeEach(function () {
 });
 
 test('the list needs states.* or state_pages.edit', function () {
-    $this->actingAs(filamentUser(['mills.see']))->get('/filament/states')->assertForbidden();
-    $this->actingAs(filamentUser(['states.see']))->get('/filament/states')->assertOk();
-    $this->actingAs(filamentStateAgent($this->georgia->id, ['state_pages.edit']))->get('/filament/states')->assertOk();
+    $this->actingAs(filamentUser(['mills.see']))->get('/admin/states')->assertForbidden();
+    $this->actingAs(filamentUser(['states.see']))->get('/admin/states')->assertOk();
+    $this->actingAs(filamentStateAgent($this->georgia->id, ['state_pages.edit']))->get('/admin/states')->assertOk();
 });
 
 test('the list shows only states with mills by default', function () {
@@ -50,9 +50,9 @@ test('a State Agent sees and opens only their own state', function () {
         ->assertCanSeeTableRecords([$this->georgia])
         ->assertCanNotSeeTableRecords([$this->florida]);
 
-    $this->get("/filament/states/{$this->georgia->id}/edit")->assertOk();
-    $this->get("/filament/states/{$this->florida->id}/edit")->assertNotFound();
-    $this->get('/filament/states/create')->assertForbidden();
+    $this->get("/admin/states/{$this->georgia->id}/edit")->assertOk();
+    $this->get("/admin/states/{$this->florida->id}/edit")->assertNotFound();
+    $this->get('/admin/states/create')->assertForbidden();
 });
 
 test('a State Agent edits the page content but not the state itself', function () {
@@ -217,7 +217,7 @@ describe('layout', function () {
             'state_forestry_agencies.edit', 'state_assistance_categories.edit', 'state_assistance_links.edit',
         ]));
 
-        $this->get("/filament/states/{$this->georgia->id}/edit")
+        $this->get("/admin/states/{$this->georgia->id}/edit")
             ->assertOk()
             ->assertSeeInOrder([
                 'Hero', 'Contacts', 'Forest Overview', 'Economic Impact', 'Forestry Agency', 'State',
@@ -235,7 +235,7 @@ describe('layout', function () {
     test('the create page only has the state settings', function () {
         $this->actingAs(filamentUser(['states.edit', 'state_pages.edit', 'state_contacts.edit']));
 
-        $this->get('/filament/states/create')
+        $this->get('/admin/states/create')
             ->assertOk()
             ->assertSee('Abbreviation')
             ->assertDontSee('Hero headline')
@@ -245,7 +245,7 @@ describe('layout', function () {
     test('a State Agent with only the contacts permission gets just the contacts list', function () {
         $this->actingAs(filamentStateAgent($this->georgia->id, ['state_contacts.edit']));
 
-        $this->get("/filament/states/{$this->georgia->id}/edit")
+        $this->get("/admin/states/{$this->georgia->id}/edit")
             ->assertOk()
             ->assertSee('Contacts')
             ->assertDontSee('Contacts headline')

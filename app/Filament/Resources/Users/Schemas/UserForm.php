@@ -17,9 +17,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Spatie\Permission\Models\Role;
 
 /**
- * Backpack's user form (permissionmanager's addUserFields() + UserCrudController, StoreUserRequest,
- * UpdateUserRequest, ValidatesUserRoles, user.js), with one change: Role is a single choice instead of a
- * checklist, so "one role per user" is the field itself rather than JavaScript disabling the other checkboxes.
+ * The user form. Role is a single choice, so "one role per user" is the field itself; ValidatesUserRoles has the
+ * rules it shares with the User model.
  *
  * role_id isn't a column: the create/edit pages take it out of the form data and syncRoles() with it.
  */

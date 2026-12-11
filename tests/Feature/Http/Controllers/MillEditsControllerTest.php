@@ -72,15 +72,8 @@ describe('review page', function () {
                 ->where('rejectionReason', 'Closed in 2019.')
                 ->where('millName', 'Old Name Lumber')
                 ->where('millUrl', route('mills.show', $this->mill))
-                ->where('dashboardUrl', url('/filament')),
+                ->where('dashboardUrl', url('/admin')),
             );
-    });
-
-    test('a Backpack login counts too', function () {
-        $edit = MillEdit::factory()->for($this->mill)->approved()->create();
-        backpack_auth()->setUser(filamentUser(['mills.see']));
-
-        $this->get("/mill-edits/{$edit->review_hash}")->assertOk();
     });
 
     test('a user with no admin access doesn\'t', function () {

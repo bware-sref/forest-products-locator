@@ -2,17 +2,17 @@
 
 namespace App\Filament\Clusters\Statistics\Pages;
 
-use App\Filament\Clusters\Statistics\FilamentStatsLinks;
 use App\Filament\Clusters\Statistics\StatisticsCluster;
 use App\Models\State;
 use App\Statistics\StatisticsPages;
 use App\Statistics\StatsAccess;
+use App\Statistics\StatsLinks;
 use Filament\Pages\Page;
 
 /**
- * A Statistics page: statistics.see to open it, data from StatisticsPages, links from FilamentStatsLinks.
+ * A Statistics page: statistics.see to open it, data from StatisticsPages, links from StatsLinks.
  *
- * The views draw charts with public/assets/js/admin/statistics.js, the same script as Backpack. There's no Livewire
+ * The views draw charts with resources/js/admin/statistics.js (a Vite entry). There's no Livewire
  * interaction on these pages: the state picker is a plain GET form, so changing state is a full page load.
  */
 abstract class StatisticsPage extends Page
@@ -51,7 +51,7 @@ abstract class StatisticsPage extends Page
     protected function getViewData(): array
     {
         $access = $this->access();
-        $links = new FilamentStatsLinks;
+        $links = new StatsLinks;
 
         return [
             ...$this->statistics(new StatisticsPages($access, $links), $access),

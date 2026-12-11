@@ -48,7 +48,7 @@ foreach (['light', 'dark'] as $theme) {
     test("brand colors meet AA contrast in {$theme} mode", function () use ($theme) {
         $setTheme = "document.documentElement.classList.toggle('dark', ".($theme === 'dark' ? 'true' : 'false').')';
 
-        $page = visit('/filament/counties');
+        $page = visit('/admin/counties');
         $page->script($setTheme);
         $page->wait(0.5);
         expect(filamentContrast($page, 'a.fi-btn', 'New county'))->toBeGreaterThanOrEqual(4.5)
@@ -58,7 +58,7 @@ foreach (['light', 'dark'] as $theme) {
         expect(filamentContrast($page, 'a.fi-btn', 'New county'))->toBeGreaterThanOrEqual(4.5);
         $page->screenshot(filename: date('Y-m-d__')."filament-contrast-counties-{$theme}");
 
-        $page = visit('/filament/activity-log');
+        $page = visit('/admin/activity-log');
         $page->script($setTheme);
         $page->wait(0.5);
         expect(filamentContrast($page, '.fi-badge.fi-color-primary'))->toBeGreaterThanOrEqual(4.5)

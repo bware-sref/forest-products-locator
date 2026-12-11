@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Enums\Environment;
-use App\Http\Controllers\Admin\UserCrudController;
 use Aws\Laravel\AwsFacade;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\AliasLoader;
@@ -41,14 +40,6 @@ class AppServiceProvider extends ServiceProvider
          */
         $loader = AliasLoader::getInstance();
         $loader->alias('AWS', AwsFacade::class);
-
-        /**
-         * Bind our UserCrudController to Backpack Permission Manager's UserCrudController
-         */
-        $this->app->bind(
-            \Backpack\PermissionManager\app\Http\Controllers\UserCrudController::class,
-            UserCrudController::class,
-        );
 
         /**
          * GeocodingController is a public, unauthenticated pass-through to AWS

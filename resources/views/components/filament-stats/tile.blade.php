@@ -1,6 +1,6 @@
 @props(['label', 'value', 'detail' => null, 'link' => null, 'sparkline' => null])
 {{-- A stat tile: label, value, optional detail, optional link, optional sparkline (decorative; its numbers are in a
-     table elsewhere on the page). Filament twin of <x-stats.tile>. --}}
+     table elsewhere on the page). --}}
 <div {{ $attributes->merge(['class' => 'fs-tile']) }}>
     <div class="fs-tile-label">{{ $label }}</div>
     <div class="fs-tile-value">

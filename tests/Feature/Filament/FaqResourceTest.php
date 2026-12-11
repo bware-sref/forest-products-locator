@@ -9,22 +9,22 @@ use Filament\Facades\Filament;
 use Livewire\Livewire;
 
 /**
- * Filament trial panel (/filament, branch spike/filament).
+ * The FAQ resource.
  * Plain actingAs() works here: the panel runs on the `web` guard, where the Spatie permissions live.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel('filament');
+    Filament::setCurrentPanel('admin');
 });
 
 it('keeps users with no role or permission out of the panel', function () {
     $this->actingAs(filamentUser())
-        ->get('/filament')
+        ->get('/admin')
         ->assertForbidden();
 });
 
 it('hides FAQs from a panel user without faqs permissions', function () {
     $this->actingAs(filamentUser(['mills.see']))
-        ->get('/filament/faqs')
+        ->get('/admin/faqs')
         ->assertForbidden();
 });
 
@@ -33,10 +33,10 @@ it('lets faqs.see list and view but not create or edit', function () {
 
     $this->actingAs(filamentUser(['faqs.see']));
 
-    $this->get('/filament/faqs')->assertOk()->assertSee($faq->question);
-    $this->get("/filament/faqs/{$faq->id}")->assertOk();
-    $this->get('/filament/faqs/create')->assertForbidden();
-    $this->get("/filament/faqs/{$faq->id}/edit")->assertForbidden();
+    $this->get('/admin/faqs')->assertOk()->assertSee($faq->question);
+    $this->get("/admin/faqs/{$faq->id}")->assertOk();
+    $this->get('/admin/faqs/create')->assertForbidden();
+    $this->get("/admin/faqs/{$faq->id}/edit")->assertForbidden();
 });
 
 it('creates an FAQ with faqs.edit, letting the model fill slug and published_at', function () {
@@ -97,8 +97,8 @@ it('lists and edits scheduled and expired FAQs that the public scope hides', fun
     $this->actingAs(filamentUser(['faqs.edit']));
 
     Livewire::test(ListFaqs::class)->assertCanSeeTableRecords([$scheduled, $expired]);
-    $this->get("/filament/faqs/{$scheduled->id}/edit")->assertOk();
-    $this->get("/filament/faqs/{$expired->id}/edit")->assertOk();
+    $this->get("/admin/faqs/{$scheduled->id}/edit")->assertOk();
+    $this->get("/admin/faqs/{$expired->id}/edit")->assertOk();
 });
 
 it('filters FAQs by publication status', function () {

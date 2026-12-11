@@ -9,8 +9,7 @@ use UnitEnum;
 
 /**
  * For resources whose records every state shares (mill types, wood species): State Agents may see and add them,
- * but not edit or delete them, since that would change every state's mills. Mirrors the cantUpdateOrDelete list
- * in App\Traits\SetsUpForStateAgents. Use alongside UsesTablePermissions.
+ * but not edit or delete them, since that would change every state's mills. Use alongside UsesTablePermissions.
  */
 trait SharedAcrossStates
 {

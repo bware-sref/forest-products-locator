@@ -36,11 +36,7 @@ final class ActivitySource
             return self::$current;
         }
 
-        if (backpack_auth()->check()) {
-            return self::ADMIN;
-        }
-
-        // Filament trial panel (web guard). isServing() is also set on its Livewire update requests.
+        // the admin panel; isServing() is also set on its Livewire update requests
         if (Filament::isServing() && auth()->check()) {
             return self::ADMIN;
         }
