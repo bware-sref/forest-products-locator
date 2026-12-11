@@ -3,8 +3,17 @@
  *
  * Chart configs come from App\Statistics\Chart. Colors are role names (series-1, ord-3, other...) resolved from CSS
  * variables on .stats-root, so switching between light and dark mode redraws everything with that mode's colors.
- * Used by both the Backpack and the Filament Statistics pages.
+ * A Vite entry, loaded by resources/views/components/filament-stats/page.blade.php.
  */
+import Chart from 'chart.js/auto';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import * as topojson from 'topojson-client';
+import countiesUrl from 'us-atlas/counties-10m.json?url';
+
+// for the browser tests (Chart.instances) and console debugging
+window.Chart = Chart;
+
 (function () {
     'use strict';
 
@@ -13,13 +22,19 @@
         return;
     }
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
+    const reducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const numberFormat = new Intl.NumberFormat(undefined, {
+        maximumFractionDigits: 1,
+    });
     const charts = [];
     const maps = [];
 
     function token(name) {
-        return getComputedStyle(root).getPropertyValue('--' + name).trim();
+        return getComputedStyle(root)
+            .getPropertyValue('--' + name)
+            .trim();
     }
 
     function theme() {
@@ -29,12 +44,16 @@
             muted: token('stats-muted'),
             grid: token('stats-grid'),
             axis: token('stats-axis'),
-            color: (role) => token(role === 'other' ? 'series-other' : role) || token('series-1'),
+            color: (role) =>
+                token(role === 'other' ? 'series-other' : role) ||
+                token('series-1'),
         };
     }
 
     function format(value, unit) {
-        return value === null || value === undefined ? '–' : numberFormat.format(value) + (unit || '');
+        return value === null || value === undefined
+            ? '–'
+            : numberFormat.format(value) + (unit || '');
     }
 
     /* ------------------------------------------------------------------------------------------------------------
@@ -47,26 +66,36 @@
             type: 'line',
             data: {
                 labels: cfg.labels,
-                datasets: [{
-                    data: d.data,
-                    borderColor: t.color(d.color),
-                    backgroundColor: t.color(d.color),
-                    borderWidth: 2,
-                    pointRadius: (ctx) => (ctx.dataIndex === d.data.length - 1 ? 3 : 0),
-                    pointBorderWidth: 0,
-                    tension: 0,
-                    fill: false,
-                }],
+                datasets: [
+                    {
+                        data: d.data,
+                        borderColor: t.color(d.color),
+                        backgroundColor: t.color(d.color),
+                        borderWidth: 2,
+                        pointRadius: (ctx) =>
+                            ctx.dataIndex === d.data.length - 1 ? 3 : 0,
+                        pointBorderWidth: 0,
+                        tension: 0,
+                        fill: false,
+                    },
+                ],
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
                 events: [],
-                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false },
+                },
                 scales: {
                     x: { display: false },
-                    y: { display: false, beginAtZero: false, suggestedMax: cfg.max ?? undefined },
+                    y: {
+                        display: false,
+                        beginAtZero: false,
+                        suggestedMax: cfg.max ?? undefined,
+                    },
                 },
             },
         };
@@ -105,7 +134,9 @@
             }
 
             // stacked: a 2px surface-colored gap between segments, and only the outermost segment gets rounded
-            const gap = cfg.horizontal ? { top: 0, right: 2, bottom: 0, left: 0 } : { top: 2, right: 0, bottom: 0, left: 0 };
+            const gap = cfg.horizontal
+                ? { top: 0, right: 2, bottom: 0, left: 0 }
+                : { top: 2, right: 0, bottom: 0, left: 0 };
             return {
                 label: d.label,
                 data: d.data,
@@ -133,7 +164,11 @@
                 maintainAspectRatio: false,
                 animation: reducedMotion ? false : { duration: 300 },
                 // hovering anywhere in a bar's row/column (or at a date on a line) shows its tooltip
-                interaction: { mode: 'index', intersect: false, axis: categoryAxis },
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                    axis: categoryAxis,
+                },
                 plugins: {
                     legend: {
                         display: showLegend,
@@ -150,7 +185,11 @@
                     },
                     tooltip: {
                         callbacks: {
-                            label: (ctx) => ' ' + ctx.dataset.label + ': ' + format(ctx.parsed[valueAxis], cfg.unit),
+                            label: (ctx) =>
+                                ' ' +
+                                ctx.dataset.label +
+                                ': ' +
+                                format(ctx.parsed[valueAxis], cfg.unit),
                         },
                     },
                 },
@@ -183,26 +222,35 @@
                     },
                 },
                 onClick: (event, elements, chart) => {
-                    const hit = chart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, false)[0];
-                    const links = hit && chart.data.datasets[hit.datasetIndex].links;
+                    const hit = chart.getElementsAtEventForMode(
+                        event,
+                        'nearest',
+                        { intersect: true },
+                        false,
+                    )[0];
+                    const links =
+                        hit && chart.data.datasets[hit.datasetIndex].links;
                     if (links && links[hit.index]) {
                         window.location.href = links[hit.index];
                     }
                 },
                 onHover: (event, elements, chart) => {
-                    const hit = chart.getElementsAtEventForMode(event, 'nearest', { intersect: true }, false)[0];
-                    const links = hit && chart.data.datasets[hit.datasetIndex].links;
-                    event.native.target.style.cursor = links && links[hit.index] ? 'pointer' : 'default';
+                    const hit = chart.getElementsAtEventForMode(
+                        event,
+                        'nearest',
+                        { intersect: true },
+                        false,
+                    )[0];
+                    const links =
+                        hit && chart.data.datasets[hit.datasetIndex].links;
+                    event.native.target.style.cursor =
+                        links && links[hit.index] ? 'pointer' : 'default';
                 },
             },
         };
     }
 
     function drawCharts() {
-        if (typeof Chart === 'undefined') {
-            return;
-        }
-
         charts.splice(0).forEach((chart) => chart.destroy());
 
         const t = theme();
@@ -249,52 +297,75 @@
     }
 
     async function drawMap(el) {
-        if (typeof L === 'undefined' || typeof topojson === 'undefined') {
-            el.textContent = 'The map couldn’t load. The numbers are in the table below.';
-            return;
-        }
-
         const cfg = JSON.parse(el.dataset.statsMap);
         try {
-            topology = topology || (await fetch(cfg.topoUrl).then((response) => response.json()));
-        } catch (error) {
-            el.textContent = 'County boundaries couldn’t load. The numbers are in the table below.';
+            topology =
+                topology ||
+                (await fetch(countiesUrl).then((response) => response.json()));
+        } catch {
+            el.textContent =
+                'County boundaries couldn’t load. The numbers are in the table below.';
             return;
         }
 
-        const features = topojson.feature(topology, topology.objects.counties).features
-            .filter((feature) => String(feature.id).startsWith(cfg.stateFips));
+        const features = topojson
+            .feature(topology, topology.objects.counties)
+            .features.filter((feature) =>
+                String(feature.id).startsWith(cfg.stateFips),
+            );
         if (!features.length) {
             el.textContent = 'No county boundaries were found for this state.';
             return;
         }
 
         const t = theme();
-        const map = L.map(el, { zoomSnap: 0.25, scrollWheelZoom: false, attributionControl: false });
-        const counties = L.geoJSON({ type: 'FeatureCollection', features: features }, {
-            style: (feature) => countyStyle(cfg, t, feature),
-            onEachFeature: (feature, layer) => {
-                const county = cfg.counties[feature.id];
-                const name = county ? county.name : (feature.properties && feature.properties.name) || 'Unknown county';
-                const mills = county ? county.mills : 0;
-                layer.bindTooltip(name + ': ' + format(mills) + (mills === 1 ? ' mill' : ' mills'), { sticky: true });
+        const map = L.map(el, {
+            zoomSnap: 0.25,
+            scrollWheelZoom: false,
+            attributionControl: false,
+        });
+        const counties = L.geoJSON(
+            { type: 'FeatureCollection', features: features },
+            {
+                style: (feature) => countyStyle(cfg, t, feature),
+                onEachFeature: (feature, layer) => {
+                    const county = cfg.counties[feature.id];
+                    const name = county
+                        ? county.name
+                        : (feature.properties && feature.properties.name) ||
+                          'Unknown county';
+                    const mills = county ? county.mills : 0;
+                    layer.bindTooltip(
+                        name +
+                            ': ' +
+                            format(mills) +
+                            (mills === 1 ? ' mill' : ' mills'),
+                        { sticky: true },
+                    );
+                },
             },
-        }).addTo(map);
+        ).addTo(map);
         map.fitBounds(counties.getBounds(), { padding: [8, 8] });
 
-        const dots = L.layerGroup(cfg.points.map(([lat, lng, name]) => L.circleMarker([lat, lng], {
-            radius: 4,
-            weight: 2,
-            color: t.surface,
-            fillColor: t.color('series-2'),
-            fillOpacity: 1,
-        }).bindTooltip(name))).addTo(map);
+        const dots = L.layerGroup(
+            cfg.points.map(([lat, lng, name]) =>
+                L.circleMarker([lat, lng], {
+                    radius: 4,
+                    weight: 2,
+                    color: t.surface,
+                    fillColor: t.color('series-2'),
+                    fillOpacity: 1,
+                }).bindTooltip(name),
+            ),
+        ).addTo(map);
 
-        // the "Show mills" checkbox in the same card: Backpack's .card-body or Filament's section
-        const card = el.closest('.card-body, .fi-section');
+        // the "Show mills" checkbox in the same section
+        const card = el.closest('.fi-section');
         const toggle = card && card.querySelector('[data-stats-map-dots]');
         if (toggle) {
-            toggle.addEventListener('change', () => (toggle.checked ? dots.addTo(map) : dots.remove()));
+            toggle.addEventListener('change', () =>
+                toggle.checked ? dots.addTo(map) : dots.remove(),
+            );
         }
 
         maps.push({ cfg: cfg, counties: counties, dots: dots });
@@ -304,7 +375,12 @@
         const t = theme();
         maps.forEach(({ cfg, counties, dots }) => {
             counties.setStyle((feature) => countyStyle(cfg, t, feature));
-            dots.eachLayer((dot) => dot.setStyle({ color: t.surface, fillColor: t.color('series-2') }));
+            dots.eachLayer((dot) =>
+                dot.setStyle({
+                    color: t.surface,
+                    fillColor: t.color('series-2'),
+                }),
+            );
         });
     }
 
@@ -315,17 +391,22 @@
     drawCharts();
     document.querySelectorAll('[data-stats-map]').forEach(drawMap);
 
-    // the theme toggle flips data-bs-theme on <html> (Backpack) or the dark class (Filament)
+    // the theme toggle flips the dark class on <html>
     let dark = document.documentElement.classList.contains('dark');
-    new MutationObserver((mutations) => {
+    new MutationObserver(() => {
         const nowDark = document.documentElement.classList.contains('dark');
-        if (mutations.some((m) => m.attributeName === 'data-bs-theme') || nowDark !== dark) {
+        if (nowDark !== dark) {
             dark = nowDark;
             drawCharts();
             restyleMaps();
         }
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme', 'class'] });
+    }).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+    });
 
     // charts inside a closed <details> or a resized card need a nudge to measure themselves
-    window.addEventListener('beforeprint', () => charts.forEach((chart) => chart.resize()));
+    window.addEventListener('beforeprint', () =>
+        charts.forEach((chart) => chart.resize()),
+    );
 })();

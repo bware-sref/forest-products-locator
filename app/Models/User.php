@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\UserRoles;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -28,7 +27,6 @@ class User extends Authenticatable implements FilamentUser
     use Concerns\AuditsChanges {
         attributeValuesToBeLogged as auditedAttributeValues;
     }
-    use CrudTrait;
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -159,7 +157,7 @@ class User extends Authenticatable implements FilamentUser
     /**
      * Has the State Agent role but no state it can be limited to: state_id is empty or points at a state that
      * no longer exists (users.state_id has no foreign key). isStateAgent() is false for these users, so nothing
-     * scopes them to a state; BlockIncompleteStateAgents keeps them out of the admin panel instead.
+     * scopes them to a state; canAccessPanel() keeps them out of the admin panel instead.
      * Users with a role in STATE_EXEMPT_ROLES are never limited to a state, so they're never incomplete.
      */
     public function isIncompleteStateAgent(): bool
@@ -201,7 +199,7 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Whether the user may enter the admin panel at all (CheckIfAdmin): at least one role or direct permission.
+     * Whether the user may enter the admin panel at all: at least one role or direct permission.
      * Removing a user's role (and any direct permissions) is how to suspend them without deleting the account.
      */
     public function hasAdminAccess(): bool
@@ -210,7 +208,7 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * Filament trial panel: the same rules as Backpack's CheckIfAdmin and BlockIncompleteStateAgents middleware.
+     * Admin access, minus State Agents with no valid state.
      * A State Agent with no valid state would otherwise go unscoped (ScopesToAgentState has nothing to scope to).
      */
     public function canAccessPanel(Panel $panel): bool
@@ -220,7 +218,7 @@ class User extends Authenticatable implements FilamentUser
 
     /**
      * True when this user is a Superadmin and no other user is. That role must always have someone in it:
-     * only Superadmins can edit other users (UserCrudController::restrictToOwnRecordUnlessSuper()).
+     * only Superadmins can edit other users (UserResource::recordAllows()).
      */
     public function isLastSuperadmin(): bool
     {

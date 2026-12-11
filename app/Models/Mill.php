@@ -9,7 +9,6 @@ use App\Helpers\Geo;
 use App\Jobs\GeocodeMill;
 use App\Models\Concerns\HasCoordinates;
 use App\Models\Scopes\ApprovedScope;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Carbon\Carbon;
 use Closure;
 use Database\Factories\MillFactory;
@@ -42,7 +41,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class Mill extends Model implements Sitemapable
 {
     use Concerns\AuditsChanges;
-    use CrudTrait;
     use HasCoordinates;
 
     /** @use HasFactory<MillFactory> */

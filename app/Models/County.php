@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasCoordinates;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\CountyFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,10 +16,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class County extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
-
     use HasCoordinates;
+
     /** @use HasFactory<CountyFactory> */
     use HasFactory;
 

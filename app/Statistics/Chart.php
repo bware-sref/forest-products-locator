@@ -9,7 +9,7 @@ use JsonSerializable;
  * A chart for the Statistics pages: what <x-stats.chart> renders with Chart.js, plus the same numbers as a table.
  *
  * Colors are roles, not hex: series-1..8 (categorical, in fixed order), other (gray, for "All others"),
- * seq-NNN (one blue ramp, light to dark). public/assets/js/admin/statistics.js resolves them from CSS variables,
+ * seq-NNN (one blue ramp, light to dark). resources/js/admin/statistics.js resolves them from CSS variables,
  * so light and dark mode each get their own validated steps.
  */
 final class Chart implements JsonSerializable

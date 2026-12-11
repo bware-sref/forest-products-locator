@@ -9,7 +9,7 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 
 /**
- * Logs permission changes, like RoleCrudController::update().
+ * Logs permission changes: syncing them fires no model events.
  */
 class EditRole extends EditRecord
 {

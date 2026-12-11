@@ -18,11 +18,6 @@ final class StatsAccess
 
     public function __construct(public readonly User $user) {}
 
-    public static function current(): self
-    {
-        return new self(backpack_user());
-    }
-
     public function isLockedToState(): bool
     {
         return $this->user->isStateAgent();

@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Scopes\OrderByName;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\MillTypeFactory;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -20,8 +19,6 @@ use Illuminate\Support\Str;
 class MillType extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
 
     /** @use HasFactory<MillTypeFactory> */
     use HasFactory;

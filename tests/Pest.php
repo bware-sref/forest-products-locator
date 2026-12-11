@@ -42,17 +42,6 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(function () {
-        /**
-         * Basset (Backpack's asset loader) registers its own "basset" disk at boot with
-         * 'url' => url('').'/storage', i.e. an absolute APP_URL. Pest's browser tests serve the app from
-         * their own server (127.0.0.1:<random port>), so admin pages pointed the test browser at the dev
-         * server instead: cross-origin, so Tabler's CSS/JS (tagged integrity + crossorigin="anonymous")
-         * were blocked by CORS, and every other admin asset only loaded if the dev server was up.
-         * A relative disk URL lets Basset emit same-origin paths that Pest's server serves from public/.
-         */
-        config(['filesystems.disks.basset.url' => '/storage']);
-    })
     ->in('Feature');
 
 /*
@@ -188,38 +177,8 @@ function freshMill(Mill $mill): ?Mill
 }
 
 /**
- * Admin panel helpers (tests/Feature/Admin).
- */
-/**
- * Log in a user on the backpack guard with the given permissions (all 'web' guard, like the real ones).
- * Not actingAs(): it also makes backpack the default guard, so Spatie checks the 'web' permissions against the
- * wrong guard (see UploadFieldContrastTest).
- */
-function loginAdminUser(array $permissions, ?UserRoles $role = null, ?int $stateId = null): User
-{
-    $user = User::factory()->create(['state_id' => $stateId]);
-
-    foreach ($permissions as $permission) {
-        $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
-    }
-
-    if ($role) {
-        $user->assignRole(Role::findOrCreate($role->value, 'web'));
-    }
-
-    backpack_auth()->setUser($user);
-
-    return $user;
-}
-
-function loginStateAgent(int $stateId, array $permissions): User
-{
-    return loginAdminUser($permissions, UserRoles::AGENT, $stateId);
-}
-
-/**
- * A user for the Filament trial panel, on the web guard (where the Spatie permissions live), so plain actingAs()
- * works: no backpack_auth() workaround. Not logged in: pass it to actingAs().
+ * A user for the admin panel, on the web guard (where the Spatie permissions live). Not logged in: pass it to
+ * actingAs().
  */
 function filamentUser(array $permissions = [], ?UserRoles $role = null, ?int $stateId = null): User
 {
@@ -239,16 +198,6 @@ function filamentUser(array $permissions = [], ?UserRoles $role = null, ?int $st
 function filamentStateAgent(int $stateId, array $permissions): User
 {
     return filamentUser($permissions, UserRoles::AGENT, $stateId);
-}
-
-/**
- * The rows Backpack's list view would show (its DataTables search endpoint).
- */
-function listRows($test, string $segment): array
-{
-    return $test->postJson("/admin/{$segment}/search", [], ['X-Requested-With' => 'XMLHttpRequest'])
-        ->assertOk()
-        ->json();
 }
 
 function namedState(string $name, string $abbreviation): State

@@ -14,8 +14,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 /**
- * Same columns as MillCrudController::setupListOperation(), plus status.
- * The State and Status filters replace the DIY "charcoal" widget (Backpack filters are a Pro feature).
+ * The mill list, with State and Status filters.
  */
 class MillsTable
 {

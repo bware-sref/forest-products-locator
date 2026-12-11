@@ -24,15 +24,15 @@ use Livewire\Livewire;
  * Filament Mill Types, Wood Species and Counties: permissions, the State Agent rules, and the delete guards.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel(Filament::getPanel('filament'));
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
     ServingFilament::dispatch();
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
 });
 
 describe('mill types and wood species', function () {
     test('the list needs .see or .edit', function (string $path, string $table) {
-        $this->actingAs(filamentUser(['mills.see']))->get("/filament/{$path}")->assertForbidden();
-        $this->actingAs(filamentUser(["{$table}.see"]))->get("/filament/{$path}")->assertOk();
+        $this->actingAs(filamentUser(['mills.see']))->get("/admin/{$path}")->assertForbidden();
+        $this->actingAs(filamentUser(["{$table}.see"]))->get("/admin/{$path}")->assertOk();
     })->with([
         'mill types' => ['mill-types', 'mill_types'],
         'wood species' => ['wood-species', 'wood_species'],
@@ -124,8 +124,8 @@ describe('mill types and wood species', function () {
 
 describe('counties', function () {
     test('the list needs counties.see or counties.edit', function () {
-        $this->actingAs(filamentUser(['mills.see']))->get('/filament/counties')->assertForbidden();
-        $this->actingAs(filamentUser(['counties.see']))->get('/filament/counties')->assertOk();
+        $this->actingAs(filamentUser(['mills.see']))->get('/admin/counties')->assertForbidden();
+        $this->actingAs(filamentUser(['counties.see']))->get('/admin/counties')->assertOk();
     });
 
     test('an editor can create and edit a county, including its state code', function () {
@@ -164,9 +164,9 @@ describe('counties', function () {
         $county = County::factory()->create(['state_id' => $this->georgia->id, 'name' => fake()->unique()->lastName()]);
         $this->actingAs(filamentUser(['counties.see']));
 
-        $this->get("/filament/counties/{$county->id}")->assertOk();
-        $this->get("/filament/counties/{$county->id}/edit")->assertForbidden();
-        $this->get('/filament/counties/create')->assertForbidden();
+        $this->get("/admin/counties/{$county->id}")->assertOk();
+        $this->get("/admin/counties/{$county->id}/edit")->assertForbidden();
+        $this->get('/admin/counties/create')->assertForbidden();
     });
 
     test('a State Agent with counties.edit only sees and saves their own state\'s counties', function () {
@@ -178,7 +178,7 @@ describe('counties', function () {
         Livewire::test(ListCounties::class)
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs]);
-        $this->get("/filament/counties/{$theirs->id}/edit")->assertNotFound();
+        $this->get("/admin/counties/{$theirs->id}/edit")->assertNotFound();
 
         // the state select is fixed to theirs; a new county lands in their state
         Livewire::test(CreateCounty::class)

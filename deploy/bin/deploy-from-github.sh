@@ -15,9 +15,6 @@ DEPLOYMENT_COMPLETE=0
 # empty means we haven't reached the migration step, so there's nothing to roll back
 PRE_MIGRATION_BATCH=""
 
-# set once basset:fresh has overwritten the shared Basset cache with this release's assets
-BASSET_REBUILT=0
-
 # rollback state: set as the deployment puts the site into maintenance mode and stops the queue worker,
 # and by the error handler once it has pointed 'current' back at the previous release
 MAINTENANCE_ENABLED=0
@@ -125,24 +122,6 @@ bring_site_up() {
 	fi
 }
 
-# rebuild the shared Basset cache from the previous release if this deployment already rebuilt it
-# Basset stores cached vendor files at paths relative to the release root, so without this the
-# previous release would keep serving the failed release's copies out of shared storage
-restore_basset_cache() {
-	if [[ "${BASSET_REBUILT:-0}" -eq "0" ]]; then
-		return 0
-	fi
-
-	if [[ -z "${PREVIOUS_RELEASE_PATH:-}" || ! -d "$PREVIOUS_RELEASE_PATH" ]]; then
-		echo "No previous release to rebuild the Basset cache from."
-		return 0
-	fi
-
-	# basset:fresh shells out to 'php artisan', which resolves against the working directory, hence the cd
-	echo "Rebuilding Backpack Basset cache for the previous release..."
-	(cd "$PREVIOUS_RELEASE_PATH" && /usr/bin/php artisan basset:fresh) || echo "Warning: failed to rebuild Basset cache. Run 'php artisan basset:fresh' from '${PREVIOUS_RELEASE_PATH}' manually." >&2
-}
-
 # crude error handler
 handle_error() {
 	echo "An error occurred on line ${1}: ${BASH_COMMAND} failed."
@@ -160,7 +139,6 @@ handle_error() {
 		echo "  ln -nfs ${PREVIOUS_RELEASE_PATH:-<previous release>} ${SITE_PATH:-<site path>}/current" >&2
 	fi
 
-	restore_basset_cache
 	restore_services
 
 	if ! rollback_migrations; then
@@ -340,7 +318,7 @@ echo "Dumping and rebuilding caches..."
 
 #
 # Everything above only touches the new release directory, so the live site keeps serving the previous release.
-# Everything from here to 'artisan up' changes shared state (database, Basset cache, 'current', running services),
+# Everything from here to 'artisan up' changes shared state (database, 'current', running services),
 # so it happens in maintenance mode. That keeps any code from running against a database that doesn't match it,
 # for the few seconds between migrating and switching releases (and while rolling back, if anything fails).
 #
@@ -384,14 +362,6 @@ echo "Current migration batch: ${PRE_MIGRATION_BATCH}"
 # run DB migrations
 echo "Running DB migrations..."
 /usr/bin/php artisan migrate --force
-
-# storage/ is a shared symlink across every release (see above), and Backpack's Basset
-# cache lives inside it -- without this, a new release's vendor/CSS changes would keep
-# getting served from whatever a previous release last compiled.
-echo "Rebuilding Backpack Basset cache..."
-/usr/bin/php artisan basset:fresh
-# the shared cache now holds this release's vendor assets; if we fail from here on, the previous release needs it rebuilt
-BASSET_REBUILT=1
 
 # update current symlink BEFORE starting the queue worker and restarting SSR:
 # Supervisor runs them from 'current', and a process resolves its working directory when it starts,

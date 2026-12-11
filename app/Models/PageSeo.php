@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\PageSeoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,6 @@ use Illuminate\Support\Facades\Storage;
 class PageSeo extends Model
 {
     use Concerns\AuditsChanges;
-    use CrudTrait;
 
     /** @use HasFactory<PageSeoFactory> */
     use HasFactory;

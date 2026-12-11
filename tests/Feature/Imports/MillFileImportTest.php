@@ -171,18 +171,18 @@ describe('importing', function () {
 
 describe('admin', function () {
     beforeEach(function () {
-        Filament::setCurrentPanel(Filament::getPanel('filament'));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
         ServingFilament::dispatch();
     });
 
     test('only mills.import sees the import action and the Imports screen', function () {
         $this->actingAs(filamentUser(['mills.edit']));
         Livewire::test(ListMills::class)->assertActionHidden(TestAction::make('importFile'));
-        $this->get('/filament/imports')->assertForbidden();
+        $this->get('/admin/imports')->assertForbidden();
 
         $this->actingAs(filamentUser(['mills.edit', 'mills.import']));
         Livewire::test(ListMills::class)->assertActionVisible(TestAction::make('importFile'));
-        $this->get('/filament/imports')->assertOk();
+        $this->get('/admin/imports')->assertOk();
     });
 
     test('uploading a file through the action queues the import, attributed to the user', function () {

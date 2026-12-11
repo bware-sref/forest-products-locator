@@ -1,26 +1,26 @@
 <?php
 
 /**
- * The Filament Statistics pages in a real browser: every chart draws, the county map draws, nothing errors, in both
+ * The Statistics pages in a real browser: every chart draws, the county map draws, nothing errors, in both
  * themes, and switching theme redraws the charts. Screenshots land in tests/Browser/Screenshots/.
- * Needs the network: Basset fetches Chart.js, Leaflet and the county boundaries from jsDelivr on first use.
+ * Uses the built assets (npm run build): resources/js/admin/statistics.js bundles Chart.js, Leaflet and the boundaries.
  */
 beforeEach(function () {
     $this->actingAs(seedStatisticsForBrowser());
 });
 
 $pages = [
-    'overview' => '/filament/statistics/overview',
-    'state' => '/filament/statistics/state?state=GA',
-    'submissions' => '/filament/statistics/submissions',
-    'activity' => '/filament/statistics/activity',
-    'similar' => '/filament/statistics/similar',
-    'compare' => '/filament/statistics/compare',
+    'overview' => '/admin/statistics/overview',
+    'state' => '/admin/statistics/state?state=GA',
+    'submissions' => '/admin/statistics/submissions',
+    'activity' => '/admin/statistics/activity',
+    'similar' => '/admin/statistics/similar',
+    'compare' => '/admin/statistics/compare',
 ];
 
 foreach (['light', 'dark'] as $theme) {
     foreach ($pages as $name => $path) {
-        test("the Filament {$name} statistics page draws its charts in {$theme} mode", function () use ($theme, $name, $path) {
+        test("the {$name} statistics page draws its charts in {$theme} mode", function () use ($theme, $name, $path) {
             $page = visit($path);
             $page->script("document.documentElement.classList.toggle('dark', ".($theme === 'dark' ? 'true' : 'false').')');
             $page->wait(2);
@@ -51,6 +51,6 @@ foreach (['light', 'dark'] as $theme) {
                 ->toBe($theme === 'dark' ? '#18181b' : '#ffffff');
 
             $page->screenshot(fullPage: true, filename: date('Y-m-d__')."filament-statistics-{$name}-{$theme}");
-        })->group('browser', 'statistics', 'network');
+        })->group('browser', 'statistics');
     }
 }

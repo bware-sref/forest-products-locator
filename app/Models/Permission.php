@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
-use Backpack\PermissionManager\app\Models\Permission as BackpackPermission;
+use Spatie\Permission\Models\Permission as SpatiePermission;
 
 /**
- * Backpack's Permission (Spatie's, plus CrudTrait), plus the activity log (config/permission.php points here).
+ * Spatie's Permission, plus the activity log (config/permission.php points here).
  */
-class Permission extends BackpackPermission
+class Permission extends SpatiePermission
 {
     use Concerns\AuditsChanges;
+
+    protected $fillable = ['name', 'guard_name', 'updated_at', 'created_at'];
 }

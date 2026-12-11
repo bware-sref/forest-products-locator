@@ -50,8 +50,7 @@ class UserResource extends Resource
 
     /**
      * Only Superadmins may edit or delete other users; everyone else (even with users.edit) only themselves.
-     * Same rule as UserCrudController::restrictToOwnRecordUnlessSuper().
-     * The last Superadmin can't be deleted (UserCrudController::destroy(), KeepsLastSuperadmin).
+     * The last Superadmin can't be deleted (KeepsLastSuperadmin).
      */
     protected static function recordAllows(string $action, Model $record): bool
     {

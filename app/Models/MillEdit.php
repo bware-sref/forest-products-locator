@@ -6,7 +6,6 @@ use App\Enums\PublicationStatus;
 use App\Models\Scopes\ApprovedScope;
 use App\Support\ActivitySource;
 use App\Support\RelationChanges;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\MillEditFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,8 +21,6 @@ use Illuminate\Support\Str;
  */
 class MillEdit extends Model
 {
-    use CrudTrait;
-
     /** @use HasFactory<MillEditFactory> */
     use HasFactory;
 

@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 test('a contact added from the Contacts tab saves, and so does the page form', function () {
-    $page = visit("/filament/states/{$this->georgia->id}/edit?tab=contacts::data::tab")
+    $page = visit("/admin/states/{$this->georgia->id}/edit?tab=contacts::data::tab")
         ->assertSee('Contacts headline')
         ->fill('[id="form.statePage.contacts_headline"]', 'Talk to us')
         ->click('button[wire\\:click*="mountAction(\'create\'"]')

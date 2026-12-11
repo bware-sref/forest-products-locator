@@ -14,7 +14,7 @@
 ## How a deployment goes
 1. Build the new release in `releases/<timestamp>` while the live site keeps serving the current release: clone, symlink the shared `.env` and `storage`, composer, `storage:link`, npm install and `build:ssr`, `optimize`.
 2. Put the site in maintenance mode (`artisan down`). `storage` is shared, so this takes down the live release too. Wait `REQUEST_DRAIN_SECONDS` for in-progress requests to finish, then stop the queue worker (Supervisor lets it finish its current job first).
-3. Run migrations, rebuild the Backpack Basset cache, and point the `current` symlink at the new release.
+3. Run migrations and point the `current` symlink at the new release.
 4. Start the queue worker and restart SSR on the new release, wait for SSR to come back, then `artisan up`.
 5. Clean up failed releases and old releases beyond `RELEASES_TO_KEEP`.
 
@@ -23,7 +23,6 @@ The site returns 503s for the few seconds covered by steps 2–4, so no code eve
 ## If a deployment fails
 The script undoes whatever it had done so far:
 - points `current` back at the previous release
-- rebuilds the Basset cache from the previous release
 - gets the queue worker and SSR running on the previous release again
 - rolls back any migrations the deployment applied (`migrate:rollback --batch=<n>`, using the failed release's `down()` methods)
 - takes the site out of maintenance mode and deletes the failed release
