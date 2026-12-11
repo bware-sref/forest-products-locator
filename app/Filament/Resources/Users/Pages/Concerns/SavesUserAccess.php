@@ -7,10 +7,10 @@ use App\Filament\Resources\Users\Schemas\UserForm;
 use App\Models\User;
 
 /**
- * What UserCrudController::store()/update() + cleanUpRequest() do, for the Filament create and edit pages.
+ * Role and state handling for the user create and edit pages.
  *
  * The Role & Access section is hidden from users without roles.edit and permissions.edit, and hidden fields
- * aren't in the form data: then role and state are left alone (Backpack: "only when roles were posted").
+ * aren't in the form data: then role and state are left alone.
  */
 trait SavesUserAccess
 {

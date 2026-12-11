@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasCoordinates;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\StateFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,10 +20,8 @@ use Illuminate\Support\Facades\DB;
 class State extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
-
     use HasCoordinates;
+
     /** @use HasFactory<StateFactory> */
     use HasFactory;
 

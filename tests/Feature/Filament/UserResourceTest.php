@@ -18,16 +18,14 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 /**
- * Filament trial panel: users, roles and permissions, held to the same rules as Backpack's
- * UserCrudController / ValidatesUserRoles / KeepsLastSuperadmin / BlockIncompleteStateAgents
- * (UserRoleRulesTest covers the Backpack side).
+ * Users, roles and permissions: ValidatesUserRoles, KeepsLastSuperadmin and who may enter the panel.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel('filament');
+    Filament::setCurrentPanel('admin');
     ServingFilament::dispatch();
 
     $this->state = namedState('Georgia', 'GA');
-    // the State field only offers states with approved mills (State::has('mills') applies ApprovedScope), like Backpack's
+    // the State field only offers states with approved mills (State::has('mills') applies ApprovedScope)
     makePendingMill(['state_id' => $this->state->id, 'status' => PublicationStatus::Approved]);
     $this->superRole = Role::findOrCreate(UserRoles::SUPER->value, 'web');
     $this->adminRole = Role::findOrCreate(UserRoles::ADMIN->value, 'web');
@@ -58,19 +56,19 @@ describe('getting into the panel', function () {
     it('keeps out a State Agent with no state, instead of letting them in unscoped', function () {
         $this->actingAs(filamentUser(['mills.see'], UserRoles::AGENT));
 
-        $this->get('/filament')->assertForbidden();
+        $this->get('/admin')->assertForbidden();
     });
 
     it('keeps out a State Agent whose state no longer exists', function () {
         $this->actingAs(filamentUser(['mills.see'], UserRoles::AGENT, 999999));
 
-        $this->get('/filament')->assertForbidden();
+        $this->get('/admin')->assertForbidden();
     });
 
     it('lets in a State Agent with a state', function () {
         $this->actingAs(filamentStateAgent($this->state->id, ['mills.see']));
 
-        $this->get('/filament')->assertOk();
+        $this->get('/admin')->assertOk();
     });
 });
 
@@ -80,21 +78,21 @@ describe('who can edit and delete whom', function () {
         $other = filamentUser(['mills.see'], UserRoles::EDITOR);
         $this->actingAs($editor);
 
-        $this->get("/filament/users/{$editor->id}/edit")->assertOk();
-        $this->get("/filament/users/{$other->id}/edit")->assertForbidden();
+        $this->get("/admin/users/{$editor->id}/edit")->assertOk();
+        $this->get("/admin/users/{$other->id}/edit")->assertForbidden();
     });
 
     it('lets a Superadmin edit anyone', function () {
         $other = filamentUser(['mills.see'], UserRoles::EDITOR);
         $this->actingAs(filamentSuper());
 
-        $this->get("/filament/users/{$other->id}/edit")->assertOk();
+        $this->get("/admin/users/{$other->id}/edit")->assertOk();
     });
 
     it('hides users from someone without users permissions', function () {
         $this->actingAs(filamentUser(['mills.see']));
 
-        $this->get('/filament/users')->assertForbidden();
+        $this->get('/admin/users')->assertForbidden();
     });
 
     it('can\'t delete the last Superadmin, but can once there\'s another', function () {
@@ -298,7 +296,7 @@ describe('roles and permissions', function () {
             ->and(Activity::query()->where('subject_id', $role->id)->where('description', 'like', 'updated permissions%')->exists())->toBeTrue();
     });
 
-    it('changes a role\'s permissions, which Backpack and Filament both see at once', function () {
+    it('changes a role\'s permissions, which its members get at once', function () {
         $see = Permission::findOrCreate('faqs.see', 'web');
         $member = filamentUser([], UserRoles::EDITOR);
         $this->actingAs(filamentSuper());
@@ -323,7 +321,7 @@ describe('roles and permissions', function () {
     it('hides roles and permissions from users without those permissions', function () {
         $this->actingAs(filamentUser(['users.edit']));
 
-        $this->get('/filament/roles')->assertForbidden();
-        $this->get('/filament/permissions')->assertForbidden();
+        $this->get('/admin/roles')->assertForbidden();
+        $this->get('/admin/permissions')->assertForbidden();
     });
 });

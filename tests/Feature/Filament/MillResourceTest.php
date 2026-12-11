@@ -16,11 +16,10 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
 /**
- * Filament trial panel: the Mill resource, matching MillCrudController's behavior
- * (MillCrudStatusTest, MillCrudGeocodeTest, StateAgentAccessTest, ActivityLogTest cover the Backpack side).
+ * The Mill resource.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel('filament');
+    Filament::setCurrentPanel('admin');
     // what DispatchServingFilamentEvent does on real panel requests (Livewire::test() skips panel middleware)
     ServingFilament::dispatch();
     Bus::fake([GeocodeMill::class]);
@@ -75,9 +74,9 @@ describe('permissions', function () {
         $mill = millIn($this->georgia->id, 'Viewable Mill');
         $this->actingAs(filamentUser(['mills.see']));
 
-        $this->get("/filament/mills/{$mill->id}")->assertOk()->assertSee('Viewable Mill');
-        $this->get('/filament/mills/create')->assertForbidden();
-        $this->get("/filament/mills/{$mill->id}/edit")->assertForbidden();
+        $this->get("/admin/mills/{$mill->id}")->assertOk()->assertSee('Viewable Mill');
+        $this->get('/admin/mills/create')->assertForbidden();
+        $this->get("/admin/mills/{$mill->id}/edit")->assertForbidden();
     });
 
     it('gives mills.see no bulk delete', function () {
@@ -90,7 +89,7 @@ describe('permissions', function () {
     it('hides mills from users without mills permissions', function () {
         $this->actingAs(filamentUser(['faqs.edit']));
 
-        $this->get('/filament/mills')->assertForbidden();
+        $this->get('/admin/mills')->assertForbidden();
     });
 });
 
@@ -234,8 +233,8 @@ describe('state agents', function () {
     });
 
     it('404s on another state\'s mill', function () {
-        $this->get("/filament/mills/{$this->theirs->id}")->assertNotFound();
-        $this->get("/filament/mills/{$this->theirs->id}/edit")->assertNotFound();
+        $this->get("/admin/mills/{$this->theirs->id}")->assertNotFound();
+        $this->get("/admin/mills/{$this->theirs->id}/edit")->assertNotFound();
     });
 
     it('creates mills in the agent\'s state', function () {

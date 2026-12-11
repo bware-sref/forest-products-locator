@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\StatePageFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class StatePage extends Model
 {
     use Concerns\AuditsChanges;
-    use CrudTrait;
 
     /** @use HasFactory<StatePageFactory> */
     use HasFactory;

@@ -5,11 +5,11 @@ namespace App\Filament\Concerns;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Filament counterpart of App\Traits\SetsUpForStateAgents for resources whose model has a state_id:
+ * For resources whose model has a state_id:
  * a State Agent only ever sees, opens or saves records in their own state.
  *
- * getEloquentQuery() also resolves {record} on view/edit pages, so another state's record 404s,
- * the same as in Backpack. Pages call enforceAgentState() on their form data before saving.
+ * getEloquentQuery() also resolves {record} on view/edit pages, so another state's record 404s.
+ * Pages call enforceAgentState() on their form data before saving.
  */
 trait ScopesToAgentState
 {

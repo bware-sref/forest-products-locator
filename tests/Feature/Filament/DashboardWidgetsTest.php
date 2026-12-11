@@ -17,7 +17,7 @@ use Livewire\Livewire;
  * (whoever can see Imports).
  */
 beforeEach(function () {
-    Filament::setCurrentPanel('filament');
+    Filament::setCurrentPanel('admin');
     ServingFilament::dispatch();
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
     $this->alabama = State::factory()->create(['name' => 'Alabama', 'abbreviation' => 'AL']);
@@ -84,7 +84,7 @@ describe('pending mill edits', function () {
 
     test('the dashboard shows it', function () {
         $this->actingAs(filamentUser([], UserRoles::ADMIN))
-            ->get('/filament')
+            ->get('/admin')
             ->assertOk()
             ->assertSeeLivewire(PendingMillEdits::class);
     });

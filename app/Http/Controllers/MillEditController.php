@@ -12,6 +12,7 @@ use App\Models\Mill;
 use App\Models\MillEdit;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -195,7 +196,7 @@ class MillEditController extends Controller
             'isNewMill' => $millEdit->isNewMill(),
             // only a published mill has a public page
             'millUrl' => $mill?->status === PublicationStatus::Approved ? route('mills.show', $mill) : null,
-            'dashboardUrl' => self::isAdmin() ? url('/filament') : null,
+            'dashboardUrl' => self::isAdmin() ? Filament::getDefaultPanel()->getUrl() : null,
         ]);
     }
 
@@ -219,11 +220,11 @@ class MillEditController extends Controller
     }
 
     /**
-     * Logged in to either admin panel (Filament's web guard, or Backpack's own while both exist).
+     * Logged in to the admin panel.
      */
     protected static function isAdmin(): bool
     {
-        $user = auth('web')->user() ?? backpack_auth()->user();
+        $user = auth()->user();
 
         return $user instanceof User && $user->hasAdminAccess();
     }

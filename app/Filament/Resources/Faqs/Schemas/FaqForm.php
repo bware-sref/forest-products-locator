@@ -33,7 +33,6 @@ class FaqForm
                     ->helperText('Specify a date to publish in the future; leave blank to publish immediately.')
                     ->live(),
 
-                // Replaces public/assets/js/admin/forms/faqs.js
                 DateTimePicker::make('unpublished_at')
                     ->label('Unpublish At')
                     ->helperText('Specify a date to unpublish in the future; leave blank to remain published indefinitely.')

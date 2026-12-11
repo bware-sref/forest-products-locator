@@ -3,7 +3,6 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\UploadedFileName;
-use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -19,14 +18,12 @@ use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Spatie\Activitylog\CauserResolver;
 
 class FilamentPanelProvider extends PanelProvider
 {
@@ -34,8 +31,8 @@ class FilamentPanelProvider extends PanelProvider
      * The brand green, shade by shade. Color::hex('#475044') can't be used: the color is so muted (OKLCH chroma 0.023)
      * that Filament's generator made a pure gray palette, and white on its dark-mode buttons was 3.9:1.
      *
-     * Anchored on the Backpack tokens (resources/css/fpn-backpack-color-palette.css): 600 is --fpn-nature-deep, which
-     * Filament puts behind white text on buttons and uses for links in light mode; 400 is --fpn-sage, dark mode's links
+     * Anchored on the brand colors (the old Backpack theme's tokens): 600 is "nature deep" #475044, which
+     * Filament puts behind white text on buttons and uses for links in light mode; 400 is "sage" #b5c2ad, dark mode's links
      * and text. The rest share their hue (OKLCH 137.86). Contrast, white text on 600 / 500: 8.40 / 5.94;
      * 600 on white: 8.40; 400 on the dark cards (gray-900) 9.52.
      */
@@ -73,34 +70,19 @@ class FilamentPanelProvider extends PanelProvider
         // uploads keep a readable name, like Backpack's ("georgia-share-a7Kq.png"), instead of a 40-character hash
         FileUpload::configureUsing(fn (FileUpload $upload) => $upload
             ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => UploadedFileName::for($file)));
-
-        /**
-         * config('activitylog.default_auth_driver') is 'backpack', so on Filament requests (web guard) activity would
-         * be logged with no causer. Only while Filament is serving: resolve the default causer from the web guard.
-         * resolveUsing() rather than setCauser() so an explicit causedBy($someone) still wins.
-         */
-        Filament::serving(function (): void {
-            app(CauserResolver::class)->resolveUsing(fn (Model|int|string|null $subject): ?Model => match (true) {
-                $subject instanceof Model => $subject,
-                $subject === null => auth()->user(),
-                default => auth()->getProvider()->retrieveById($subject),
-            });
-        });
     }
 
     public function panel(Panel $panel): Panel
     {
         /**
-         * Trial panel running alongside Backpack (/admin) on branch spike/filament.
-         * Uses the `web` guard, which is where all Spatie roles/permissions live,
-         * so $user->can() works here without Backpack's backpack_user() workaround.
-         * Logging into Backpack does not log you in here (separate guards).
+         * The admin panel. Uses the `web` guard, which is where all Spatie roles/permissions live.
          */
         return $panel
-            ->id('filament')
-            ->path('filament')
+            ->default()
+            ->id('admin')
+            ->path('admin')
             ->login()
-            ->brandName('FPN Admin (Filament trial)')
+            ->brandName('FPN Admin')
             ->colors([
                 'primary' => self::PRIMARY,
             ])

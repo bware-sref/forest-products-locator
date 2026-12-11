@@ -10,7 +10,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * The last Superadmin can't lose that role, or nobody could edit other users
- * (UserCrudController::restrictToOwnRecordUnlessSuper()). Give someone else the role first.
+ * (UserResource::recordAllows()). Give someone else the role first.
  */
 class KeepsLastSuperadmin implements ValidationRule
 {

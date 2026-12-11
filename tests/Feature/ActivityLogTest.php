@@ -1,7 +1,6 @@
 <?php
 
 use App\Enums\PublicationStatus;
-use App\Enums\UserRoles;
 use App\Jobs\FinalizeMillImport;
 use App\Models\Faq;
 use App\Models\Mill;
@@ -15,8 +14,8 @@ use App\Models\User;
 use App\Models\WoodSpecies;
 use App\Support\ActivitySource;
 use App\Support\RelationChanges;
+use Filament\Facades\Filament;
 use Spatie\Activitylog\Models\Activity;
-use Spatie\Permission\Models\Role;
 
 /**
  * The activity log: who changed what, from what, to what, and where the change came from (ActivitySource, the
@@ -31,7 +30,9 @@ describe('what gets logged', function () {
     test('an admin\'s edit records only the changed fields, before and after, and who made it', function () {
         // fresh(): as an admin edit would, start from the stored row (with its column defaults)
         $mill = Mill::factory()->create(['mill_name' => 'Old Name'])->fresh();
-        $admin = loginAdminUser(['mills.edit']);
+        $admin = filamentUser(['mills.edit']);
+        $this->actingAs($admin);
+        Filament::setServingStatus(); // as on any admin panel request
 
         $mill->update(['mill_name' => 'New Name']);
 
@@ -125,7 +126,8 @@ describe('where a change came from', function () {
     test('approving a public submission is logged as one, with the submission\'s id', function () {
         $mill = Mill::factory()->create(['mill_name' => 'Before']);
         $edit = MillEdit::factory()->for($mill)->withChanges(['mill_name' => 'After'])->create();
-        $admin = loginAdminUser(['mills.approve']);
+        $admin = filamentUser(['mills.approve']);
+        $this->actingAs($admin);
 
         $edit->approve();
 
@@ -220,60 +222,5 @@ describe('many-to-many changes', function () {
         RelationChanges::log($mill, RelationChanges::snapshot($mill, ['millTypes']));
 
         expect(Activity::count())->toBe($before);
-    });
-
-    test('changing a user\'s role in the admin panel is logged', function () {
-        // a Superadmin (anyone else can only edit their own account), who can edit roles and permissions (or the form
-        // leaves the roles field out)
-        loginAdminUser(['users.edit', 'roles.edit', 'permissions.edit'], UserRoles::SUPER);
-        $person = User::factory()->create();
-        $person->assignRole(Role::findOrCreate(UserRoles::EDITOR->value, 'web'));
-        $admin = Role::findOrCreate(UserRoles::ADMIN->value, 'web');
-
-        $this->put("/admin/user/{$person->id}", [
-            'id' => $person->id,
-            'name' => $person->name,
-            'email' => $person->email,
-            'password' => '',
-            'password_confirmation' => '',
-            'roles' => [$admin->id],
-            'permissions' => [],
-            'agent_role_name' => UserRoles::AGENT->value,
-            'is_agent' => 'false',
-        ])->assertSessionHasNoErrors();
-
-        $activity = Activity::query()->where('description', 'updated roles')->latest('id')->first();
-        expect($activity)->not->toBeNull()
-            ->subject_id->toBe($person->id)
-            ->log_name->toBe(ActivitySource::ADMIN)
-            ->and($activity->properties['old'])->toBe(['roles' => UserRoles::EDITOR->value])
-            ->and($activity->properties['attributes'])->toBe(['roles' => UserRoles::ADMIN->value]);
-    });
-});
-
-describe('the activity log screen', function () {
-    test('needs activity_log.see', function () {
-        loginAdminUser(['mills.edit'], UserRoles::ADMIN);
-
-        $this->get('/admin/activity-log')->assertForbidden();
-    });
-
-    test('so do its filter lookups', function () {
-        loginAdminUser(['mills.edit'], UserRoles::ADMIN);
-
-        $this->getJson('/admin/activity-log/causer')->assertForbidden();
-    });
-
-    test('opens for someone with it', function () {
-        loginAdminUser(['activity_log.see'], UserRoles::SUPER);
-
-        $this->get('/admin/activity-log')->assertOk();
-    });
-
-    test('lists entries', function () {
-        Mill::factory()->create(['mill_name' => 'Listed Mill']);
-        loginAdminUser(['activity_log.see'], UserRoles::SUPER);
-
-        expect(listRows($this, 'activity-log')['recordsTotal'])->toBeGreaterThan(0);
     });
 });

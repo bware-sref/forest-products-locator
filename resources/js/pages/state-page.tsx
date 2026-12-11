@@ -36,7 +36,7 @@ import {
 } from "@/components/safe-html";
 
 
-/** Backpack's upload field stores a path relative to the public disk. */
+/** Uploads are stored as a path relative to the public disk. */
 function storageUrl(path?: string | null): string | undefined {
     if (!path) return undefined;
     return path.startsWith('http') || path.startsWith('/') ? path : `/storage/${path}`;

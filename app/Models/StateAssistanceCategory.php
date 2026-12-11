@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\StateAssistanceCategoryFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,8 +15,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class StateAssistanceCategory extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
 
     /** @use HasFactory<StateAssistanceCategoryFactory> */
     use HasFactory;

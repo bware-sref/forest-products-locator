@@ -2,66 +2,77 @@
 
 namespace App\Statistics;
 
+use App\Filament\Clusters\Statistics\Pages\Activity;
+use App\Filament\Clusters\Statistics\Pages\ByState;
+use App\Filament\Clusters\Statistics\Pages\CompareStates;
+use App\Filament\Clusters\Statistics\Pages\Overview;
+use App\Filament\Clusters\Statistics\Pages\SimilarNames;
+use App\Filament\Clusters\Statistics\Pages\Submissions;
+use App\Filament\Resources\ActivityLogs\ActivityLogResource;
+use App\Filament\Resources\Mills\MillResource;
+use App\Filament\Resources\MillTypes\MillTypeResource;
+use App\Filament\Resources\States\StateResource;
+use App\Filament\Resources\WoodSpecies\WoodSpeciesResource;
 use App\Models\State;
 
 /**
- * Where the Statistics pages link to. These defaults are the Backpack admin's URLs.
- * The Filament panel extends this class and points the links it has its own pages for at those pages.
+ * Where the Statistics pages link to: the admin panel's pages for each thing.
  */
 class StatsLinks
 {
-    /**
-     * A Statistics page: index, state, submissions, activity, similar or compare. With a state, for that state.
-     */
+    private const array PAGES = [
+        'index' => Overview::class,
+        'state' => ByState::class,
+        'submissions' => Submissions::class,
+        'activity' => Activity::class,
+        'similar' => SimilarNames::class,
+        'compare' => CompareStates::class,
+    ];
+
     public function page(string $page, ?State $state = null): string
     {
-        if ($page === 'state' && $state) {
-            return backpack_url('statistics/state/'.$state->abbreviation);
-        }
-
-        $url = backpack_url($page === 'index' ? 'statistics' : "statistics/{$page}");
-
-        return $state ? $url.'?state='.$state->abbreviation : $url;
+        return self::PAGES[$page]::getUrl($state ? ['state' => $state->abbreviation] : []);
     }
 
     public function millList(State $state): string
     {
-        return backpack_url('mill').'?'.http_build_query(['state_id' => $state->id]);
-    }
-
-    public function millEdit(int $id): string
-    {
-        return backpack_url("mill/{$id}/edit");
+        return MillResource::getUrl('index', ['filters' => ['state_id' => ['value' => $state->id]]]);
     }
 
     /**
-     * Where to edit a mill type. $name is for panels that can only find one by searching for it.
+     * Mill types are edited in a modal on their list, which has no per-record URL: search the list for the name.
      */
     public function millTypeEdit(int $id, string $name): string
     {
-        return backpack_url("mill-type/{$id}/edit");
+        return MillTypeResource::getUrl('index', ['search' => $name]);
     }
 
     public function woodSpeciesEdit(int $id, string $name): string
     {
-        return backpack_url("wood-species/{$id}/edit");
+        return WoodSpeciesResource::getUrl('index', ['search' => $name]);
     }
 
     public function activityLog(): string
     {
-        return backpack_url('activity-log');
+        return ActivityLogResource::getUrl('index');
     }
 
     public function activityEntry(int $id): string
     {
-        return backpack_url("activity-log/{$id}/show");
+        return ActivityLogResource::getUrl('view', ['record' => $id]);
+    }
+
+    public function millEdit(int $id): string
+    {
+        return MillResource::getUrl('edit', ['record' => $id]);
     }
 
     /**
-     * Where to edit a state's page, or null when the user can't. Backpack's view decides that itself ($canSeeStateHub).
+     * The state's edit screen, Only for someone who may open it: a State
+     * Agent, say, for their own state only.
      */
     public function stateHub(State $state): ?string
     {
-        return route('admin.page.state-hub.show', ['state' => $state]);
+        return StateResource::canEdit($state) ? StateResource::getUrl('edit', ['record' => $state]) : null;
     }
 }

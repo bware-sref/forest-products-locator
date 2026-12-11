@@ -7,8 +7,8 @@ use App\Models\MillType;
 use App\Models\State;
 
 /**
- * Filament Statistics pages: who can open what, and that every page renders.
- * The numbers themselves come from App\Statistics\StatisticsPages and are tested in tests/Feature/Admin/StatisticsTest.php.
+ * Statistics pages: who can open what, and that every page renders.
+ * The numbers themselves come from App\Statistics\StatisticsPages and are tested in tests/Feature/Statistics/StatisticsTest.php.
  */
 beforeEach(function () {
     $this->georgia = State::factory()->create(['name' => 'Georgia', 'abbreviation' => 'GA']);
@@ -17,7 +17,7 @@ beforeEach(function () {
 
 test('every page needs statistics.see', function (string $path) {
     $this->actingAs(filamentUser(['mills.see']))
-        ->get("/filament/statistics/{$path}")
+        ->get("/admin/statistics/{$path}")
         ->assertForbidden();
 })->with(['overview', 'state', 'submissions', 'activity', 'similar', 'compare']);
 
@@ -29,7 +29,7 @@ test('every page renders with data', function (string $path) {
     $this->actingAs(filamentUser(['statistics.see', 'statistics.compare_states', 'mills.edit', 'activity_log.see']));
     $mills[1]->update(['mill_name' => 'Renamed']);
 
-    $this->get("/filament/statistics/{$path}")
+    $this->get("/admin/statistics/{$path}")
         ->assertOk()
         ->assertSee('data-stats-chart', false)
         ->assertSee('statistics.js', false);
@@ -45,19 +45,19 @@ test('every page renders with data', function (string $path) {
 
 test('every page renders with no data at all', function (string $path) {
     $this->actingAs(filamentUser(['statistics.see', 'statistics.compare_states']))
-        ->get("/filament/statistics/{$path}")
+        ->get("/admin/statistics/{$path}")
         ->assertOk();
 })->with(['overview', 'submissions', 'activity', 'similar', 'compare']);
 
 test('the cluster opens on the Overview', function () {
     $this->actingAs(filamentUser(['statistics.see']))
-        ->get('/filament/statistics')
-        ->assertRedirect('/filament/statistics/overview');
+        ->get('/admin/statistics')
+        ->assertRedirect('/admin/statistics/overview');
 });
 
 test('By State with no states that have mills is a 404', function () {
     $this->actingAs(filamentUser(['statistics.see']))
-        ->get('/filament/statistics/state')
+        ->get('/admin/statistics/state')
         ->assertNotFound();
 });
 
@@ -65,7 +65,7 @@ test('By State is titled with the state and has its county map', function () {
     Mill::factory()->for($this->georgia)->create(['mill_name' => 'Peach Lumber']);
 
     $this->actingAs(filamentUser(['statistics.see']))
-        ->get('/filament/statistics/state?state=GA')
+        ->get('/admin/statistics/state?state=GA')
         ->assertOk()
         ->assertSee('<h1', false)
         ->assertSee('Georgia')
@@ -76,8 +76,8 @@ test('Compare States needs statistics.compare_states, and its tab only shows wit
     Mill::factory()->for($this->georgia)->create();
     $this->actingAs(filamentUser(['statistics.see']));
 
-    $this->get('/filament/statistics/compare')->assertForbidden();
-    $this->get('/filament/statistics/overview')->assertOk()->assertDontSee('Compare States');
+    $this->get('/admin/statistics/compare')->assertForbidden();
+    $this->get('/admin/statistics/overview')->assertOk()->assertDontSee('Compare States');
 });
 
 test('a State Agent sees their own state by default and can\'t open another', function () {
@@ -85,8 +85,8 @@ test('a State Agent sees their own state by default and can\'t open another', fu
     Mill::factory()->for($this->alabama)->create(['mill_name' => 'Yellowhammer Timber']);
     $this->actingAs(filamentStateAgent($this->georgia->id, ['statistics.see']));
 
-    $this->get('/filament/statistics/state')->assertOk()->assertSee('Peach Lumber');
-    $this->get('/filament/statistics/state?state=AL')->assertForbidden();
+    $this->get('/admin/statistics/state')->assertOk()->assertSee('Peach Lumber');
+    $this->get('/admin/statistics/state?state=AL')->assertForbidden();
 });
 
 test('a State Agent only gets a link to their own state on the Overview', function () {
@@ -94,40 +94,39 @@ test('a State Agent only gets a link to their own state on the Overview', functi
     Mill::factory()->for($this->alabama)->create();
     $this->actingAs(filamentStateAgent($this->georgia->id, ['statistics.see']));
 
-    $this->get('/filament/statistics/overview')
+    $this->get('/admin/statistics/overview')
         ->assertOk()
-        ->assertSee('/filament/statistics/state?state=GA', false)
-        ->assertDontSee('/filament/statistics/state?state=AL', false);
+        ->assertSee('/admin/statistics/state?state=GA', false)
+        ->assertDontSee('/admin/statistics/state?state=AL', false);
 });
 
-test('links stay in the panel where it has a page, and go to Backpack where it doesn\'t', function () {
+test('links go to the panel\'s pages for each thing', function () {
     $mill = Mill::factory()->for($this->georgia)->create();
     $this->actingAs(filamentUser(['statistics.see', 'mills.edit', 'activity_log.see']));
 
-    $this->get('/filament/statistics/state?state=GA')
+    $this->get('/admin/statistics/state?state=GA')
         ->assertOk()
-        ->assertSee("/filament/mills/{$mill->id}/edit", false)
-        ->assertSee('/filament/mills?filters', false)
-        ->assertSee('/filament/statistics/submissions?state=GA', false)
-        ->assertDontSee("/admin/mill/{$mill->id}/edit", false);
+        ->assertSee("/admin/mills/{$mill->id}/edit", false)
+        ->assertSee('/admin/mills?filters', false)
+        ->assertSee('/admin/statistics/submissions?state=GA', false);
 
-    $this->get('/filament/statistics/activity')->assertOk()->assertSee('/filament/activity-log', false);
+    $this->get('/admin/statistics/activity')->assertOk()->assertSee('/admin/activity-log', false);
 });
 
-test('Similar Names links names to their Filament list only with edit permission', function () {
+test('Similar Names links names to their list only with edit permission', function () {
     $type = MillType::factory()->create(['name' => 'Pulp & Paper']);
     MillType::factory()->create(['name' => 'Pulp Paper']);
 
     $this->actingAs(filamentUser(['statistics.see']))
-        ->get('/filament/statistics/similar')
+        ->get('/admin/statistics/similar')
         ->assertOk()
         ->assertSee('Pulp &amp; Paper, Pulp Paper', false)
-        ->assertDontSee('/filament/mill-types?search=', false);
+        ->assertDontSee('/admin/mill-types?search=', false);
 
     $this->actingAs(filamentUser(['statistics.see', 'mill_types.edit']))
-        ->get('/filament/statistics/similar')
+        ->get('/admin/statistics/similar')
         ->assertOk()
-        ->assertSee('/filament/mill-types?search=Pulp%20%26%20Paper', false);
+        ->assertSee('/admin/mill-types?search=Pulp%20%26%20Paper', false);
 });
 
 describe('the state page link on By State', function () {
@@ -135,23 +134,22 @@ describe('the state page link on By State', function () {
         Mill::factory()->for($this->georgia)->create();
     });
 
-    test('it opens the state\'s edit screen in Filament', function () {
+    test('it opens the state\'s edit screen', function () {
         $this->actingAs(filamentUser(['statistics.see', 'states.edit']))
-            ->get('/filament/statistics/state?state=GA')
+            ->get('/admin/statistics/state?state=GA')
             ->assertOk()
-            ->assertSee("/filament/states/{$this->georgia->id}/edit", false)
-            ->assertDontSee('/admin/state-hub', false);
+            ->assertSee("/admin/states/{$this->georgia->id}/edit", false);
     });
 
     test('a State Agent who edits their state\'s page gets it', function () {
         $this->actingAs(filamentStateAgent($this->georgia->id, ['statistics.see', 'state_pages.edit']))
-            ->get('/filament/statistics/state?state=GA')
-            ->assertSee("/filament/states/{$this->georgia->id}/edit", false);
+            ->get('/admin/statistics/state?state=GA')
+            ->assertSee("/admin/states/{$this->georgia->id}/edit", false);
     });
 
     test('someone who can\'t edit the state doesn\'t', function () {
         $this->actingAs(filamentUser(['statistics.see', 'state_pages.see']))
-            ->get('/filament/statistics/state?state=GA')
+            ->get('/admin/statistics/state?state=GA')
             ->assertOk()
             ->assertDontSee('Edit the state page');
     });

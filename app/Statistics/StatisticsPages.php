@@ -2,7 +2,6 @@
 
 namespace App\Statistics;
 
-use App\Http\Controllers\Admin\StateHubController;
 use App\Models\Import;
 use App\Models\State;
 use Illuminate\Support\Carbon;
@@ -12,12 +11,26 @@ use Illuminate\Support\Str;
 /**
  * The data behind each Statistics page: KPIs, charts and tables, ready for a view.
  *
- * Shared by the Backpack controller and the Filament pages, which differ only in their views and in where links go
- * (StatsLinks). Callers check access first: statistics.see for every page, StatsAccess::resolveState() for By State,
- * and canCompareStates() for Compare States. Each method returns the page's view data, including its 'title'.
+ * Used by the Statistics pages in the admin panel, with links from StatsLinks. Callers check access first:
+ * statistics.see for every page, StatsAccess::resolveState() for By State, and canCompareStates() for Compare States.
+ * Each method returns the page's view data, including its 'title'.
  */
 final class StatisticsPages
 {
+    /**
+     * A state's public page sections, by title: the State relation that holds each one's records.
+     */
+    private const array STATE_SECTIONS = [
+        'Hero / Page Content' => 'statePage',
+        'Contacts' => 'stateContacts',
+        'Forest Overview' => 'stateForestOverview',
+        'Regional Forest Types' => 'stateForestTypes',
+        'Forest Products' => 'stateForestProducts',
+        'Economic Impact' => 'stateEconomicImpact',
+        'Forestry Agency' => 'stateForestryAgency',
+        'Assistance Categories' => 'stateAssistanceCategories',
+    ];
+
     /**
      * Categorical slots for mill types across states: seven types, then "All others" in gray.
      */
@@ -154,7 +167,6 @@ final class StatisticsPages
             'leastRecent' => $stats->leastRecentlyUpdated(),
             'canEditMills' => $this->access->user->can('mills.edit'),
             'sections' => $this->stateSections($selected),
-            'canSeeStateHub' => $this->access->user->canAny(StateHubController::permissions()),
             'historyStarts' => Snapshots::firstDay(),
         ];
     }
@@ -322,7 +334,7 @@ final class StatisticsPages
             'trends' => $this->completenessTrends($states, $snapshots),
             'submissions' => SubmissionStats::byState(),
             'content' => $this->contentByState($states),
-            'sectionCount' => count(StateHubController::SECTIONS),
+            'sectionCount' => count(self::STATE_SECTIONS),
             'stateLink' => fn (State $state) => $this->stateLink($state),
         ];
     }
@@ -578,16 +590,16 @@ final class StatisticsPages
      */
     private function stateSections(State $state): array
     {
-        return array_map(function (array $section) use ($state) {
-            $relation = $state->{$section['relation']}();
+        return array_map(function (string $title, string $relationName) use ($state) {
+            $relation = $state->{$relationName}();
             $updated = $relation->max($relation->getRelated()->getTable().'.updated_at');
 
             return [
-                'title' => $section['title'],
+                'title' => $title,
                 'records' => $relation->count(),
                 'updated' => $updated ? Carbon::parse($updated) : null,
             ];
-        }, StateHubController::SECTIONS);
+        }, array_keys(self::STATE_SECTIONS), self::STATE_SECTIONS);
     }
 
     /**

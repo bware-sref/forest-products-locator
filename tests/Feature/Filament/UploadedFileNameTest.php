@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /**
- * Filament uploads are stored under Backpack-style names: the original name slugged, plus four random characters.
+ * Uploads are stored under readable names (as Backpack stored them): the original name slugged, plus four random characters.
  */
 test('the name is the slugged original name, four random characters and the lowercased extension', function () {
     expect(UploadedFileName::for(UploadedFile::fake()->create('Georgia Share Image.PNG')))
@@ -32,7 +32,7 @@ test('a name with nothing to slug still gets a usable name', function () {
 });
 
 test('uploads through a Filament form are stored under these names', function () {
-    Filament::setCurrentPanel(Filament::getPanel('filament'));
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
     ServingFilament::dispatch();
     Storage::fake('public');
     $this->actingAs(filamentUser(['page_seos.edit']));

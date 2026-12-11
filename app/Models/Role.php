@@ -2,13 +2,15 @@
 
 namespace App\Models;
 
-use Backpack\PermissionManager\app\Models\Role as BackpackRole;
+use Spatie\Permission\Models\Role as SpatieRole;
 
 /**
- * Backpack's Role (Spatie's, plus CrudTrait), plus the activity log (config/permission.php points here).
- * Which permissions a role has is a many-to-many change, logged by RoleCrudController.
+ * Spatie's Role, plus the activity log (config/permission.php points here).
+ * Which permissions a role has is a many-to-many change, logged by the Filament role pages.
  */
-class Role extends BackpackRole
+class Role extends SpatieRole
 {
     use Concerns\AuditsChanges;
+
+    protected $fillable = ['name', 'guard_name', 'updated_at', 'created_at'];
 }

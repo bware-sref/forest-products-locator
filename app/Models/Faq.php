@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Models\Scopes\OrderedScope;
 use App\Models\Scopes\PublishedDateScope;
-use Backpack\CRUD\app\Models\Traits\CrudTrait;
 use Database\Factories\FaqFactory;
 use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,8 +20,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class Faq extends Model
 {
     use Concerns\AuditsChanges;
-
-    use CrudTrait;
 
     /** @use HasFactory<FaqFactory> */
     use HasFactory;

@@ -14,20 +14,20 @@ use Livewire\Livewire;
  * Filament Page SEO: overrides of a static page's title, description and share image, one per page.
  */
 beforeEach(function () {
-    Filament::setCurrentPanel(Filament::getPanel('filament'));
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
     ServingFilament::dispatch();
 });
 
 test('the list needs page_seos.see or .edit', function () {
-    $this->actingAs(filamentUser(['faqs.edit']))->get('/filament/page-seo')->assertForbidden();
-    $this->actingAs(filamentUser(['page_seos.see']))->get('/filament/page-seo')->assertOk();
+    $this->actingAs(filamentUser(['faqs.edit']))->get('/admin/page-seo')->assertForbidden();
+    $this->actingAs(filamentUser(['page_seos.see']))->get('/admin/page-seo')->assertOk();
 });
 
 test('the list shows page labels, and defaults for blank fields', function () {
     PageSeo::factory()->create(['route_name' => 'mill-map', 'title' => 'Find a mill', 'description' => null, 'og_image' => null]);
     $this->actingAs(filamentUser(['page_seos.see']));
 
-    $this->get('/filament/page-seo')
+    $this->get('/admin/page-seo')
         ->assertSee('Mill Map')
         ->assertSee('Find a mill')
         ->assertSee('Default');

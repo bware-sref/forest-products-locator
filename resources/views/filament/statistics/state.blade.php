@@ -1,4 +1,4 @@
-<x-filament-stats.page :map="$map">
+<x-filament-stats.page>
     @if ($states->count() > 1)
         <x-filament-stats.state-filter :states="$states" :selected="$state" :action="$links->page('state')" />
     @endif
@@ -30,9 +30,8 @@
                     <span>Show mills</span>
                 </label>
             </div>
-            {{-- the boundaries' path only: Basset's URL carries APP_URL's host, which may not be the page's origin --}}
             <div class="stats-map" role="region" aria-label="Map of {{ $state->name }} counties shaded by number of mills. The numbers are in the table below the map."
-                data-stats-map="{{ json_encode($map + ['topoUrl' => parse_url(\Backpack\Basset\Facades\Basset::getUrl('https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json'), PHP_URL_PATH)]) }}"></div>
+                data-stats-map="{{ json_encode($map) }}"></div>
             <p class="fs-muted fs-small fs-mt">County boundaries: U.S. Census Bureau, via us-atlas.</p>
         @else
             <p class="fs-muted">This state’s counties have no FIPS codes, so they can’t be mapped.</p>

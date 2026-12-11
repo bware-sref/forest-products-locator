@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 /**
- * Filament counterpart of App\Traits\CrudPermissionTrait:
+ * Table-named permissions:
  *  - "{table}.see"  grants list + view
  *  - "{table}.edit" grants everything: create, edit, delete, bulk delete, reorder, ...
  *
