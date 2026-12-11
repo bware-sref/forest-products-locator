@@ -451,7 +451,7 @@ if [ "$NUM_LINES_TO_DELETE" != 0 ]; then
 	sudo find . -maxdepth 1 -mindepth 1 -type d ! -name "$NEW_RELEASE" -printf '%T@\t%f\n' | sort -t $'\t' -g | head -n -"$RELEASES_TO_KEEP" | cut -d $'\t' -f 2- | xargs sudo rm -rf
 else
 	RELEASES_TO_KEEP=$((RELEASES_TO_KEEP+1))
-	TOTAL_STORED_RELEASES=$(find . -maxdepth 1 -mindepth 1 -type d printf '%T@\t%f\n' | wc -l)
+	TOTAL_STORED_RELEASES=$(find . -maxdepth 1 -mindepth 1 -type d -printf '%T@\t%f\n' | wc -l)
 	printf 'There are only %s successful releases, which is less than or equal to %s, the defined number to retain.' "$TOTAL_STORED_RELEASES" "$RELEASES_TO_KEEP"
 fi
 
