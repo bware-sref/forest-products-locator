@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublicationStatus;
 use App\Http\Requests\MillRequest;
-use App\Jobs\GeocodeMill;
 use App\Models\Mill;
 use App\Models\Scopes\ApprovedScope;
 use App\Models\User;
@@ -77,7 +76,7 @@ class MillCrudController extends CrudController
     public function store()
     {
         $response = $this->logRelationChanges(['millTypes', 'woodSpecies'], fn () => $this->traitStore());
-        $this->geocodeIfNeeded($this->crud->entry);
+        $this->crud->entry?->geocodeIfNeeded();
 
         return $response;
     }
@@ -85,27 +84,9 @@ class MillCrudController extends CrudController
     public function update()
     {
         $response = $this->logRelationChanges(['millTypes', 'woodSpecies'], fn () => $this->traitUpdate());
-        $this->geocodeIfNeeded($this->crud->entry);
+        $this->crud->entry?->geocodeIfNeeded();
 
         return $response;
-    }
-
-    /**
-     * Geocode a mill saved here when it has no coordinates or its address changed (Mill flags needs_geocode).
-     * GeocodeMill itself decides between a forward and a reverse lookup, and skips mills that don't need one.
-     * Not for mills with neither address nor coordinates: GeocodeMill would mark those Invalid, which hides them,
-     * and an admin save shouldn't do that.
-     * allowFailures so a lookup error is logged rather than failing the save (on a sync queue it runs inline).
-     */
-    protected function geocodeIfNeeded(?Mill $mill): void
-    {
-        if (! $mill || ! ($mill->hasAddress() || $mill->hasLatLng())) {
-            return;
-        }
-
-        if ($mill->needs_geocode || ! $mill->hasLatLng()) {
-            GeocodeMill::dispatch($mill, allowFailures: true);
-        }
     }
 
     /**

@@ -4,17 +4,16 @@ namespace App\Models;
 
 use App\Enums\UserRoles;
 use Backpack\CRUD\app\Models\Traits\CrudTrait;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 // use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-// use Laravel\Fortify\TwoFactorAuthenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\HasApiTokens;
@@ -29,11 +28,11 @@ class User extends Authenticatable implements FilamentUser
     use Concerns\AuditsChanges {
         attributeValuesToBeLogged as auditedAttributeValues;
     }
-
     use CrudTrait;
+
     /** @use HasFactory<UserFactory> */
-    // use HasFactory, Notifiable, TwoFactorAuthenticatable, HasApiTokens;
     use HasApiTokens, HasFactory, Notifiable;
+
     use HasRoles {
         assignRole as protected spatieAssignRole;
     }

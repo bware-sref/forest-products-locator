@@ -8,7 +8,6 @@ use App\Http\Controllers\MillEditController;
 use App\Http\Controllers\StatePageController;
 use App\Models\PageSeo;
 use App\Models\State;
-// use Laravel\Fortify\Features;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
