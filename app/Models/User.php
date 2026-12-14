@@ -176,11 +176,10 @@ class User extends Authenticatable implements FilamentUser
      * rule, ValidatesUserRoles, covers that path.)
      *
      * @param  string|int|array|Role|Collection|\BackedEnum  ...$roles
-     * @return $this
      *
      * @throws \DomainException
      */
-    public function assignRole(...$roles)
+    public function assignRole(...$roles): static
     {
         $incoming = $this->collectRoles($roles);
         $current = $this->exists
