@@ -41,6 +41,13 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
         update-types: ["version-update:semver-major"]
+      # Hold Playwright at 1.65.x: from 1.66, `playwright run-server` exits when its
+      # stdin closes, and pest-plugin-browser 4.x starts it with stdin closed, so
+      # every browser test fails with "playwright ... is not running". Remove once
+      # we're on pest-plugin-browser 5 (needs Pest 5) and browser tests pass on 1.66+.
+      - dependency-name: "playwright"
+        update-types:
+          ["version-update:semver-minor", "version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
