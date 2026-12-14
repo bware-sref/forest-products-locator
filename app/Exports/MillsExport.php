@@ -14,10 +14,7 @@ class MillsExport implements FromCollection, WithHeadings, WithMapping
      */
     public function __construct(protected Collection $mills) {}
 
-    /**
-     * @return Collection
-     */
-    public function collection()
+    public function collection(): Collection
     {
         /**
          * Laravel choked on calling all() here.
