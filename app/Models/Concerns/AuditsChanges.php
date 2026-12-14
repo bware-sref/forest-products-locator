@@ -3,9 +3,9 @@
 namespace App\Models\Concerns;
 
 use App\Support\ActivitySource;
-use Spatie\Activitylog\Contracts\Activity;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Records every create, update and delete in the activity log: which fields changed, from what, to what,
@@ -27,7 +27,7 @@ trait AuditsChanges
             ->logAll()
             ->logExcept(['created_at', 'updated_at', ...$this->attributesNotAudited()])
             ->logOnlyDirty()
-            ->dontSubmitEmptyLogs();
+            ->dontLogEmptyChanges();
     }
 
     /**
@@ -53,7 +53,11 @@ trait AuditsChanges
         return ! $this->skipsAudit($eventName) && $this->activitylogShouldLogEvent($eventName);
     }
 
-    public function tapActivity(Activity $activity, string $eventName): void
+    /**
+     * Called by the package for every entry whose subject is this model: its own create/update/delete entries and
+     * the ones logged by hand with performedOn() (RelationChanges).
+     */
+    public function beforeActivityLogged(Model $activity, string $eventName): void
     {
         $activity->log_name = ActivitySource::current();
 

@@ -251,8 +251,8 @@ class ActivityLogResource extends Resource
      */
     public static function changeRows(Activity $activity): array
     {
-        $old = (array) $activity->properties->get('old', []);
-        $new = (array) $activity->properties->get('attributes', []);
+        $old = (array) $activity->attribute_changes?->get('old', []);
+        $new = (array) $activity->attribute_changes?->get('attributes', []);
 
         $rows = [];
         foreach (array_unique([...array_keys($new), ...array_keys($old)]) as $field) {
@@ -267,14 +267,14 @@ class ActivityLogResource extends Resource
     }
 
     /**
-     * Everything logged besides old/attributes, e.g. mill_edit_id or an import's summary.
+     * Extra details logged with the entry (its properties, not the field changes), e.g. mill_edit_id or an import's summary.
      *
      * @return list<array{key: string, value: string}>
      */
     public static function detailRows(Activity $activity): array
     {
         $rows = [];
-        foreach ($activity->properties->except(['old', 'attributes'])->all() as $key => $value) {
+        foreach ($activity->properties?->all() ?? [] as $key => $value) {
             $rows[] = ['key' => Str::headline($key), 'value' => self::display($value) ?? '–'];
         }
 

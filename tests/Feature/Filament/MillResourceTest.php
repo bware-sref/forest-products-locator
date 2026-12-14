@@ -133,7 +133,7 @@ describe('editing', function () {
             ->and($activity)->not->toBeNull()
             ->and($activity->log_name)->toBe(ActivitySource::ADMIN)
             ->and($activity->causer?->is($user))->toBeTrue()
-            ->and($activity->properties['attributes'])->toBe(['millTypes' => 'Sawmill', 'woodSpecies' => 'Pine']);
+            ->and($activity->attribute_changes['attributes'])->toBe(['millTypes' => 'Sawmill', 'woodSpecies' => 'Pine']);
     });
 
     it('records the Filament user as causer on ordinary field edits', function () {

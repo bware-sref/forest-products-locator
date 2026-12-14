@@ -244,8 +244,8 @@ describe('updating a user', function () {
         expect($activity)->not->toBeNull()
             ->and($activity->log_name)->toBe(ActivitySource::ADMIN)
             ->and($activity->causer?->is($super))->toBeTrue()
-            ->and($activity->properties['old'])->toBe(['roles' => UserRoles::EDITOR->value])
-            ->and($activity->properties['attributes'])->toBe(['roles' => UserRoles::ADMIN->value]);
+            ->and($activity->attribute_changes['old'])->toBe(['roles' => UserRoles::EDITOR->value])
+            ->and($activity->attribute_changes['attributes'])->toBe(['roles' => UserRoles::ADMIN->value]);
     });
 });
 

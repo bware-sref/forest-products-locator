@@ -25,7 +25,7 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser
 {
     use Concerns\AuditsChanges {
-        attributeValuesToBeLogged as auditedAttributeValues;
+        buildChanges as auditedChanges;
     }
 
     /** @use HasFactory<UserFactory> */
@@ -46,9 +46,9 @@ class User extends Authenticatable implements FilamentUser
      * The password itself is never logged, but that it changed is: a marker in place of its value.
      * Its being dirty also gets a password-only change past the "nothing to log" check.
      */
-    public function attributeValuesToBeLogged(string $processingEvent): array
+    protected function buildChanges(string $processingEvent): array
     {
-        $changes = $this->auditedAttributeValues($processingEvent);
+        $changes = $this->auditedChanges($processingEvent);
 
         if ($processingEvent === 'updated' && $this->wasChanged('password')) {
             $changes['old']['password'] = '';
