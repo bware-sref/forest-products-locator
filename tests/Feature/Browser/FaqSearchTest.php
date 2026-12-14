@@ -4,6 +4,8 @@ use App\Models\Faq;
 // use Database\Seeders\FaqCategorySeeder;
 use Database\Seeders\FaqSeeder;
 
+pest()->group('faq', 'browser');
+
 /**
  * The search box on the FAQ page: lists the FAQs matching every word typed (in the question or the answer), and
  * jumps to the one picked.
