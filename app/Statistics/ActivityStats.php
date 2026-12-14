@@ -145,13 +145,13 @@ final class ActivityStats
             ->where('activity_log.subject_type', Models\Mill::class)
             ->where('activity_log.event', 'updated')
             ->where('activity_log.created_at', '>=', now()->subDays($days))
-            ->select(['activity_log.id', 'activity_log.log_name', 'activity_log.properties'])
+            ->select(['activity_log.id', 'activity_log.log_name', 'activity_log.attribute_changes'])
             ->orderBy('activity_log.id')
             ->chunk(500, function (Collection $rows) use (&$counts) {
                 foreach ($rows as $row) {
-                    $properties = json_decode((string) $row->properties, true) ?: [];
+                    $changes = json_decode((string) $row->attribute_changes, true) ?: [];
                     $source = self::SOURCES[$row->log_name] ?? ucfirst((string) $row->log_name);
-                    foreach (array_keys($properties['attributes'] ?? []) as $field) {
+                    foreach (array_keys($changes['attributes'] ?? []) as $field) {
                         $label = SubmissionStats::fieldLabel(match ($field) {
                             'millTypes' => 'mill_types',
                             'woodSpecies' => 'wood_species',

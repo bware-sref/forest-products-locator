@@ -7,6 +7,7 @@ use App\Models\Mill;
 use App\Models\MillEdit;
 use App\Models\MillType;
 use App\Models\PageSeo;
+use App\Models\Role;
 use App\Models\State;
 use App\Models\StateContact;
 use App\Models\StatePage;
@@ -42,8 +43,8 @@ describe('what gets logged', function () {
             ->event->toBe('updated')
             ->subject->is($mill)->toBeTrue()
             ->causer->is($admin)->toBeTrue()
-            ->and($activity->properties['old'])->toBe(['mill_name' => 'Old Name'])
-            ->and($activity->properties['attributes'])->toBe(['mill_name' => 'New Name']);
+            ->and($activity->attribute_changes['old'])->toBe(['mill_name' => 'Old Name'])
+            ->and($activity->attribute_changes['attributes'])->toBe(['mill_name' => 'New Name']);
     });
 
     test('a save that changes nothing logs nothing', function () {
@@ -79,7 +80,7 @@ describe('what gets logged', function () {
     ]);
 
     test('roles and permissions are logged', function () {
-        $role = App\Models\Role::create(['name' => 'Reviewer', 'guard_name' => 'web']);
+        $role = Role::create(['name' => 'Reviewer', 'guard_name' => 'web']);
 
         expect(lastActivity())->event->toBe('created')->subject->is($role)->toBeTrue();
     });
@@ -89,7 +90,7 @@ describe('what gets logged', function () {
 
         $user->update(['password' => 'a-brand-new-password', 'name' => 'Renamed']);
 
-        $logged = json_encode(lastActivity()->properties);
+        $logged = json_encode([lastActivity()->properties, lastActivity()->attribute_changes]);
         expect($logged)->toContain('Renamed')
             ->not->toContain('a-brand-new-password')
             ->not->toContain($user->fresh()->password)
@@ -103,8 +104,8 @@ describe('what gets logged', function () {
         $user->update(['password' => 'a-brand-new-password']);
 
         expect(Activity::count())->toBe($before + 1)
-            ->and(lastActivity()->properties['attributes'])->toBe(['password' => User::PASSWORD_CHANGED])
-            ->and(lastActivity()->properties['old'])->toBe(['password' => '']);
+            ->and(lastActivity()->attribute_changes['attributes'])->toBe(['password' => User::PASSWORD_CHANGED])
+            ->and(lastActivity()->attribute_changes['old'])->toBe(['password' => '']);
     });
 
     test('saving a user without changing the password doesn\'t mention it', function () {
@@ -112,7 +113,7 @@ describe('what gets logged', function () {
 
         $user->update(['name' => 'Renamed']);
 
-        expect(lastActivity()->properties['attributes'])->not->toHaveKey('password');
+        expect(lastActivity()->attribute_changes['attributes'])->not->toHaveKey('password');
     });
 });
 
@@ -137,7 +138,7 @@ describe('where a change came from', function () {
             ->log_name->toBe(ActivitySource::PUBLIC_SUBMISSION)
             ->causer->is($admin)->toBeTrue()
             ->and($activity->properties['mill_edit_id'])->toBe($edit->id)
-            ->and($activity->properties['attributes']['mill_name'])->toBe('After');
+            ->and($activity->attribute_changes['attributes']['mill_name'])->toBe('After');
     });
 
     test('after as() finishes, changes go back to their usual source', function () {
@@ -211,8 +212,8 @@ describe('many-to-many changes', function () {
 
         expect(lastActivity())
             ->description->toBe('updated mill types')
-            ->and(lastActivity()->properties['old'])->toBe(['millTypes' => 'Sawmill'])
-            ->and(lastActivity()->properties['attributes'])->toBe(['millTypes' => 'Pallet, Sawmill']);
+            ->and(lastActivity()->attribute_changes['old'])->toBe(['millTypes' => 'Sawmill'])
+            ->and(lastActivity()->attribute_changes['attributes'])->toBe(['millTypes' => 'Pallet, Sawmill']);
     });
 
     test('an unchanged relation logs nothing', function () {

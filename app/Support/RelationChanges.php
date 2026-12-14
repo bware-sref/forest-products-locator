@@ -49,8 +49,8 @@ final class RelationChanges
         activity()
             ->performedOn($model)
             ->event('updated')
-            ->withProperties([
-                ...ActivitySource::properties(),
+            ->withProperties(ActivitySource::properties())
+            ->withChanges([
                 'old' => array_intersect_key($before, array_flip($changed)),
                 'attributes' => array_intersect_key($after, array_flip($changed)),
             ])
