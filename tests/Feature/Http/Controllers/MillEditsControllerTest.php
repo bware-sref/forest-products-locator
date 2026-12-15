@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\PublicationStatus;
+use App\Jobs\GeocodeMill;
 use App\Jobs\ProcessMill;
 use App\Jobs\SendMillEditApprovalNotice;
 use App\Jobs\SendMillEditRejectionNotice;
@@ -18,7 +19,7 @@ use Inertia\Testing\AssertableInertia as Assert;
  * whoever just reviewed it and to logged-in admins, and is a 404 for anyone else.
  */
 beforeEach(function () {
-    Bus::fake([ProcessMill::class, SendMillEditApprovalNotice::class, SendMillEditRejectionNotice::class]);
+    Bus::fake([GeocodeMill::class, ProcessMill::class, SendMillEditApprovalNotice::class, SendMillEditRejectionNotice::class]);
 
     $this->state = State::factory()->create();
     $this->mill = Mill::factory()->for($this->state)->create([

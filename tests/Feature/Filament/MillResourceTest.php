@@ -4,6 +4,7 @@ use App\Enums\PublicationStatus;
 use App\Filament\Resources\Mills\Pages\CreateMill;
 use App\Filament\Resources\Mills\Pages\EditMill;
 use App\Filament\Resources\Mills\Pages\ListMills;
+use App\Filament\Resources\Mills\Pages\ViewMill;
 use App\Jobs\GeocodeMill;
 use App\Models\Mill;
 use App\Models\MillType;
@@ -215,6 +216,63 @@ describe('geocoding', function () {
             ->assertHasNoFormErrors();
 
         Bus::assertNotDispatched(GeocodeMill::class);
+    });
+});
+
+describe('looking up locations', function () {
+    beforeEach(function () {
+        $located = ['physical_address' => '1 Timber Rd', 'physical_city' => 'Athens', 'latitude' => 33.95, 'longitude' => -83.38];
+        $this->located = millIn($this->georgia->id, 'Located Mill', attributes: $located);
+        $this->unlocated = millIn($this->georgia->id, 'Unlocated Mill', attributes: ['physical_address' => '2 Timber Rd', 'physical_city' => 'Athens']);
+        $this->nowhere = millIn($this->georgia->id, 'Nowhere Mill');
+    });
+
+    it('queues a fresh lookup from the view page, even for a mill that looks fine, without logging it', function () {
+        $this->actingAs(filamentUser(['mills.edit']));
+        $activities = Activity::count();
+
+        Livewire::test(ViewMill::class, ['record' => $this->located->getRouteKey()])
+            ->callAction('lookUpLocation')
+            ->assertNotified('Location lookup queued');
+
+        expect($this->located->fresh()->needs_geocode)->toBeTrue()
+            ->and(Activity::count())->toBe($activities);
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->located) && $job->allowFailures);
+    });
+
+    it('is on the edit page too', function () {
+        $this->actingAs(filamentUser(['mills.edit']));
+
+        Livewire::test(EditMill::class, ['record' => $this->unlocated->getRouteKey()])
+            ->assertActionVisible('lookUpLocation');
+    });
+
+    it('isn\'t offered for a mill with neither address nor coordinates', function () {
+        $this->actingAs(filamentUser(['mills.edit']));
+
+        Livewire::test(ViewMill::class, ['record' => $this->nowhere->getRouteKey()])
+            ->assertActionHidden('lookUpLocation');
+    });
+
+    it('needs mills.edit', function () {
+        $this->actingAs(filamentUser(['mills.see']));
+
+        Livewire::test(ViewMill::class, ['record' => $this->located->getRouteKey()])
+            ->assertActionHidden('lookUpLocation');
+        Livewire::test(ListMills::class)
+            ->assertTableBulkActionHidden('lookUpLocations');
+    });
+
+    it('queues the selected mills from the list, skipping any with nothing to look up', function () {
+        $this->actingAs(filamentUser(['mills.edit']));
+
+        Livewire::test(ListMills::class)
+            ->callTableBulkAction('lookUpLocations', [$this->located, $this->unlocated, $this->nowhere])
+            ->assertNotified('Location lookups queued for 2 mills');
+
+        Bus::assertDispatchedTimes(GeocodeMill::class, 2);
+        Bus::assertNotDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->nowhere));
+        expect($this->nowhere->fresh()->needs_geocode)->toBeFalse();
     });
 });
 

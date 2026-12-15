@@ -928,7 +928,8 @@ class Mill extends Model implements Sitemapable
     }
 
     /**
-     * Queue a geocode after an admin save, when the address changed or there are no coordinates yet.
+     * Queue a geocode after an admin save or an approved public submission, when the address changed or there are no
+     * coordinates yet.
      * Not for mills with neither address nor coordinates: GeocodeMill would mark those Invalid, which hides them.
      */
     public function geocodeIfNeeded(): void
@@ -940,6 +941,27 @@ class Mill extends Model implements Sitemapable
         if ($this->needs_geocode || ! $this->hasLatLng()) {
             GeocodeMill::dispatch($this, allowFailures: true);
         }
+    }
+
+    /**
+     * Queue a fresh lookup on an admin's request (Mills → Look up location), even for a mill whose address and
+     * coordinates look fine: needs_geocode makes GeocodeMill look up the address (or reverse geocode coordinates
+     * when there's no address), which also refreshes the county. GeocodeMill clears the flag once a lookup works;
+     * until then the mill counts as "Map pin may be wrong".
+     * Returns false, queuing nothing, for a mill with neither address nor coordinates: GeocodeMill would mark it
+     * Invalid, which hides it.
+     */
+    public function queueGeocodeLookup(): bool
+    {
+        if (! ($this->hasAddress() || $this->hasLatLng())) {
+            return false;
+        }
+
+        // quietly: the request isn't a change worth an activity log entry, and the saving hook has nothing to do
+        $this->forceFill(['needs_geocode' => true])->saveQuietly();
+        GeocodeMill::dispatch($this, allowFailures: true);
+
+        return true;
     }
 
     /**
