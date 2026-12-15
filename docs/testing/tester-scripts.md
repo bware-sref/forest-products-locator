@@ -1,21 +1,22 @@
 # Tester Scripts: UAT and VoiceOver
 
-As of 2026-12-11. This is the copy to keep. Testers can also use the online copy, which has pick-lists in the results table: https://claude.ai/artifact/RGx1j5otDhJh4ZvGkXeCdn
+As of 2026-12-15.
 
 ## Before you start
 
 These scripts walk you through the Forest Products Network site task by task: what to do, and what should happen. Do them in order within a part; the parts can be done separately, by different people.
 
-| Part             | What it covers                                                               | Who                                | Time                                       |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------ |
-| 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us | Anyone                             | About 75 minutes                           |
-| 2. Admin review  | Approving and rejecting what visitors submit, and checking the result        | Testers with a reviewer account    | About 40 minutes                           |
-| 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in               | Anyone with a Mac; iPhone optional | About 90 minutes, can be split across days |
+| Part             | What it covers                                                                  | Who                                         | Time                                       |
+| ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
+| 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us    | Anyone                                      | About 75 minutes                           |
+| 2. Admin review  | Signing in to the admin panel, and approving and rejecting what visitors submit | Testers with a reviewer account and a phone | About 60 minutes                           |
+| 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in                  | Anyone with a Mac; iPhone optional          | About 90 minutes, can be split across days |
 
 **Use the test site, never the live one.** Your submissions create real records and send real emails.
 
 - Test site address: https://fpn.sref.info
 - Reviewer accounts for Part 2: You must use an account with one of the following roles to review Mill submissions: State Agent, Administrator, Superadmin.
+- Authenticator app for Part 2: the admin panel asks for a code from an authenticator app on your phone each time you log in. Install one before you start, such as Google Authenticator, Microsoft Authenticator or Authy. A password manager that shows sign-in codes, such as 1Password, also works.
 - Where review emails go during testing: Emails will be sent to the email address associated with your user account.
 
 **Use made-up data.** Invent business names that start with `TEST`, such as `TEST Oak Ridge Sawmill`, so they are easy to find and clean up. Use your own email address in "Your Email" so you receive any replies.
@@ -216,11 +217,30 @@ What you should see:
 
 ## Part 2: Admin review
 
-Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link to a review page, where they approve or reject it. Reviewers who are logged in to the admin panel can also reach the same page from the dashboard (script 2.7). The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
+Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link to a review page, where they approve or reject it. Reviewers who are logged in to the admin panel can also reach the same page from the dashboard (script 2.8). The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
 
-You need the submissions from scripts 1.7 and 1.8, plus one extra of each to reject, and one more suggested edit for 2.7. Make the extras the same way, with different `TEST` names. **Don't delete anything**: we clean up `TEST` records after testing.
+Start with 2.1: the first time you log in to the admin panel, it asks you to set up two-factor sign-in before anything else.
 
-### 2.1 Approve a suggested edit
+You need the submissions from scripts 1.7 and 1.8, plus one extra of each to reject, and one more suggested edit for 2.8. Make the extras the same way, with different `TEST` names. **Don't delete anything**: we clean up `TEST` records after testing.
+
+### 2.1 Set up two-factor sign-in
+
+1. Open the admin panel at https://fpn.sref.info/admin and log in with your reviewer account's email and password.
+2. On the page headed "Set up two-factor authentication", click **Set up** next to **Authenticator app**.
+3. Enter your password if asked. Scan the QR code with your authenticator app. If you can't scan it, for example because you're using the phone the code is on, copy the code under "Or enter this code manually" into the app instead.
+4. Type the 6-digit code your app now shows into the box, and go to the next step.
+5. Save the recovery codes: click **Download** or **Copy** and keep them somewhere safe, apart from your phone. Then click **Enable authenticator app**.
+6. Click **Continue**.
+
+What you should see:
+
+- Before you set it up, every admin page brings you back to the setup page.
+- The app adds an account named after the site (FPN Admin) and your email address, and shows a new 6-digit code every 30 seconds.
+- A wrong or old code is refused with an error, and you can try again.
+- There are 8 recovery codes, and the page says they are only shown once.
+- **Continue** opens the admin dashboard.
+
+### 2.2 Approve a suggested edit
 
 1. Find the email titled "Mill Edit Submitted (#N)" for your edit from 1.8.
 2. Check it shows the mill's name, your email, and when it was sent. Click **Review Edits**.
@@ -234,7 +254,7 @@ What you should see:
 - After approving, a page headed "Approved" says you approved the change for that mill, that the person who submitted it will get an email, and that you can close the tab.
 - The mill's page shows your changes. If it doesn't yet, wait a few seconds and refresh.
 
-### 2.2 Reject a suggested edit
+### 2.3 Reject a suggested edit
 
 1. Open the review email for your extra edit and click **Review Edits**.
 2. In **Reason for rejection (optional)**, type `TEST rejection reason`.
@@ -248,7 +268,7 @@ What you should see:
 - The mill's details are unchanged.
 - The rejection email includes your reason.
 
-### 2.3 Approve a new business
+### 2.4 Approve a new business
 
 1. Find the email titled "New Mill Submitted (#N)" for your business from 1.7, and open its review link.
 2. Check every detail you entered is listed.
@@ -262,7 +282,7 @@ What you should see:
 - The business's page opens from the **View** link, and it appears in the mill list straight away.
 - Its map pin may take a few minutes: the address is turned into map coordinates in the background. If there is no pin after 15 minutes, note it.
 
-### 2.4 Reject a new business
+### 2.5 Reject a new business
 
 1. Open the review link for your extra business.
 2. Leave **Reason for rejection (optional)** empty and click **Reject Changes**.
@@ -273,22 +293,22 @@ What you should see:
 - A page headed "Rejected" says you rejected the new business. It has no reason section and no link to the business.
 - The business does not appear anywhere on the site.
 
-### 2.5 Reuse a review link
+### 2.6 Reuse a review link
 
-1. Make sure you are logged out of the admin panel, or use a private browser window. Open the review link from 2.1 again.
-2. Log in to the admin panel at /admin with your reviewer account. In the same browser, open the review link from 2.1 again.
-3. Open the review link from 2.2 the same way, while still logged in.
+1. Make sure you are logged out of the admin panel, or use a private browser window. Open the review link from 2.2 again.
+2. Log in to the admin panel at /admin with your reviewer account. In the same browser, open the review link from 2.2 again.
+3. Open the review link from 2.3 the same way, while still logged in.
 
 What you should see:
 
 - Logged out: a not-found page.
 - Logged in: a page headed "Already approved" that says when the change was approved, with links to the mill and to the admin dashboard. There are no Approve or Reject buttons.
-- The link from 2.2 shows "Already rejected", with the reason you typed.
+- The link from 2.3 shows "Already rejected", with the reason you typed.
 
-### 2.6 Check and hide a mill in the admin panel
+### 2.7 Check and hide a mill in the admin panel
 
 1. Log in to the admin panel at /admin with your reviewer account.
-2. Open **Mills** from the menu and search for the business you approved in 2.3.
+2. Open **Mills** from the menu and search for the business you approved in 2.4.
 3. Click its row to open it, and check the details on each tab match what you submitted.
 4. On the **Contact Information** tab, change its **Telephone** and click **Save changes**. Open its page on the public site.
 5. Back in the admin panel, on the **Basic Information** tab, change **Status** to **Pending** and click **Save changes**.
@@ -303,7 +323,7 @@ What you should see:
 - While Pending, the business disappears from the public list and map, but still shows in the admin Mills list, including when it's filtered to Pending.
 - Once Approved again, it is back on the public site.
 
-### 2.7 Find pending reviews on the dashboard
+### 2.8 Find pending reviews on the dashboard
 
 1. Suggest another edit to a mill, as in 1.8. Don't open its review email.
 2. Log in to the admin panel at /admin. The dashboard opens.
@@ -316,6 +336,54 @@ What you should see:
 - **Pending mill edits** lists the edits waiting for review, oldest first, with the mill, its state, which fields changed, who submitted it and when. A State Agent sees only their own state's.
 - **Review** opens the same review page as the email, in a new tab. The dashboard stays open in the first tab.
 - Within about 30 seconds of your review, the edit drops off the list without refreshing.
+
+### 2.9 Sign in with a code, and with a recovery code
+
+You need one of the recovery codes you saved in 2.1.
+
+1. Log out of the admin panel: click your initials or picture at the top right, then **Sign out**.
+2. Log in again with your email and password.
+3. Type the current code from your authenticator app, and sign in.
+4. Log out again, and log in with your email and password.
+5. Instead of a code from the app, click **Use a recovery code instead**, type one of your recovery codes, and sign in.
+6. Log out, and try the same recovery code again.
+
+What you should see:
+
+- After your password, the site asks for the 6-digit code from your authenticator app. Your password alone doesn't get you in.
+- The current code signs you in.
+- A recovery code signs you in once. Used a second time, it's refused. Cross it off your list.
+
+### 2.10 Manage two-factor sign-in on your profile
+
+1. In the admin panel, click your initials or picture at the top right, then **Profile**.
+2. Find **Two-factor authentication (2FA)**. Click **Regenerate recovery codes**, enter the code from your app and your password if asked, and save the new codes.
+3. Pretend you have a new phone: click **Turn off**, enter a code from your app and your password if asked, and confirm.
+4. Set it up again, as in 2.1. In your app, you can delete the old FPN Admin entry afterwards.
+5. On the profile, change your **Name** and click **Save changes**. Change it back the same way.
+6. Type a new password into **New password** and **Confirm new password**, but a wrong one into **Current password**, and click **Save changes**. Don't change your real password unless you want to.
+
+What you should see:
+
+- The new recovery codes replace the old ones: an old code no longer works.
+- After **Turn off**, the site sends you straight back to set up two-factor sign-in again. You can't use the admin panel without it.
+- Your new name shows at the top right after saving.
+- With the wrong current password, nothing is saved and **Current password** shows an error.
+
+### 2.11 Reset someone's two-factor sign-in (Superadmins only)
+
+Skip this unless your account is a Superadmin. It's for someone who has lost both their phone and their recovery codes. Use a second test account if you have one, or your own.
+
+1. In the admin panel, open **Users** and open the account.
+2. Click **Reset two-factor**, read the message, and click **Reset**.
+3. Log in as that account (or, if it's your own, open any admin page).
+4. Open **Activity Log** and find the entry for that user.
+
+What you should see:
+
+- **Reset two-factor** appears only on accounts that have two-factor sign-in set up, and only for Superadmins. Administrators don't see it.
+- After the reset, the account is sent to set up two-factor sign-in again, as in 2.1.
+- The activity log shows the change as two-factor going from **on** to **off**, made by you.
 
 ## Part 3: Accessibility setup
 
@@ -523,29 +591,33 @@ Each tester fills in their own copy of this table: copy it into a new doc or you
 
 Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 
-| Script                                       | Result   | Browser and device | Problem notes |
-| -------------------------------------------- | -------- | ------------------ | ------------- |
-| 1.1 Find mills on the list                   | Not done |                    |               |
-| 1.2 Filter mills                             | Not done |                    |               |
-| 1.3 Search by location                       | Not done |                    |               |
-| 1.4 Use the map                              | Not done |                    |               |
-| 1.5 Look at a mill's page                    | Not done |                    |               |
-| 1.6 Export the list                          | Not done |                    |               |
-| 1.7 Submit a new business                    | Not done |                    |               |
-| 1.8 Suggest an edit to a mill                | Not done |                    |               |
-| 1.9 Other pages                              | Not done |                    |               |
-| 1.10 When location doesn't work              | Not done |                    |               |
-| 2.1 Approve a suggested edit                 | Not done |                    |               |
-| 2.2 Reject a suggested edit                  | Not done |                    |               |
-| 2.3 Approve a new business                   | Not done |                    |               |
-| 2.4 Reject a new business                    | Not done |                    |               |
-| 2.5 Reuse a review link                      | Not done |                    |               |
-| 2.6 Check and hide a mill in the admin panel | Not done |                    |               |
-| 2.7 Find pending reviews on the dashboard    | Not done |                    |               |
-| 3.1 Keyboard only                            | Not done |                    |               |
-| 3.2 VoiceOver: page structure                | Not done |                    |               |
-| 3.3 VoiceOver: forms                         | Not done |                    |               |
-| 3.4 VoiceOver: searching for mills           | Not done |                    |               |
-| 3.5 VoiceOver: searching the FAQs            | Not done |                    |               |
-| 3.6 Zoom, reflow and display settings        | Not done |                    |               |
-| 3.7 iPhone with VoiceOver                    | Not done |                    |               |
+| Script                                         | Result   | Browser and device | Problem notes |
+| ---------------------------------------------- | -------- | ------------------ | ------------- |
+| 1.1 Find mills on the list                     | Not done |                    |               |
+| 1.2 Filter mills                               | Not done |                    |               |
+| 1.3 Search by location                         | Not done |                    |               |
+| 1.4 Use the map                                | Not done |                    |               |
+| 1.5 Look at a mill's page                      | Not done |                    |               |
+| 1.6 Export the list                            | Not done |                    |               |
+| 1.7 Submit a new business                      | Not done |                    |               |
+| 1.8 Suggest an edit to a mill                  | Not done |                    |               |
+| 1.9 Other pages                                | Not done |                    |               |
+| 1.10 When location doesn't work                | Not done |                    |               |
+| 2.1 Set up two-factor sign-in                  | Not done |                    |               |
+| 2.2 Approve a suggested edit                   | Not done |                    |               |
+| 2.3 Reject a suggested edit                    | Not done |                    |               |
+| 2.4 Approve a new business                     | Not done |                    |               |
+| 2.5 Reject a new business                      | Not done |                    |               |
+| 2.6 Reuse a review link                        | Not done |                    |               |
+| 2.7 Check and hide a mill in the admin panel   | Not done |                    |               |
+| 2.8 Find pending reviews on the dashboard      | Not done |                    |               |
+| 2.9 Sign in with a code and a recovery code    | Not done |                    |               |
+| 2.10 Manage two-factor sign-in on your profile | Not done |                    |               |
+| 2.11 Reset someone's two-factor sign-in        | Not done |                    |               |
+| 3.1 Keyboard only                              | Not done |                    |               |
+| 3.2 VoiceOver: page structure                  | Not done |                    |               |
+| 3.3 VoiceOver: forms                           | Not done |                    |               |
+| 3.4 VoiceOver: searching for mills             | Not done |                    |               |
+| 3.5 VoiceOver: searching the FAQs              | Not done |                    |               |
+| 3.6 Zoom, reflow and display settings          | Not done |                    |               |
+| 3.7 iPhone with VoiceOver                      | Not done |                    |               |

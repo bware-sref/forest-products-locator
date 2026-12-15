@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\UserRoles;
 use Database\Factories\UserFactory;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Filament\Panel;
@@ -22,7 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
 /**
  * @mixin IdeHelperUser
  */
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
 {
     use Concerns\AuditsChanges {
         buildChanges as auditedChanges;
@@ -37,14 +39,19 @@ class User extends Authenticatable implements FilamentUser
 
     protected function attributesNotAudited(): array
     {
-        return ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
+        return ['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'];
     }
 
     public const string PASSWORD_CHANGED = '(changed)';
 
+    public const string TWO_FACTOR_ON = 'on';
+
+    public const string TWO_FACTOR_OFF = 'off';
+
     /**
      * The password itself is never logged, but that it changed is: a marker in place of its value.
-     * Its being dirty also gets a password-only change past the "nothing to log" check.
+     * Two-factor sign-in is logged the same way, as on or off: setting it up, or a reset.
+     * These markers also get a password-only or two-factor-only change past the "nothing to log" check.
      */
     protected function buildChanges(string $processingEvent): array
     {
@@ -53,6 +60,11 @@ class User extends Authenticatable implements FilamentUser
         if ($processingEvent === 'updated' && $this->wasChanged('password')) {
             $changes['old']['password'] = '';
             $changes['attributes']['password'] = self::PASSWORD_CHANGED;
+        }
+
+        if ($processingEvent === 'updated' && $this->wasChanged('app_authentication_secret')) {
+            $changes['old']['two_factor'] = filled($this->getRawOriginal('app_authentication_secret')) ? self::TWO_FACTOR_ON : self::TWO_FACTOR_OFF;
+            $changes['attributes']['two_factor'] = filled($this->app_authentication_secret) ? self::TWO_FACTOR_ON : self::TWO_FACTOR_OFF;
         }
 
         return $changes;
@@ -77,8 +89,8 @@ class User extends Authenticatable implements FilamentUser
      */
     protected $hidden = [
         'password',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
         'remember_token',
     ];
 
@@ -92,8 +104,58 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
         ];
+    }
+
+    /**
+     * Two-factor sign-in with an authenticator app, which the admin panel requires of everyone.
+     * Filament stores the secret here and hashes the recovery codes before saving them.
+     */
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[\SensitiveParameter] ?string $secret): void
+    {
+        $this->app_authentication_secret = $secret;
+        $this->save();
+    }
+
+    /**
+     * The account name shown in the authenticator app.
+     */
+    public function getAppAuthenticationHolderName(): string
+    {
+        return $this->email;
+    }
+
+    /**
+     * @return ?array<string>
+     */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /**
+     * @param  ?array<string>  $codes
+     */
+    public function saveAppAuthenticationRecoveryCodes(#[\SensitiveParameter] ?array $codes): void
+    {
+        $this->app_authentication_recovery_codes = $codes;
+        $this->save();
+    }
+
+    /**
+     * Clears two-factor sign-in, for someone who has lost their authenticator app and recovery codes: they set it
+     * up again the next time they sign in.
+     */
+    public function resetAppAuthentication(): void
+    {
+        $this->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null])->save();
     }
 
     public function state(): BelongsTo
