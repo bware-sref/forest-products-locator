@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Mills\Tables;
 
+use App\Enums\MillAttention;
 use App\Enums\PublicationStatus;
 use App\Filament\Resources\Mills\MillResource;
 use App\Models\State;
@@ -12,9 +13,10 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
- * The mill list, with State and Status filters.
+ * The mill list, with State, Status and Needs attention filters.
  */
 class MillsTable
 {
@@ -73,6 +75,13 @@ class MillsTable
                     ->hidden($isAgent),
                 SelectFilter::make('status')
                     ->options(PublicationStatus::class),
+                // the dashboard widget and the By State statistics link here, one reason each
+                SelectFilter::make('attention')
+                    ->label('Needs attention')
+                    ->options(MillAttention::options())
+                    ->query(fn (Builder $query, array $data): Builder => ($reason = MillAttention::tryFrom($data['value'] ?? ''))
+                        ? $query->needsAttention($reason)
+                        : $query),
             ])
             ->recordActions([
                 ViewAction::make(),

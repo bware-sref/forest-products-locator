@@ -9,7 +9,7 @@ These scripts walk you through the Forest Products Network site task by task: wh
 | Part             | What it covers                                                                  | Who                                         | Time                                       |
 | ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
 | 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us    | Anyone                                      | About 75 minutes                           |
-| 2. Admin review  | Signing in to the admin panel, and approving and rejecting what visitors submit | Testers with a reviewer account and a phone | About 60 minutes                           |
+| 2. Admin review  | Signing in to the admin panel, and approving and rejecting what visitors submit | Testers with a reviewer account and a phone | About 70 minutes                           |
 | 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in                  | Anyone with a Mac; iPhone optional          | About 90 minutes, can be split across days |
 
 **Use the test site, never the live one.** Your submissions create real records and send real emails.
@@ -385,6 +385,25 @@ What you should see:
 - After the reset, the account is sent to set up two-factor sign-in again, as in 2.1.
 - The activity log shows the change as two-factor going from **on** to **off**, made by you.
 
+### 2.12 Find mills that need attention
+
+Do this after 2.7, with the business you approved in 2.4.
+
+1. On the admin dashboard, find **Mills needing attention** and note the number on each card.
+2. Open **Mills** from the menu, open your business, change **Status** to **Pending** and click **Save changes**.
+3. Go back to the dashboard and click the **Stuck in Pending** card.
+4. Open your business from that list, set its Status back to **Approved**, and save. Go back to the dashboard.
+5. If any other card has a number above 0, click it and open one or two of the mills it lists.
+6. Open **Statistics**, then **By State**, and pick your state. Find **Mills needing attention** near the bottom.
+
+What you should see:
+
+- Five cards: **Not on the map**, **Map pin may be wrong**, **Invalid**, **No county** and **Stuck in Pending**, each with a short explanation. A State Agent's numbers cover only their own state.
+- After step 2, **Stuck in Pending** is one higher. Clicking it opens the Mills list with the **Needs attention** filter set to Stuck in Pending, and your business is in it.
+- After step 4, **Stuck in Pending** is back to where it started.
+- A card with 0 isn't clickable. A card above 0 opens a list where every mill has the problem the card describes.
+- The statistics section lists the same five problems for your state, with links on the ones above 0. A State Agent's numbers match their dashboard.
+
 ## Part 3: Accessibility setup
 
 Part 3 checks the site works for people who can't use a mouse, can't see the screen, or need it enlarged. You don't need any experience; spend 15 minutes on this setup first, then the scripts in the next section.
@@ -614,6 +633,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 2.9 Sign in with a code and a recovery code    | Not done |                    |               |
 | 2.10 Manage two-factor sign-in on your profile | Not done |                    |               |
 | 2.11 Reset someone's two-factor sign-in        | Not done |                    |               |
+| 2.12 Find mills that need attention            | Not done |                    |               |
 | 3.1 Keyboard only                              | Not done |                    |               |
 | 3.2 VoiceOver: page structure                  | Not done |                    |               |
 | 3.3 VoiceOver: forms                           | Not done |                    |               |

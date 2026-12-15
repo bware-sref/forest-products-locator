@@ -19,3 +19,28 @@
 .dark .fi-in-placeholder {
     color: var(--gray-400);
 }
+
+/*
+ * Stat card icons (beside the label) are gray-400 / dark gray-500 in Filament: 2.6:1 on the white card, under the 3:1
+ * we hold icons to, and 3.7:1 on the dark one. Use the label's gray instead: 4.8:1 and 6.9:1.
+ */
+.fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    color: var(--gray-500);
+}
+
+.dark .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    color: var(--gray-400);
+}
+
+/*
+ * Mills needing attention (dashboard): the warning icon on a card with mills to fix. Only the icon is colored: Filament's
+ * ->color() would tint the explanation text too. Amber 700 is about 5:1 on the white card, amber 400 about 10:1 on the
+ * dark one (3:1 is the bar for icons). Cards with nothing to fix keep the gray check icon above.
+ */
+.fi-wi-stats-overview-stat.fpn-attention-alert .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    color: var(--warning-700);
+}
+
+.dark .fi-wi-stats-overview-stat.fpn-attention-alert .fi-wi-stats-overview-stat-label-ctn .fi-icon {
+    color: var(--warning-400);
+}
