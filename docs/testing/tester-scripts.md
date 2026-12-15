@@ -1,6 +1,6 @@
 # Tester Scripts: UAT and VoiceOver
 
-As of 2026-12-15.
+As of 2026-12-15 14:36 EST.
 
 ## Before you start
 
@@ -9,7 +9,7 @@ These scripts walk you through the Forest Products Network site task by task: wh
 | Part             | What it covers                                                                  | Who                                         | Time                                       |
 | ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
 | 1. Public site   | What visitors do: find mills, submit a business, suggest an edit, contact us    | Anyone                                      | About 75 minutes                           |
-| 2. Admin review  | Signing in to the admin panel, and approving and rejecting what visitors submit | Testers with a reviewer account and a phone | About 70 minutes                           |
+| 2. Admin review  | Signing in to the admin panel, and approving and rejecting what visitors submit | Testers with a reviewer account and a phone | About 75 minutes                           |
 | 3. Accessibility | Using the site by keyboard only, with VoiceOver, and zoomed in                  | Anyone with a Mac; iPhone optional          | About 90 minutes, can be split across days |
 
 **Use the test site, never the live one.** Your submissions create real records and send real emails.
@@ -154,7 +154,7 @@ Write down your business name for Part 2.
 
 1. Open any mill's page and click **Update this mill's information**.
 2. Check the form is filled in with the mill's current details.
-3. Change one or two things, such as the phone number and a wood species. Enter your own email in **Your Email**.
+3. Change one or two things, such as the phone number and a wood species. Also change the street address to another real address, a few miles away. Enter your own email in **Your Email**.
 4. Click **Submit**.
 5. Reload the mill's page.
 
@@ -253,6 +253,7 @@ What you should see:
 - The review page shows a table of current and proposed values, with your changes clearly marked.
 - After approving, a page headed "Approved" says you approved the change for that mill, that the person who submitted it will get an email, and that you can close the tab.
 - The mill's page shows your changes. If it doesn't yet, wait a few seconds and refresh.
+- Within a few minutes, the mill's map pin moves to the new address, and its county changes if the new address is in another county. If the new address can't be found, the mill drops off the map instead, and the admin dashboard lists it under **Not on the map** (script 2.12).
 
 ### 2.3 Reject a suggested edit
 
@@ -280,7 +281,7 @@ What you should see:
 
 - After approving, a page headed "Approved" says you approved the new business.
 - The business's page opens from the **View** link, and it appears in the mill list straight away.
-- Its map pin may take a few minutes: the address is turned into map coordinates in the background. If there is no pin after 15 minutes, note it.
+- Its map pin may take a few minutes: the address is turned into map coordinates in the background, and its county is filled in at the same time. If there is no pin after 15 minutes, note it.
 
 ### 2.5 Reject a new business
 
@@ -403,6 +404,23 @@ What you should see:
 - After step 4, **Stuck in Pending** is back to where it started.
 - A card with 0 isn't clickable. A card above 0 opens a list where every mill has the problem the card describes.
 - The statistics section lists the same five problems for your state, with links on the ones above 0. A State Agent's numbers match their dashboard.
+
+### 2.13 Look up a mill's location
+
+You need an account that can edit mills. Use the business you approved in 2.4, or any mill you're allowed to change.
+
+1. In the admin panel, open **Mills**, then open the mill.
+2. Click **Look up location** at the top of the page.
+3. Wait a minute, then refresh the page and check the address, map coordinates and county.
+4. Go back to **Mills**. Tick the boxes beside two or three mills, open the bulk actions menu, and choose **Look up locations**. Confirm.
+5. On the dashboard, if **Not on the map** is above 0, click it, select all the mills it lists, and look them up the same way. Check the card again after a few minutes.
+
+What you should see:
+
+- **Look up location** shows on a mill's view and edit pages, but only for accounts that can edit mills.
+- A message says the lookup is queued. After a minute or two the address is tidied up, the coordinates and county are filled in, and the mill's map pin matches its address.
+- The bulk action says how many mills were queued, and how many were skipped because they have neither an address nor map coordinates.
+- Mills whose address the lookup could find drop off **Not on the map**. Any that stay probably have a wrong or incomplete address: note one or two.
 
 ## Part 3: Accessibility setup
 
@@ -634,6 +652,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 2.10 Manage two-factor sign-in on your profile | Not done |                    |               |
 | 2.11 Reset someone's two-factor sign-in        | Not done |                    |               |
 | 2.12 Find mills that need attention            | Not done |                    |               |
+| 2.13 Look up a mill's location                 | Not done |                    |               |
 | 3.1 Keyboard only                              | Not done |                    |               |
 | 3.2 VoiceOver: page structure                  | Not done |                    |               |
 | 3.3 VoiceOver: forms                           | Not done |                    |               |

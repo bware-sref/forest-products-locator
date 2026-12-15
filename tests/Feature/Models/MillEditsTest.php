@@ -1,11 +1,16 @@
 <?php
 
+use App\Enums\MillAttention;
+use App\Jobs\GeocodeMill;
 use App\Models\Mill;
 use App\Models\MillEdit;
 use App\Models\MillType;
 use App\Models\State;
+use Illuminate\Support\Facades\Bus;
 
 beforeEach(function () {
+    // approve() queues a geocode, and the test queue is sync: never reach the real geocoding service
+    Bus::fake([GeocodeMill::class]);
     $this->state = State::factory()->create();
     $this->mill = Mill::factory()->for($this->state)->create();
 });
@@ -82,5 +87,46 @@ describe('isNewMill()', function () {
         ]);
 
         expect($edit->isNewMill())->toBeFalse();
+    });
+});
+
+describe('geocoding after approval', function () {
+    test('an approved address change drops the old pin and queues a lookup for the new address', function () {
+        expect($this->mill->hasLatLng())->toBeTrue();
+        $edit = MillEdit::factory()->for($this->mill)->withChanges(['physical_address' => '9 Elm Street'])->create();
+
+        $edit->approve();
+
+        expect($this->mill->fresh())
+            ->physical_address->toBe('9 Elm Street')
+            ->latitude->toBeNull()
+            ->longitude->toBeNull()
+            ->needs_geocode->toBeTrue();
+        Bus::assertDispatchedTimes(GeocodeMill::class, 1);
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->mill) && $job->allowFailures);
+    });
+
+    test('until the lookup succeeds, the mill needs attention as not on the map', function () {
+        MillEdit::factory()->for($this->mill)->withChanges(['physical_city' => 'Elsewhere'])->create()->approve();
+
+        expect(Mill::needsAttention(MillAttention::NoLocation)->pluck('id')->all())->toBe([$this->mill->id]);
+    });
+
+    test('an approved change that leaves the address alone keeps the pin and queues nothing', function () {
+        $before = $this->mill->only(['latitude', 'longitude']);
+        MillEdit::factory()->for($this->mill)->withChanges(['email' => 'new@example.com'])->create()->approve();
+
+        expect($this->mill->fresh()->only(['latitude', 'longitude']))->toEqual($before);
+        Bus::assertNotDispatched(GeocodeMill::class);
+    });
+
+    test('an approved new business is queued for a lookup', function () {
+        $edit = MillEdit::factory()->newBusiness(['state_id' => $this->state->id])->create();
+
+        $edit->approve();
+
+        $mill = Mill::find($edit->fresh()->mill_id);
+        expect($mill)->latitude->toBeNull()->needs_geocode->toBeTrue();
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($mill));
     });
 });

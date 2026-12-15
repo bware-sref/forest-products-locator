@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\PublicationStatus;
+use App\Models\County;
 use App\Models\Mill;
 use App\Services\CensusGeocoderService;
 use App\Services\GeocodingService;
@@ -155,6 +156,20 @@ class GeocodeMill implements ShouldQueue
             'latitude' => $results['latitude'] ?? $this->mill->latitude,
             'longitude' => $results['longitude'] ?? $this->mill->longitude,
         ];
+
+        /**
+         * Keep county_id in step with the county the lookup found. Outside an import nothing else sets it (imports
+         * have ProcessMillState, which only fills an empty one), so without this an approved new business never
+         * gets a county and a mill whose address moves keeps the old one. A county we can't match leaves it alone.
+         * Imported mills may have no state_id yet: ProcessMillState handles those.
+         */
+        if (! empty($results['county']) && $this->mill->state_id) {
+            $countyId = County::idInState($this->mill->state_id, $results['county']);
+
+            if ($countyId !== null) {
+                $updates['county_id'] = $countyId;
+            }
+        }
 
         $original = collect($this->mill->toArray())->only(array_keys($updates))->toArray();
 
