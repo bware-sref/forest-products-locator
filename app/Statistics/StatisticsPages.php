@@ -166,6 +166,7 @@ final class StatisticsPages
             'attention' => $stats->needsAttention(),
             'leastRecent' => $stats->leastRecentlyUpdated(),
             'canEditMills' => $this->access->user->can('mills.edit'),
+            'canSeeMills' => $this->access->user->can('mills.see'),
             'sections' => $this->stateSections($selected),
             'historyStarts' => Snapshots::firstDay(),
         ];

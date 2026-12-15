@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ImportSourceType;
+use App\Enums\MillAttention;
 use App\Enums\MillRawImportStatus;
 use App\Enums\PublicationStatus;
 use App\Helpers\Geo;
@@ -112,7 +113,6 @@ class Mill extends Model implements Sitemapable
         'contact_title',
         'telephone_2',
         'email_2',
-        'needs_review',
         'extended_attributes',
         'needs_geocode',
     ];
@@ -757,6 +757,17 @@ class Mill extends Model implements Sitemapable
     {
         return $query->withoutGlobalScope(ApprovedScope::class)
             ->where('status', PublicationStatus::Pending);
+    }
+
+    /**
+     * Mills an admin should look at (see MillAttention): with a reason, only that problem; without, any of them.
+     * Includes hidden mills (Invalid, Pending), so it drops ApprovedScope.
+     */
+    #[Scope]
+    protected function needsAttention(Builder $query, ?MillAttention $reason = null): void
+    {
+        $query->withoutGlobalScope(ApprovedScope::class)
+            ->whereRaw('('.($reason?->condition() ?? MillAttention::anyCondition()).')');
     }
 
     #[Scope]

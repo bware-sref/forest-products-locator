@@ -75,12 +75,22 @@
     </div>
 
     <div class="fs-grid fs-grid-3">
-        <x-filament::section heading="Mills needing attention" description="Mills flagged during import or geocoding, and mills missing from the map or county searches.">
+        <x-filament::section heading="Mills needing attention" description="Problems an admin can fix. Hidden mills (Invalid, Pending) are included.">
             <table class="fs-table">
                 <caption class="sr-only-stats">Mills needing attention</caption>
                 <tbody>
-                    @foreach ($attention as $label => $count)
-                        <tr><th scope="row">{{ $label }}</th><td class="num">{{ number_format($count) }}</td></tr>
+                    @foreach (\App\Enums\MillAttention::cases() as $reason)
+                        <tr>
+                            <th scope="row">
+                                @if ($canSeeMills && $attention[$reason->value] > 0)
+                                    <a href="{{ $links->millsNeedingAttention($reason, $state) }}">{{ $reason->label() }}</a>
+                                @else
+                                    {{ $reason->label() }}
+                                @endif
+                                <span class="fs-muted fs-small fs-note">{{ $reason->description() }}</span>
+                            </th>
+                            <td class="num">{{ number_format($attention[$reason->value]) }}</td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>

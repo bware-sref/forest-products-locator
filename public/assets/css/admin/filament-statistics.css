@@ -60,6 +60,7 @@
 .stats-root .fs-muted { color: var(--gray-600); font-size: .875rem; }
 .dark .stats-root .fs-muted { color: var(--gray-400); }
 .stats-root .fs-small { font-size: .8125rem; }
+.stats-root .fs-note { display: block; font-weight: 400; }
 .stats-root .fs-mt { margin-top: .75rem; }
 .stats-root .fs-mb { margin-bottom: .75rem; }
 .stats-root a.fs-link, .stats-root .fs-table a, .stats-root .fs-prose a {

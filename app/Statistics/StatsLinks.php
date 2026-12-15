@@ -2,6 +2,7 @@
 
 namespace App\Statistics;
 
+use App\Enums\MillAttention;
 use App\Filament\Clusters\Statistics\Pages\Activity;
 use App\Filament\Clusters\Statistics\Pages\ByState;
 use App\Filament\Clusters\Statistics\Pages\CompareStates;
@@ -37,6 +38,17 @@ class StatsLinks
     public function millList(State $state): string
     {
         return MillResource::getUrl('index', ['filters' => ['state_id' => ['value' => $state->id]]]);
+    }
+
+    /**
+     * The Mills list, filtered to one MillAttention problem (and one state, when given).
+     */
+    public function millsNeedingAttention(MillAttention $reason, ?State $state = null): string
+    {
+        return MillResource::getUrl('index', ['filters' => array_filter([
+            'attention' => ['value' => $reason->value],
+            'state_id' => $state ? ['value' => $state->id] : null,
+        ])]);
     }
 
     /**
