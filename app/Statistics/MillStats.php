@@ -2,8 +2,10 @@
 
 namespace App\Statistics;
 
+use App\Enums\MillAttention;
 use App\Models\County;
 use App\Models\Mill;
+use App\Models\Scopes\ApprovedScope;
 use App\Models\State;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -376,25 +378,16 @@ final class MillStats
     }
 
     /**
-     * Mills flagged for follow-up, and gaps that keep a mill off the map or out of county searches.
+     * How many mills have each MillAttention problem, hidden mills (Invalid, Pending) included.
      *
-     * @return array<string, int>
+     * @return array<string, int> MillAttention value => count
      */
     public function needsAttention(): array
     {
-        $row = $this->mills()->toBase()->selectRaw(
-            'SUM(CASE WHEN mills.needs_review = 1 THEN 1 ELSE 0 END) AS needs_review, '
-            .'SUM(CASE WHEN mills.needs_geocode = 1 THEN 1 ELSE 0 END) AS needs_geocode, '
-            .'SUM(CASE WHEN mills.latitude IS NULL OR mills.longitude IS NULL THEN 1 ELSE 0 END) AS no_location, '
-            .'SUM(CASE WHEN mills.county_id IS NULL THEN 1 ELSE 0 END) AS no_county',
-        )->first();
-
-        return [
-            'Flagged for review' => (int) ($row->needs_review ?? 0),
-            'Waiting for geocoding' => (int) ($row->needs_geocode ?? 0),
-            'Not on the map (no location)' => (int) ($row->no_location ?? 0),
-            'No county' => (int) ($row->no_county ?? 0),
-        ];
+        return MillAttention::counts(
+            Mill::withoutGlobalScope(ApprovedScope::class)
+                ->when($this->stateId, fn (Builder $q) => $q->where('mills.state_id', $this->stateId)),
+        );
     }
 
     /**
