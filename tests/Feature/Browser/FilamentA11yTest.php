@@ -45,6 +45,7 @@ beforeEach(function () {
 
 $pages = [
     'dashboard' => fn () => '/admin',
+    'profile' => fn () => '/admin/profile',
     'faqs' => fn () => '/admin/faqs',
     'faq create' => fn () => '/admin/faqs/create',
     'faq view' => fn () => '/admin/faqs/'.test()->faq->id,
@@ -118,4 +119,15 @@ test('the login page has no accessibility issues', function () {
     auth()->logout();
 
     visit('/admin/login')->assertNoAccessibilityIssues(a11yLevel());
+})->group('a11y', 'filament');
+
+test('the two-factor setup page has no accessibility issues', function () {
+    // everyone who hasn't set up two-factor sign-in is sent here before they can use the panel
+    $newcomer = User::factory()->withoutAppAuthentication()->create();
+    $newcomer->givePermissionTo('mills.see');
+    $this->actingAs($newcomer);
+
+    visit('/admin/multi-factor-authentication/set-up')
+        ->assertSee('authenticator app')
+        ->assertNoAccessibilityIssues(a11yLevel());
 })->group('a11y', 'filament');

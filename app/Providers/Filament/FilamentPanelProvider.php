@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\UploadedFileName;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Forms\Components\FileUpload;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -82,6 +83,14 @@ class FilamentPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Profile (user menu): change your name, email or password (both need your current password), and
+            // manage two-factor sign-in: new recovery codes, or moving it to a new phone.
+            ->profile(isSimple: false)
+            // Everyone signs in with a code from an authenticator app as well as their password; whoever hasn't set
+            // it up yet is sent to do so first. Recovery codes cover a lost phone; a Superadmin can reset it too.
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ], isRequired: true)
             ->brandName('FPN Admin')
             ->colors([
                 'primary' => self::PRIMARY,

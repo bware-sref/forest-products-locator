@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Resources\Users\Actions\ResetTwoFactorAction;
 use App\Filament\Resources\Users\Pages\Concerns\SavesUserAccess;
 use App\Filament\Resources\Users\UserResource;
 use Filament\Actions\DeleteAction;
@@ -18,6 +19,7 @@ class EditUser extends EditRecord
     {
         return [
             ViewAction::make(),
+            ResetTwoFactorAction::make(),
             // hidden for the last Superadmin, and for other users unless a Superadmin (UserResource::recordAllows())
             DeleteAction::make(),
         ];

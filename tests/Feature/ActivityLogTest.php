@@ -94,7 +94,7 @@ describe('what gets logged', function () {
         expect($logged)->toContain('Renamed')
             ->not->toContain('a-brand-new-password')
             ->not->toContain($user->fresh()->password)
-            ->not->toContain('two_factor');
+            ->not->toContain('app_authentication');
     });
 
     test('that a password changed is logged, with a marker in place of the password', function () {
