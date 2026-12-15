@@ -313,7 +313,7 @@ class MillEdit extends Model
          * The mill's changes are logged as a public submission, with this submission's id; whoever approved it is
          * logged as the causer.
          */
-        ActivitySource::as(ActivitySource::PUBLIC_SUBMISSION, fn () => DB::transaction(function () {
+        $mill = ActivitySource::as(ActivitySource::PUBLIC_SUBMISSION, fn () => DB::transaction(function (): Mill {
             $edits = $this->prepareSubmitted('id', []);
 
             /**
@@ -322,6 +322,16 @@ class MillEdit extends Model
             $fill = $this->mill ?? Mill::make();
             $relationsBefore = RelationChanges::snapshot($fill, array_map(fn ($key) => Str::camel($key), Mill::N_TO_N));
             $fill->fill($edits);
+
+            /**
+             * A new physical address makes the old pin wrong. The public form has no coordinates, so drop them rather
+             * than leave the mill on the map in the old place: geocoding (below) finds the new ones, and if it can't,
+             * the mill shows under "Not on the map" in Mills needing attention.
+             */
+            if ($fill->exists && $fill->isDirty(Mill::GEOCODE_ADDRESS_FIELDS) && ! $fill->isDirty(['latitude', 'longitude'])) {
+                $fill->latitude = null;
+                $fill->longitude = null;
+            }
 
             // save mill changes
             if (! $fill->save()) {
@@ -360,7 +370,15 @@ class MillEdit extends Model
                 'mill_id' => $fill->id,
                 'reviewed_at' => now(),
             ]);
+
+            return $fill;
         }), ['mill_edit_id' => $this->id]);
+
+        /**
+         * Look up coordinates for a new business, or for a changed address. Queued after the commit, so the job
+         * can't run before the mill is saved.
+         */
+        $mill->geocodeIfNeeded();
 
         // Log::debug("\n".self::class."::approve():\n");
 

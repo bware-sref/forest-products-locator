@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Mills\Tables;
 
 use App\Enums\MillAttention;
 use App\Enums\PublicationStatus;
+use App\Filament\Resources\Mills\Actions\LookUpLocationAction;
 use App\Filament\Resources\Mills\MillResource;
 use App\Models\State;
 use Filament\Actions\BulkActionGroup;
@@ -89,6 +90,7 @@ class MillsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    LookUpLocationAction::bulk(),
                     DeleteBulkAction::make(),
                 ]),
             ]);

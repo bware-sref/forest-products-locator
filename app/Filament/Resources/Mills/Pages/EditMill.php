@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Mills\Pages;
 
+use App\Filament\Resources\Mills\Actions\LookUpLocationAction;
 use App\Filament\Resources\Mills\MillResource;
 use App\Filament\Resources\Mills\Pages\Concerns\SavesMills;
 use Filament\Actions\DeleteAction;
@@ -17,6 +18,7 @@ class EditMill extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            LookUpLocationAction::make(),
             ViewAction::make(),
             DeleteAction::make(),
         ];

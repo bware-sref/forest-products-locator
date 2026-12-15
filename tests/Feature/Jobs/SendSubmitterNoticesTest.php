@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\UserRoles;
+use App\Jobs\GeocodeMill;
 use App\Jobs\ProcessMill;
 use App\Jobs\SendMillEditApprovalNotice;
 use App\Jobs\SendMillEditRejectionNotice;
@@ -20,8 +21,8 @@ use Spatie\Permission\Models\Role;
  * Superadmins and Administrators BCC'd. State Agents and state contacts aren't copied.
  */
 beforeEach(function () {
-    // approve() for a new business dispatches nothing itself, but keep geocoding etc. out of the way regardless
-    Bus::fake([ProcessMill::class]);
+    // approve() queues a geocode for a new business or a changed address: keep it (and the import jobs) out of the way
+    Bus::fake([ProcessMill::class, GeocodeMill::class]);
 
     $this->state = State::factory()->create();
     $this->mill = Mill::factory()->for($this->state)->create(['mill_name' => 'Old Name Lumber']);

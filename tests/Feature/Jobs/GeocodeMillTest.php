@@ -2,6 +2,7 @@
 
 use App\Enums\PublicationStatus;
 use App\Jobs\GeocodeMill;
+use App\Models\County;
 use App\Services\CensusGeocoderService;
 use App\Services\GeocodingService;
 
@@ -195,4 +196,50 @@ test('a lookup error fails the job and counts a failed row', function () {
         ->toThrow(RuntimeException::class, 'AWS is down');
 
     expect($import->fresh()->failed_rows)->toBe(1);
+});
+
+describe('county', function () {
+    beforeEach(function () {
+        $this->georgia = namedState('Georgia', 'GA');
+        $this->clarke = County::factory()->create(['state_id' => $this->georgia->id, 'name' => 'Clarke', 'full_name' => 'Clarke County']);
+        $this->oconee = County::factory()->create(['state_id' => $this->georgia->id, 'name' => 'Oconee', 'full_name' => 'Oconee County']);
+    });
+
+    test('the county the lookup found becomes the mill\'s county', function (string $found) {
+        $mill = makePendingMill(['state_id' => $this->georgia->id, 'raw_physical_address' => '123 timber road athens ga']);
+        $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult(['county' => $found]));
+
+        (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+        expect(freshMill($mill)->county_id)->toBe($this->clarke->id);
+    })->with(['name' => 'Clarke', 'full name' => 'Clarke County']);
+
+    test('a mill whose address moved gets the new county', function () {
+        $mill = makePendingMill(['state_id' => $this->georgia->id, 'county_id' => $this->oconee->id, 'raw_physical_address' => '123 timber road athens ga']);
+        $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult());
+
+        (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+        expect(freshMill($mill)->county_id)->toBe($this->clarke->id);
+    });
+
+    test('a county we can\'t match, or one in another state, leaves the county alone', function (string $found) {
+        $alabama = namedState('Alabama', 'AL');
+        County::factory()->create(['state_id' => $alabama->id, 'name' => 'Lee', 'full_name' => 'Lee County']);
+        $mill = makePendingMill(['state_id' => $this->georgia->id, 'county_id' => $this->oconee->id, 'raw_physical_address' => '123 timber road athens ga']);
+        $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult(['county' => $found]));
+
+        (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+        expect(freshMill($mill)->county_id)->toBe($this->oconee->id);
+    })->with(['unknown' => 'Atlantis', 'other state' => 'Lee']);
+
+    test('a mill with no state yet is left for ProcessMillState', function () {
+        $mill = makePendingMill(['raw_physical_address' => '123 timber road athens ga']);
+        $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult());
+
+        (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+        expect(freshMill($mill))->county_id->toBeNull()->county_name->toBe('Clarke');
+    });
 });

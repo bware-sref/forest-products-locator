@@ -60,6 +60,23 @@ class County extends Model
     }
 
     /**
+     * The id of the state's county with this name, as a geocoder gives it ("Clarke" or "Clarke County"), or null.
+     */
+    public static function idInState(int $stateId, string $name): ?int
+    {
+        $name = trim($name);
+
+        if ($name === '') {
+            return null;
+        }
+
+        return static::query()
+            ->where('state_id', $stateId)
+            ->where(fn ($query) => $query->where('name', $name)->orWhere('full_name', $name))
+            ->value('id');
+    }
+
+    /**
      * County hasMany Mills
      */
     public function mills(): HasMany
