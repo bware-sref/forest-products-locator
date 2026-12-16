@@ -931,16 +931,36 @@ class Mill extends Model implements Sitemapable
      * Queue a geocode after an admin save or an approved public submission, when the address changed or there are no
      * coordinates yet.
      * Not for mills with neither address nor coordinates: GeocodeMill would mark those Invalid, which hides them.
+     * A lookup that errors fails the job for real (Admin → Queue → Failed Jobs) instead of being swallowed, so a
+     * problem with the address or the geocoding service doesn't go unnoticed.
      */
     public function geocodeIfNeeded(): void
     {
+        // an admin who adds coordinates to an Invalid mill needs no lookup to make it valid
+        $this->restoreIfLocated();
+
         if (! ($this->hasAddress() || $this->hasLatLng())) {
             return;
         }
 
         if ($this->needs_geocode || ! $this->hasLatLng()) {
-            GeocodeMill::dispatch($this, allowFailures: true);
+            GeocodeMill::dispatch($this);
         }
+    }
+
+    /**
+     * Invalid means GeocodeMill found the mill with neither an address nor coordinates. Once it has coordinates
+     * (a lookup found them, or an admin entered them) that no longer holds, so it goes back to Approved, as the
+     * admin editing it intended. A lookup that finds nothing leaves it Invalid for someone to look at.
+     * Returns whether the status changed.
+     */
+    public function restoreIfLocated(): bool
+    {
+        if ($this->status !== PublicationStatus::Invalid || ! $this->hasLatLng()) {
+            return false;
+        }
+
+        return $this->update(['status' => PublicationStatus::Approved]);
     }
 
     /**
@@ -959,7 +979,7 @@ class Mill extends Model implements Sitemapable
 
         // quietly: the request isn't a change worth an activity log entry, and the saving hook has nothing to do
         $this->forceFill(['needs_geocode' => true])->saveQuietly();
-        GeocodeMill::dispatch($this, allowFailures: true);
+        GeocodeMill::dispatch($this);
 
         return true;
     }
