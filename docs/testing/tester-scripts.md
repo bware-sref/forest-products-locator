@@ -1,8 +1,8 @@
 # Tester Scripts: UAT and VoiceOver
 
-As of 2026-12-15 14:36 EST.
-
 ## Before you start
+
+As of 2026-12-15 14:36 EST.
 
 These scripts walk you through the Forest Products Network site task by task: what to do, and what should happen. Do them in order within a part; the parts can be done separately, by different people.
 
@@ -48,6 +48,8 @@ Give each problem a severity:
 Send your notes to: bware@sref.info
 
 ## Part 1: Public site
+
+As of 2026-12-15 14:36 EST.
 
 Each script has a goal, the steps, and what you should see. If what you see differs, that is a finding, even if the site still works.
 
@@ -216,6 +218,8 @@ What you should see:
 - In every case, **Choose location** still works.
 
 ## Part 2: Admin review
+
+As of 2026-12-15 14:36 EST.
 
 Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link to a review page, where they approve or reject it. Reviewers who are logged in to the admin panel can also reach the same page from the dashboard (script 2.8). The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
 
@@ -424,6 +428,8 @@ What you should see:
 
 ## Part 3: Accessibility setup
 
+As of 2026-12-15 14:36 EST.
+
 Part 3 checks the site works for people who can't use a mouse, can't see the screen, or need it enlarged. You don't need any experience; spend 15 minutes on this setup first, then the scripts in the next section.
 
 ### Keyboard-only browsing
@@ -623,6 +629,8 @@ What you should hear:
 - Picking an FAQ result moves VoiceOver to that question.
 
 ## Results
+
+As of 2026-12-15 14:36 EST.
 
 Each tester fills in their own copy of this table: copy it into a new doc or your notes, or ask for your own copy of this doc. Use **Pass with notes** when it worked but something was off, and **Blocked** when you couldn't start, such as a missing review email.
 
