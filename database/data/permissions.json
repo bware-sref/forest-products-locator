@@ -48,6 +48,14 @@
         "guard_name": "web"
     },
     {
+        "name": "queue.edit",
+        "guard_name": "web"
+    },
+    {
+        "name": "queue.see",
+        "guard_name": "web"
+    },
+    {
         "name": "roles.edit",
         "guard_name": "web"
     },
