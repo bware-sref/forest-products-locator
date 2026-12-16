@@ -243,3 +243,52 @@ describe('county', function () {
         expect(freshMill($mill))->county_id->toBeNull()->county_name->toBe('Clarke');
     });
 });
+
+test('an Invalid mill is approved again once a lookup finds its location', function () {
+    $mill = makePendingMill(['status' => PublicationStatus::Invalid, 'raw_physical_address' => '123 Timber Rd Athens GA']);
+
+    $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult());
+
+    (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+    expect(freshMill($mill)->status)->toBe(PublicationStatus::Approved);
+});
+
+test('an Invalid mill stays Invalid when the lookup finds nothing', function () {
+    $mill = makePendingMill(['status' => PublicationStatus::Invalid, 'raw_physical_address' => 'Nowhere At All']);
+
+    $this->geo->shouldReceive('geocode')->once()->andReturn(null);
+
+    (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+    expect(freshMill($mill)->status)->toBe(PublicationStatus::Invalid);
+});
+
+test('other statuses are left alone by a successful lookup', function (PublicationStatus $status) {
+    $mill = makePendingMill(['status' => $status, 'raw_physical_address' => '123 Timber Rd Athens GA']);
+
+    $this->geo->shouldReceive('geocode')->once()->andReturn(geocodeResult());
+
+    (new GeocodeMill($mill))->handle($this->geo, $this->census);
+
+    expect(freshMill($mill)->status)->toBe($status);
+})->with([PublicationStatus::Pending, PublicationStatus::Rejected]);
+
+test('an admin who gives an Invalid mill coordinates makes it valid without a lookup', function () {
+    Bus::fake();
+    $mill = makePendingMill(['status' => PublicationStatus::Invalid]);
+    $mill->update(['latitude' => 33.95, 'longitude' => -83.38]);
+
+    $mill->geocodeIfNeeded();
+
+    expect(freshMill($mill)->status)->toBe(PublicationStatus::Approved);
+});
+
+test('an Invalid mill without coordinates stays Invalid when saved', function () {
+    Bus::fake();
+    $mill = makePendingMill(['status' => PublicationStatus::Invalid]);
+
+    $mill->geocodeIfNeeded();
+
+    expect(freshMill($mill)->status)->toBe(PublicationStatus::Invalid);
+});

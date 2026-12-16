@@ -103,7 +103,7 @@ describe('geocoding after approval', function () {
             ->longitude->toBeNull()
             ->needs_geocode->toBeTrue();
         Bus::assertDispatchedTimes(GeocodeMill::class, 1);
-        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->mill) && $job->allowFailures);
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->mill) && ! $job->allowFailures);
     });
 
     test('until the lookup succeeds, the mill needs attention as not on the map', function () {
