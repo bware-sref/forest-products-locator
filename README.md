@@ -1,59 +1,84 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Forest Products Network (FPN)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A public directory and map of forest products businesses (sawmills and other wood-using mills) in the southern United States, with a state page for each state and a review workflow for keeping the listings accurate.
 
-## About Laravel
+- **Visitors** find mills on a map or list, filter by state, mill type, wood species and distance, submit a new business, suggest an edit, read the FAQs, and contact the team.
+- **Reviewers** (State Agents, Administrators, Superadmins) approve or reject submissions by email link or from the admin dashboard.
+- **Admins** manage mills, states, counties, mill types, wood species, FAQs, users and roles, run spreadsheet and ArcGIS imports, and watch the job queue, all at `/admin`.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Stack
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer     | What                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------ |
+| Backend   | Laravel 13, PHP 8.4, MySQL 8.4 locally (QA runs MariaDB 11.4)                              |
+| Frontend  | Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui, Leaflet maps, Wayfinder for routes |
+| Admin     | Filament 5 at `/admin`, with mandatory two-factor sign-in                                  |
+| Access    | Spatie Permission (roles and `table.action` permissions seeded from `database/data/`)      |
+| Auditing  | Spatie Activitylog 5 (Admin → Activity Log)                                                |
+| Geocoding | AWS Location Service, behind `GeocodeMill` and related jobs                                |
+| Queues    | Database queue, with a Filament view of pending and failed jobs (Superadmins)              |
+| Tests     | Pest 4, including Playwright browser and axe accessibility tests                           |
+| Local dev | Laravel Sail                                                                               |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Local setup
 
-## Learning Laravel
+Use Sail for everything, and run artisan as the `sail` user (`sail artisan` does this; commands run as root leave root-owned files that break the app).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+cp .env.example .env
+composer install
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build      # or: sail composer dev
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Notes:
 
-## Laravel Sponsors
+- Run npm through Sail. A host `npm run build` fails because Wayfinder calls `php`.
+- Fill in the AWS credentials in `.env` for geocoding. Use the IAM key pair (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`); `AWS_LOCATION_API_KEY` is unused.
+- Mail goes to Mailhog locally. Map, rate limit and geocoding settings are all in `.env.example` with comments.
+- Job queue work (geocoding, emails, imports) needs a worker: `sail artisan queue:work`, or `sail composer dev`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Tests and linting
 
-### Premium Partners
+```bash
+./vendor/bin/sail test                        # full suite, including browser tests
+./vendor/bin/sail test --exclude-group=network   # skip tests that call outside services (e.g. offline)
+./vendor/bin/sail bin pint                    # PHP formatting
+./vendor/bin/sail npm run lint                # ESLint
+./vendor/bin/sail npm run format              # Prettier
+./vendor/bin/sail npm run types               # tsc
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Run the full suite and lint before pushing. Don't run two full suite runs at once, since browser tests share servers and ports. Create a `State` first when writing factories.
+
+## Where things are
+
+| Path                              | What                                                                       |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `app/Filament/`                   | Admin panel resources, pages and widgets                                   |
+| `app/Jobs/`                       | Background jobs, such as `GeocodeMill` and the import and review jobs      |
+| `app/Console/Commands/`           | Imports (`mills:import-file`, `mills:import-arcgis`), sitemap, statistics  |
+| `app/Models/Mill.php`             | The core model: statuses, geocoding and review behavior                    |
+| `resources/js/`                   | React pages and components (Inertia)                                       |
+| `database/data/`                  | Seed data for permissions and roles                                        |
+| `deploy/`                         | Deployment scripts and Supervisor configs; see [deploy/readme.md](deploy/readme.md) |
+| `docs/testing/`                   | UAT tester scripts; see [docs/testing/README.md](docs/testing/README.md)   |
+| `docs/accessibility/`             | WCAG 2.2 AA audit findings and manual test plan                            |
+| [CHANGELOG.md](CHANGELOG.md)      | Notable changes and behavior differences, newest first                     |
+
+The `zed:*` artisan commands are hand-run maintenance tools (re-mapping counties, states, mill types and so on). They only force or override data when you ask them to.
+
+## Environments
+
+- **Local:** Sail.
+- **QA:** https://fpn.sref.info, a small AWS instance running MariaDB on RDS. Test against it before anything else; verify raw SQL on both MySQL and MariaDB.
+- **Production:** not built yet.
+
+Deploys run `deploy/bin/deploy-from-github.sh`: it builds a release, migrates in maintenance mode, switches the `current` symlink, restarts the queue worker and the Inertia SSR server, and rolls everything back if a step fails. The scheduler (`php artisan schedule:run` every minute) must be running; today it only captures the daily statistics snapshot.
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Work on a branch, open a pull request into `main`, and let CI (lint and tests) pass. When a change alters code behavior or what testers see, update the changelog, and the tester scripts under `docs/testing/tester-scripts/` (then run `bash docs/testing/build-tester-scripts.sh`).
