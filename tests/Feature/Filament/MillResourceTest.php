@@ -176,7 +176,7 @@ describe('geocoding', function () {
             ->call('create')
             ->assertHasNoFormErrors();
 
-        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->mill_name === 'New Filament Mill' && $job->allowFailures);
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->mill_name === 'New Filament Mill' && ! $job->allowFailures);
     });
 
     it('does not geocode a new mill that has an address and coordinates', function () {
@@ -237,7 +237,7 @@ describe('looking up locations', function () {
 
         expect($this->located->fresh()->needs_geocode)->toBeTrue()
             ->and(Activity::count())->toBe($activities);
-        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->located) && $job->allowFailures);
+        Bus::assertDispatched(GeocodeMill::class, fn (GeocodeMill $job) => $job->mill->is($this->located) && ! $job->allowFailures);
     });
 
     it('is on the edit page too', function () {
