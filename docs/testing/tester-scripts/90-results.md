@@ -1,6 +1,6 @@
 ## Results
 
-As of 2026-12-15 14:36 EST.
+As of 2026-12-16 12:45 EST.
 
 Each tester fills in their own copy of this table: copy it into a new doc or your notes, or ask for your own copy of this doc. Use **Pass with notes** when it worked but something was off, and **Blocked** when you couldn't start, such as a missing review email.
 
@@ -31,6 +31,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 2.11 Reset someone's two-factor sign-in        | Not done |                    |               |
 | 2.12 Find mills that need attention            | Not done |                    |               |
 | 2.13 Look up a mill's location                 | Not done |                    |               |
+| 2.14 Check the job queue (Superadmins only)    | Not done |                    |               |
 | 3.1 Keyboard only                              | Not done |                    |               |
 | 3.2 VoiceOver: page structure                  | Not done |                    |               |
 | 3.3 VoiceOver: forms                           | Not done |                    |               |
