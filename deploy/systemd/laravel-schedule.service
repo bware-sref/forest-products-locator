@@ -1,0 +1,20 @@
+# systemd service that runs Laravel's scheduler once. laravel-schedule.timer starts it every minute.
+# Laravel decides which of the tasks in routes/console.php are due, so adding a task there needs no change here.
+#
+# Fill in the placeholders below (<APP_PATH>, <PHP_BIN>, <WWW_USER>) for
+# each environment (QA, live), then:
+#   sudo cp laravel-schedule.service laravel-schedule.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now laravel-schedule.timer
+#
+[Unit]
+Description=Run Laravel scheduler
+# a timer-started run is skipped if the previous one is still going, so a slow task can delay the next tick but never overlaps itself
+
+[Service]
+Type=oneshot
+User=<WWW_USER>
+# <APP_PATH> is the site root that holds the 'current' symlink, so each run picks up the latest release
+WorkingDirectory=<APP_PATH>/current
+ExecStart=<PHP_BIN> artisan schedule:run --no-interaction
+# a failed run (non-zero exit) shows up in 'systemctl status laravel-schedule' and the journal
