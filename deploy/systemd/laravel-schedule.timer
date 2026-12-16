@@ -1,0 +1,15 @@
+# Starts laravel-schedule.service every minute, which is what Laravel's scheduler expects.
+# See laravel-schedule.service for install steps.
+[Unit]
+Description=Run Laravel scheduler every minute
+
+[Timer]
+OnCalendar=minutely
+# the default accuracy is 1 minute, which would let runs drift; tasks like dailyAt('23:30') should fire on time
+AccuracySec=1s
+# don't replay ticks missed while the server was down; the scheduler only cares about the current minute
+Persistent=false
+Unit=laravel-schedule.service
+
+[Install]
+WantedBy=timers.target

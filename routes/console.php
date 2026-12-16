@@ -10,7 +10,7 @@ Artisan::command('inspire', function () {
 
 /**
  * Daily statistics history (App\Statistics\Snapshots). Runs late in the day so it reflects that day's changes.
- * Needs the scheduler running on the server (`php artisan schedule:run` every minute); without it, the Statistics
+ * Needs the scheduler running on the server (a systemd timer runs `php artisan schedule:run` every minute); without it, the Statistics
  * pages still record a snapshot the first time someone opens them each day.
  */
 Schedule::command('statistics:snapshot')->dailyAt('23:30');

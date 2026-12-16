@@ -10,6 +10,9 @@
     - __supervisor/__
         - __inertia-ssr.conf__ - config file for a supervisor task that manages the InertiaJS SSR server
         - __laravel-worker.conf__ - config file for a supervisor task that manages the Laravel job queue worker
+    - __systemd/__
+        - __github-update-check.service__ / __github-update-check.timer__ - a systemd timer that runs `github-update-check.sh` 5 minutes after boot and every 15 minutes after that; the script triggers a deployment when the branch has new commits
+        - __laravel-schedule.service__ / __laravel-schedule.timer__ - a systemd timer that runs `php artisan schedule:run` every minute; Laravel decides what's due, so new scheduled tasks need no change here
 
 ## How a deployment goes
 1. Build the new release in `releases/<timestamp>` while the live site keeps serving the current release: clone, symlink the shared `.env` and `storage`, composer, `storage:link`, npm install and `build:ssr`, `optimize`.
@@ -31,7 +34,7 @@ If the migration rollback itself fails, the script stops there: the site is __le
 
 ## Optional configs
 These have defaults and can be added to `deploy.conf`:
-- `FILE_USER` / `FILE_GROUP` - owner of the web-writable directories (default `ec2-user` / `apache`)
+- `FILE_USER` / `FILE_GROUP` - owner and group of the web-writable directories (default `ec2-user` / `nginx`)
 - `RELEASES_TO_KEEP` - successful releases to keep (default `3`)
 - `REQUEST_DRAIN_SECONDS` - how long to wait after `artisan down` before migrating (default `5`)
 
@@ -43,3 +46,25 @@ sudo cp <file>.conf /etc/supervisor/conf.d/
 sudo supervisorctl reread
 sudo supervisorctl update
 ```
+
+## Scheduler (systemd timer)
+One timer drives every scheduled task (see `routes/console.php`). Fill in the placeholders in `laravel-schedule.service` (`<APP_PATH>`, `<PHP_BIN>`, `<WWW_USER>`), then:
+
+```
+sudo cp deploy/systemd/laravel-schedule.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now laravel-schedule.timer
+```
+
+Check it with `systemctl list-timers laravel-schedule`, `systemctl status laravel-schedule` and `journalctl -u laravel-schedule`. The service runs from `<APP_PATH>/current`, so deploys need no restart. It runs fresh each minute, and Laravel skips scheduled tasks while the site is in maintenance mode, so the deploy script doesn't need to touch it. Missed ticks aren't replayed after downtime (`Persistent=false`).
+
+## Update check (systemd timer)
+`github-update-check.timer` starts `github-update-check.service` 5 minutes after boot, then 15 minutes after each run finishes. The service runs `github-update-check.sh` (copy it to `/usr/local/bin` first), which deploys if the branch has new commits. Fill in the placeholders in `github-update-check.service` (`<SCRIPT_PATH>`, `<WWW_USER>`, `<APP_PATH>`), then install the same way as the scheduler:
+
+```
+sudo cp deploy/systemd/github-update-check.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now github-update-check.timer
+```
+
+Check it with `systemctl list-timers github-update-check` and `journalctl -u github-update-check`.
