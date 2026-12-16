@@ -1,0 +1,24 @@
+# systemd service that checks for updates in a github repo.
+# Triggers a deployment when updates are found.
+#
+# Fill in the placeholders below (<APP_PATH>, <WWW_USER>, <SCRIPT_PATH>) for
+# each environment (QA, live), then:
+#   sudo cp github-update-check.service github-update-check.timer /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now github-update-check.timer
+#
+
+[Unit]
+Description=Check Github for updates and trigger deployment
+# we need network for this to work
+After=network.target
+
+[Service]
+# run and exit
+Type=oneshot
+# path to script, e.g., /usr/local/bin/github-update-check.sh
+ExecStart=<SCRIPT_PATH>
+# user to use
+User=<WWW_USER>
+# Working directory in which script should execute
+WorkingDirectory=<APP_PATH>/current

@@ -64,7 +64,7 @@ Run the full suite and lint before pushing. Don't run two full suite runs at onc
 | `app/Models/Mill.php`             | The core model: statuses, geocoding and review behavior                    |
 | `resources/js/`                   | React pages and components (Inertia)                                       |
 | `database/data/`                  | Seed data for permissions and roles                                        |
-| `deploy/`                         | Deployment scripts and Supervisor configs; see [deploy/readme.md](deploy/readme.md) |
+| `deploy/`                         | Deployment scripts, Supervisor configs and systemd units; see [deploy/readme.md](deploy/readme.md) |
 | `docs/testing/`                   | UAT tester scripts; see [docs/testing/README.md](docs/testing/README.md)   |
 | `docs/accessibility/`             | WCAG 2.2 AA audit findings and manual test plan                            |
 | [CHANGELOG.md](CHANGELOG.md)      | Notable changes and behavior differences, newest first                     |
@@ -77,7 +77,7 @@ The `zed:*` artisan commands are hand-run maintenance tools (re-mapping counties
 - **QA:** https://fpn.sref.info, a small AWS instance running MariaDB on RDS. Test against it before anything else; verify raw SQL on both MySQL and MariaDB.
 - **Production:** not built yet.
 
-Deploys run `deploy/bin/deploy-from-github.sh`: it builds a release, migrates in maintenance mode, switches the `current` symlink, restarts the queue worker and the Inertia SSR server, and rolls everything back if a step fails. The scheduler (`php artisan schedule:run` every minute) must be running; today it only captures the daily statistics snapshot.
+Deploys run `deploy/bin/deploy-from-github.sh`: it builds a release, migrates in maintenance mode, switches the `current` symlink, restarts the queue worker and the Inertia SSR server, and rolls everything back if a step fails. The scheduler must be running (a systemd timer, see [deploy/readme.md](deploy/readme.md#scheduler-systemd-timer)); today it only captures the daily statistics snapshot.
 
 ## Contributing
 
