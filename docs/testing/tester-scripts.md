@@ -219,7 +219,7 @@ What you should see:
 
 ## Part 2: Admin review
 
-As of 2026-12-15 14:36 EST.
+As of 2026-12-16 12:45 EST.
 
 Every new business and every suggested edit waits for a reviewer before it appears on the site. Reviewers get an email with a link to a review page, where they approve or reject it. Reviewers who are logged in to the admin panel can also reach the same page from the dashboard (script 2.8). The email goes to the site's administrators and to the reviewers for the mill's state; see "Where review emails go during testing" above.
 
@@ -425,6 +425,29 @@ What you should see:
 - A message says the lookup is queued. After a minute or two the address is tidied up, the coordinates and county are filled in, and the mill's map pin matches its address.
 - The bulk action says how many mills were queued, and how many were skipped because they have neither an address nor map coordinates.
 - Mills whose address the lookup could find drop off **Not on the map**. Any that stay probably have a wrong or incomplete address: note one or two.
+- A mill that was **Invalid** and now has coordinates, whether the lookup found them or you typed them in and saved, goes back to **Approved** by itself. A lookup that finds nothing leaves it Invalid.
+- If a lookup hits an error (for example the address service is down), it isn't swallowed: the job shows up under **Queue → Failed Jobs** (script 2.14). Superadmins only: note any you see.
+
+### 2.14 Check the job queue (Superadmins only)
+
+Skip this unless your account is a Superadmin. Other roles don't see the **Queue** menu. Background work, such as looking up a mill's location (2.13) and sending emails, runs through this queue.
+
+1. In the admin panel, find **Queue** in the menu, and open **Pending Jobs**.
+2. Right after doing 2.13 step 2 or 4 (or any mill edit), come back and look at the list. It refreshes about every 15 seconds. Use the filter to show one queue.
+3. Open **Failed Jobs**. If the list is empty, you should see "No failed jobs". Otherwise, click **View** on one row.
+4. On a failed job, click **Retry**, read the message, and confirm. Check that it leaves the list, then look at **Pending Jobs**.
+5. Delete a failed job you don't need: click **Delete** on its row and confirm. Then tick two or more rows, and try **Retry selected** and bulk delete the same way.
+6. If **Pending Jobs** has a job that is stuck, click **Delete**, read the warning, and confirm. Only do this for a job that really is stuck.
+
+What you should see:
+
+- **Queue** has two pages, **Pending Jobs** and **Failed Jobs**, each with a count beside its name. The failed count is red. Both counts are gone when the list is empty.
+- Pending Jobs shows each job's ID, name, queue, status (waiting, running, or waiting to retry), attempts and when it was queued. An empty queue says "The queue is empty".
+- Most jobs finish within seconds, so the list is often empty or short. That is normal.
+- A failed job's row shows when it failed, the job, its queue and a shortened error. **View** shows the full error and stack trace, and the job's UUID, which you can copy.
+- **Retry** asks you to confirm, says "Job queued to run again", and takes the job off the Failed list. If it fails again, it comes back.
+- Deleting a pending job warns that it will never run.
+- Administrators and State Agents don't see the Queue menu, and typing /admin/queue/failed in the address bar gives them an access-denied or not-found page.
 
 ## Part 3: Accessibility setup
 
@@ -630,7 +653,7 @@ What you should hear:
 
 ## Results
 
-As of 2026-12-15 14:36 EST.
+As of 2026-12-16 12:45 EST.
 
 Each tester fills in their own copy of this table: copy it into a new doc or your notes, or ask for your own copy of this doc. Use **Pass with notes** when it worked but something was off, and **Blocked** when you couldn't start, such as a missing review email.
 
@@ -661,6 +684,7 @@ Result is one of: Not done, Pass, Pass with notes, Fail, Blocked.
 | 2.11 Reset someone's two-factor sign-in        | Not done |                    |               |
 | 2.12 Find mills that need attention            | Not done |                    |               |
 | 2.13 Look up a mill's location                 | Not done |                    |               |
+| 2.14 Check the job queue (Superadmins only)    | Not done |                    |               |
 | 3.1 Keyboard only                              | Not done |                    |               |
 | 3.2 VoiceOver: page structure                  | Not done |                    |               |
 | 3.3 VoiceOver: forms                           | Not done |                    |               |
