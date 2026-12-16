@@ -212,6 +212,7 @@ class GeocodeMill implements ShouldQueue
             if ($this->mill->needs_geocode) {
                 $this->mill->applyGeocodeResults([]);
             }
+            $this->mill->restoreIfLocated();
 
             return;
         }
@@ -223,6 +224,7 @@ class GeocodeMill implements ShouldQueue
         ]);
 
         $this->mill->applyGeocodeResults($updates);
+        $this->mill->restoreIfLocated();
 
     }
 
