@@ -53,3 +53,10 @@ _ide_helper_pest.php
 tests/Browser/Screenshots
 # pint symlink
 /pint
+# Laravel Boost generated files (recreate with `sail artisan boost:update`).
+# CLAUDE.md is hand-written and stays tracked; it imports AGENTS.md.
+/.mcp.json
+/AGENTS.md
+/.claude/skills
+/.junie
+/GEMINI.md

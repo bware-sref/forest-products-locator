@@ -1,0 +1,4 @@
+# axe-linter.yml
+exclude:
+  - "**/AGENTS.md"
+  - "**/CLAUDE.md"

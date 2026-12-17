@@ -1,14 +1,28 @@
 {
     "agents": [
-        "copilot",
-        "gemini",
-        "phpstorm"
+        "claude_code"
     ],
-    "editors": [
-        "phpstorm",
-        "vscode"
+    "cloud": false,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "packages": [
+        "maatwebsite/excel",
+        "spatie/laravel-activitylog",
+        "filament/filament",
+        "spatie/laravel-permission"
     ],
-    "guidelines": [
-        "laravel/fortify"
+    "sail": true,
+    "skills": [
+        "infer-conventions",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "wayfinder-development",
+        "inertia-react-development",
+        "tailwindcss-development",
+        "filament-development",
+        "laravel-excel",
+        "activitylog-development",
+        "laravel-permission-development"
     ]
 }
