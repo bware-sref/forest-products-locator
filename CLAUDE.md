@@ -31,7 +31,6 @@ Setup, the stack, the standard Sail/test/lint commands, environments, deploys an
 - `ControlledSelect` fed by react-hook-form `defaultValues` needs `String()`-coerced values, otherwise the visible select silently fails while the hidden native select looks fine.
 - Factories: create a `State` first; most models depend on one.
 - The `zed:*` commands only force or override data when explicitly given the option to.
-- `GEMINI.md`, `.github/copilot-instructions.md` and `.junie/guidelines.md` are generated Laravel Boost files with outdated versions (Laravel 12, Fortify). Trust `composer.json` instead.
 
 ## Laravel Boost guidelines
 
