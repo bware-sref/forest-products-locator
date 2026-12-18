@@ -54,6 +54,16 @@ trait ResolvesReviewRecipients
             ->whereHas('roles', fn (Builder $query) => $query->whereIn('name', array_map(fn (UserRoles $role) => $role->value, $roles)));
     }
 
+    /**
+     * @return list<array{email: string, name: ?string}>
+     */
+    protected function getSuperadmins(): array
+    {
+        return $this->usersWithRole([UserRoles::SUPER])->get()
+            ->map(fn (User $user) => ['email' => $user->email, 'name' => $user->name])
+            ->all();
+    }
+
     protected function getSiteReviewers(): array
     {
         return $this->usersWithRole([UserRoles::SUPER, UserRoles::ADMIN])
