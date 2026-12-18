@@ -6,6 +6,7 @@ use App\Enums\UserRoles;
 use App\Models\State;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Who reviews a public submission (new business or mill edit):
@@ -59,9 +60,17 @@ trait ResolvesReviewRecipients
      */
     protected function getSuperadmins(): array
     {
-        return $this->usersWithRole([UserRoles::SUPER])->get()
+        return $this->superadminUsers()
             ->map(fn (User $user) => ['email' => $user->email, 'name' => $user->name])
             ->all();
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    protected function superadminUsers(): Collection
+    {
+        return $this->usersWithRole([UserRoles::SUPER])->get();
     }
 
     protected function getSiteReviewers(): array

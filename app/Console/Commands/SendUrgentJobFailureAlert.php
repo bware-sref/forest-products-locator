@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\NotifiesSuperadminsInPanel;
 use App\Jobs\Concerns\ResolvesReviewRecipients;
 use App\Mail\UrgentJobFailureAlert;
 use App\Models\AlertMarker;
@@ -14,10 +15,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
 #[Signature('jobs:failure-alert')]
-#[Description('Email Superadmins straight away when many jobs fail in a short time')]
+#[Description('Alert Superadmins straight away when many jobs fail in a short time')]
 class SendUrgentJobFailureAlert extends Command
 {
-    use ResolvesReviewRecipients;
+    use NotifiesSuperadminsInPanel, ResolvesReviewRecipients;
 
     public function handle(): int
     {
@@ -54,6 +55,15 @@ class SendUrgentJobFailureAlert extends Command
 
             return self::FAILURE;
         }
+
+        $this->notifyInPanel(
+            $marker,
+            $cooldown,
+            title: "{$peak} jobs failed within {$window} ".str('minute')->plural($window),
+            body: 'The errors and stack traces are on the Failed Jobs page.',
+            linkLabel: 'View failed jobs',
+            url: route('filament.admin.resources.queue.failed.index', absolute: false),
+        );
 
         $failedJobs = FailedJob::query()
             ->select(['id', 'payload', 'exception', 'failed_at'])

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\NotifiesSuperadminsInPanel;
 use App\Jobs\Concerns\ResolvesReviewRecipients;
 use App\Mail\StalledQueueAlert;
 use App\Models\AlertMarker;
@@ -13,10 +14,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Mail;
 
 #[Signature('jobs:stalled-alert')]
-#[Description('Email Superadmins when queued jobs are waiting and nothing is processing them')]
+#[Description('Alert Superadmins when queued jobs are waiting and nothing is processing them')]
 class SendStalledQueueAlert extends Command
 {
-    use ResolvesReviewRecipients;
+    use NotifiesSuperadminsInPanel, ResolvesReviewRecipients;
 
     public function handle(): int
     {
@@ -39,7 +40,7 @@ class SendStalledQueueAlert extends Command
         if (! $oldest) {
             // recovered, so the next stall alerts straight away
             if ($marker->exists) {
-                $marker->fill(['watched_job_id' => null, 'last_sent_at' => null])->save();
+                $marker->fill(['watched_job_id' => null, 'last_sent_at' => null, 'panel_notified_at' => null])->save();
             }
 
             return self::SUCCESS;
@@ -65,7 +66,18 @@ class SendStalledQueueAlert extends Command
             return self::FAILURE;
         }
 
-        Mail::to($recipients)->send(new StalledQueueAlert($waiting->count(), $oldest));
+        $count = $waiting->count();
+
+        $this->notifyInPanel(
+            $marker,
+            $cooldown,
+            title: 'The job queue is stalled',
+            body: "{$count} ".str('job')->plural($count).' waiting and nothing is being processed.',
+            linkLabel: 'View pending jobs',
+            url: route('filament.admin.resources.queue.pending.index', absolute: false),
+        );
+
+        Mail::to($recipients)->send(new StalledQueueAlert($count, $oldest));
 
         $marker->fill(['last_sent_at' => now()])->save();
         $this->info('Sent the stalled queue alert.');
