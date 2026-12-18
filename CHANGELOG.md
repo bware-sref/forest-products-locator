@@ -4,6 +4,13 @@ Notable code changes and behavior differences, newest first.
 
 Entries before 2026-12-16 were backfilled from git history (mostly pull request titles and commit messages), so they are summaries, not a complete record, and some dates are approximate. Routine Dependabot and package-update merges are not listed individually. From here on, add entries as work is finished, including major version upgrades of packages (framework, Filament, Inertia, Spatie and so on) but not minor or patch bumps, docs or test-script updates.
 
+## 2026-12-18
+
+### Added
+- **Failed job digest.** Superadmins and Administrators get at most one email an hour listing the jobs that failed since the last one, grouped by job and error. Nothing is sent when nothing failed. It is sent directly rather than through the queue, and needs the scheduler running. New `alert_markers` table.
+- **Urgent failed job alert.** Superadmins are emailed straight away when more than 20 jobs fail within a minute, at most once every 30 minutes. Set `JOB_ALERT_URGENT_THRESHOLD`, `_WINDOW_MINUTES` and `_COOLDOWN_MINUTES` to change that; a threshold of 0 turns it off.
+- **Stalled queue alert.** Superadmins are emailed when a queued job has waited more than 10 minutes and no worker is processing anything (for example, the worker is down), with a reminder every hour while it lasts. Set with `JOB_ALERT_STALLED_THRESHOLD_MINUTES` and `_COOLDOWN_MINUTES`.
+
 ## 2026-12-16
 
 ### Added
