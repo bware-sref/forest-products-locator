@@ -1,11 +1,13 @@
 <?php
 
+use App\Enums\UserRoles;
 use App\Filament\Resources\FailedJobs\Pages\ListFailedJobs;
 use App\Filament\Resources\QueueJobs\Pages\ListQueueJobs;
 use App\Models\FailedJob;
 use App\Models\QueueJob;
 use Filament\Events\ServingFilament;
 use Filament\Facades\Filament;
+use Filament\Livewire\DatabaseNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -116,3 +118,15 @@ test('the sidebar count is refreshed after an action and on every poll', functio
         ->call('$refresh')
         ->assertDispatched('refresh-sidebar');
 });
+
+test('only Superadmins get the notification bell', function (UserRoles $role, bool $shown) {
+    $response = $this->actingAs(filamentUser(role: $role))->get('/admin');
+
+    $response->assertOk();
+    $shown
+        ? $response->assertSeeLivewire(DatabaseNotifications::class)
+        : $response->assertDontSeeLivewire(DatabaseNotifications::class);
+})->with([
+    'Superadmin' => [UserRoles::SUPER, true],
+    'Administrator' => [UserRoles::ADMIN, false],
+]);
