@@ -48,6 +48,18 @@ test('it emails only Superadmins when a job has waited too long and nothing is r
     });
 });
 
+test('it writes the panel notice without using the queue that is stuck', function () {
+    Mail::fake();
+    config(['queue.default' => 'database']);
+    $super = filamentUser(role: UserRoles::SUPER);
+    queuedJob(readyMinutesAgo: 11);
+
+    checkQueueTwice();
+
+    expect($super->notifications()->sole()->data['title'])->toBe('The job queue is stalled')
+        ->and(QueueJob::count())->toBe(1);
+});
+
 test('it stays quiet while the queue is healthy', function (array $jobs) {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
@@ -105,7 +117,7 @@ test('it reminds only after the cooldown', function () {
 
 test('a new stall after a recovery alerts without waiting for the cooldown', function () {
     Mail::fake();
-    filamentUser(role: UserRoles::SUPER);
+    $super = filamentUser(role: UserRoles::SUPER);
     $job = queuedJob(readyMinutesAgo: 11);
     checkQueueTwice();
 
@@ -115,6 +127,7 @@ test('a new stall after a recovery alerts without waiting for the cooldown', fun
     checkQueueTwice();
 
     Mail::assertSent(StalledQueueAlert::class, 2);
+    expect($super->notifications()->count())->toBe(2);
 });
 
 test('a threshold of 0 turns it off', function () {
