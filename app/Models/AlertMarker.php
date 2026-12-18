@@ -9,12 +9,12 @@ use Illuminate\Database\Eloquent\Model;
  */
 class AlertMarker extends Model
 {
-    protected $fillable = ['name', 'last_failed_job_id'];
+    protected $fillable = ['name', 'last_failed_job_id', 'last_sent_at'];
 
     protected $attributes = ['last_failed_job_id' => 0];
 
     protected function casts(): array
     {
-        return ['last_failed_job_id' => 'integer'];
+        return ['last_failed_job_id' => 'integer', 'last_sent_at' => 'datetime'];
     }
 }

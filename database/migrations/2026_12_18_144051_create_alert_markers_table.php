@@ -16,6 +16,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->unsignedBigInteger('last_failed_job_id')->default(0);
+            $table->timestamp('last_sent_at')->nullable();
             $table->timestamps();
         });
     }

@@ -77,7 +77,7 @@ The `zed:*` artisan commands are hand-run maintenance tools (re-mapping counties
 - **QA:** https://fpn.sref.info, a small AWS instance running MariaDB on RDS. Test against it before anything else; verify raw SQL on both MySQL and MariaDB.
 - **Production:** not built yet.
 
-Deploys run `deploy/bin/deploy-from-github.sh`: it builds a release, migrates in maintenance mode, switches the `current` symlink, restarts the queue worker and the Inertia SSR server, and rolls everything back if a step fails. The scheduler must be running (a systemd timer, see [deploy/readme.md](deploy/readme.md#scheduler-systemd-timer)); it captures the daily statistics snapshot and sends the hourly failed-job digest.
+Deploys run `deploy/bin/deploy-from-github.sh`: it builds a release, migrates in maintenance mode, switches the `current` symlink, restarts the queue worker and the Inertia SSR server, and rolls everything back if a step fails. The scheduler must be running (a systemd timer, see [deploy/readme.md](deploy/readme.md#scheduler-systemd-timer)); it captures the daily statistics snapshot and sends the hourly failed-job digest and the urgent failed-job alert.
 
 ## Contributing
 
