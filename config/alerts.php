@@ -18,4 +18,20 @@ return [
         'cooldown_minutes' => (int) env('JOB_ALERT_URGENT_COOLDOWN_MINUTES', 30),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Stalled queue alert
+    |--------------------------------------------------------------------------
+    |
+    | A dead queue worker fails no jobs, so this watches for waiting ones. Superadmins are emailed when a job has been
+    | ready for more than `threshold_minutes` and nothing is being processed, then reminded every `cooldown_minutes`
+    | while that lasts. Keep the threshold longer than the longest job timeout. A threshold of 0 turns the alert off.
+    |
+    */
+
+    'stalled_queue' => [
+        'threshold_minutes' => (int) env('JOB_ALERT_STALLED_THRESHOLD_MINUTES', 10),
+        'cooldown_minutes' => (int) env('JOB_ALERT_STALLED_COOLDOWN_MINUTES', 60),
+    ],
+
 ];

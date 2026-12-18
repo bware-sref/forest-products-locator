@@ -2,7 +2,6 @@
 
 namespace App\Console\Commands;
 
-use App\Enums\UserRoles;
 use App\Jobs\Concerns\ResolvesReviewRecipients;
 use App\Mail\UrgentJobFailureAlert;
 use App\Models\AlertMarker;
@@ -48,9 +47,7 @@ class SendUrgentJobFailureAlert extends Command
             return self::SUCCESS;
         }
 
-        $recipients = $this->usersWithRole([UserRoles::SUPER])->get()
-            ->map(fn ($user) => ['email' => $user->email, 'name' => $user->name])
-            ->all();
+        $recipients = $this->getSuperadmins();
 
         if ($recipients === []) {
             $this->error('There is no Superadmin to send the alert to.');

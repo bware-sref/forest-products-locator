@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * How far each failed-job alert has reported. In the database, not the cache, so clearing the cache on a deploy
+     * What each queue alert has already reported or seen. In the database, not the cache, so clearing the cache on a deploy
      * doesn't make an alert repeat everything.
      */
     public function up(): void
@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->unsignedBigInteger('last_failed_job_id')->default(0);
             $table->timestamp('last_sent_at')->nullable();
+            $table->unsignedBigInteger('watched_job_id')->nullable();
             $table->timestamps();
         });
     }

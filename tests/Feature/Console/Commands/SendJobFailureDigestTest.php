@@ -8,7 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
-function failedJob(string $error = 'RuntimeException: Boom', string $job = 'App\Jobs\GeocodeMill'): FailedJob
+function recordFailure(string $error = 'RuntimeException: Boom', string $job = 'App\Jobs\GeocodeMill'): FailedJob
 {
     return FailedJob::create([
         'uuid' => (string) Str::uuid(),
@@ -33,7 +33,7 @@ test('it emails Superadmins and Administrators, but not State Agents', function 
     $super = filamentUser(role: UserRoles::SUPER);
     $admin = filamentUser(role: UserRoles::ADMIN);
     filamentUser(role: UserRoles::AGENT);
-    failedJob();
+    recordFailure();
 
     $this->artisan('jobs:failure-digest')->assertSuccessful();
 
@@ -55,13 +55,13 @@ test('it reports each failure only once', function () {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
 
-    failedJob('RuntimeException: Old');
+    recordFailure('RuntimeException: Old');
     $this->artisan('jobs:failure-digest');
     $this->artisan('jobs:failure-digest');
 
     Mail::assertSent(JobFailureDigest::class, 1);
 
-    failedJob('RuntimeException: New');
+    recordFailure('RuntimeException: New');
     $this->artisan('jobs:failure-digest');
 
     expect(array_column(sentDigest()->groups, 'error'))->toBe(['RuntimeException: New']);
@@ -70,10 +70,10 @@ test('it reports each failure only once', function () {
 test('it groups failures that differ only in ids, quoted values and file location, most frequent first', function () {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
-    failedJob('RuntimeException: Other problem');
-    failedJob("RuntimeException: Mill 12 has no 'Athens' in /var/www/a/File.php:10");
-    failedJob("RuntimeException: Mill 345 has no 'Macon' in /var/www/b/File.php:12");
-    failedJob("RuntimeException: Mill 12 has no 'Athens'", 'App\Jobs\ProcessMillState');
+    recordFailure('RuntimeException: Other problem');
+    recordFailure("RuntimeException: Mill 12 has no 'Athens' in /var/www/a/File.php:10");
+    recordFailure("RuntimeException: Mill 345 has no 'Macon' in /var/www/b/File.php:12");
+    recordFailure("RuntimeException: Mill 12 has no 'Athens'", 'App\Jobs\ProcessMillState');
 
     $this->artisan('jobs:failure-digest');
 
@@ -93,7 +93,7 @@ test('it lists a limited number of groups and counts the rest', function () {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
     foreach (range(1, JobFailureDigest::MAX_GROUPS + 2) as $number) {
-        failedJob('RuntimeException: Boom', "App\\Jobs\\Job{$number}");
+        recordFailure('RuntimeException: Boom', "App\\Jobs\\Job{$number}");
     }
 
     $this->artisan('jobs:failure-digest');
@@ -104,7 +104,7 @@ test('it lists a limited number of groups and counts the rest', function () {
 test('it does not turn markup in an error message into a link', function () {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
-    failedJob('RuntimeException: [click](https://evil.example) <a href="https://evil.example">here</a>');
+    recordFailure('RuntimeException: [click](https://evil.example) <a href="https://evil.example">here</a>');
 
     $this->artisan('jobs:failure-digest');
 
@@ -113,7 +113,7 @@ test('it does not turn markup in an error message into a link', function () {
 
 test('a failed send leaves the failures to be reported next time', function () {
     filamentUser(role: UserRoles::SUPER);
-    failedJob();
+    recordFailure();
     Mail::shouldReceive('to->send')->andThrow(new RuntimeException('Mail server is down'));
 
     expect(fn () => $this->artisan('jobs:failure-digest')->run())->toThrow('Mail server is down');
