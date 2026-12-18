@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Enums\UserRoles;
 use App\Filament\Support\UploadedFileName;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Forms\Components\FileUpload;
@@ -91,6 +92,8 @@ class FilamentPanelProvider extends PanelProvider
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
             ], isRequired: true)
+            // the bell: queue alerts, which only Superadmins are sent
+            ->databaseNotifications(fn (): bool => (bool) auth()->user()?->hasRole(UserRoles::SUPER->value))
             ->brandName('FPN Admin')
             ->colors([
                 'primary' => self::PRIMARY,

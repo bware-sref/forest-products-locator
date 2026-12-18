@@ -42,6 +42,21 @@ test('it emails only Superadmins when more than the threshold fail within the wi
     });
 });
 
+test('it puts one notice in the panel for each Superadmin, even while the email keeps failing', function () {
+    $super = filamentUser(role: UserRoles::SUPER);
+    $admin = filamentUser(role: UserRoles::ADMIN);
+    Mail::shouldReceive('to')->andThrow(new RuntimeException('Mail is down'));
+    failJobs(4);
+
+    expect(fn () => $this->artisan('jobs:failure-alert')->run())->toThrow(RuntimeException::class);
+    expect(fn () => $this->artisan('jobs:failure-alert')->run())->toThrow(RuntimeException::class);
+
+    expect($super->notifications()->sole()->data)
+        ->title->toBe('4 jobs failed within 1 minute')
+        ->format->toBe('filament')
+        ->and($admin->notifications()->count())->toBe(0);
+});
+
 test('it stays quiet at the threshold, or when the failures are spread out', function (array $batches) {
     Mail::fake();
     filamentUser(role: UserRoles::SUPER);
