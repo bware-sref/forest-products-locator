@@ -14,3 +14,8 @@ Artisan::command('inspire', function () {
  * pages still record a snapshot the first time someone opens them each day.
  */
 Schedule::command('statistics:snapshot')->dailyAt('23:30');
+
+/**
+ * Failed jobs, at most one email an hour and none when nothing failed.
+ */
+Schedule::command('jobs:failure-digest')->hourly()->withoutOverlapping(10);
