@@ -10,13 +10,47 @@ on:
       - develop
       - main
 
+# A newer push to the same ref supersedes the run in progress.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # Same engine as local dev (MySQL 8.4, see compose.yaml). To mirror QA instead,
+    # use `mariadb:11.4` with `mariadb-admin ping` in the health check, or run both in a matrix.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    # Overrides .env.example (and phpunit.xml, whose <env> entries never replace existing variables).
+    # The same `testing` database serves the migrate/seed step and the tests (RefreshDatabase resets it).
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: password
 
     steps:
       - name: Checkout
-        # uses: actions/checkout@v4
         uses: actions/checkout@v7
 
       - name: Setup PHP
@@ -24,28 +58,21 @@ jobs:
         with:
           php-version: 8.4
           tools: composer:v2
-          coverage: xdebug
+          extensions: pdo_mysql, mbstring, intl, bcmath, gd, zip, exif
+          # No coverage driver: xdebug slows the suite considerably and nothing here reads coverage.
+          coverage: none
 
       - name: Setup Node
-        # uses: actions/setup-node@v4
         uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
 
-      # added to prevent "file not found" error that caused the tests to fail
-      - name: Create SQLite database file
-        run: touch database/database.sqlite
+      - name: Install Composer Dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Install Node Dependencies
         run: npm ci
-
-      - name: Install Dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
-
-      # moving this lower in the flow
-#      - name: Build Assets
-#        run: npm run build
 
       - name: Copy Environment File
         run: cp .env.example .env
@@ -53,30 +80,17 @@ jobs:
       - name: Generate Application Key
         run: php artisan key:generate
 
-      # add migrate and seed step before npm run build
+      # Seeding before the asset build: Wayfinder generation boots the app, which needs the seeded data
+      # (otherwise: "Users do not have an associated email address").
       - name: Migrate and Seed DB
-        run: php artisan migrate --seed
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ":memory:"
+        run: php artisan migrate --seed --force
 
-      # The following step is what "npm run build" ultimately chokes on.
-      # When run as a separate step, it results in an HttpException.
-      # "Users do not have an associated email address"
-      # That made me suspect that DB migrations and seeders need to run before doing npm run build,
-      # but that didn't help.
-#      - name: Wayfinder (all by itself)
-#        run: php artisan wayfinder:generate --with-form
-          
-      # moved below database seeding
       - name: Build Assets
         run: npm run build
         env:
-          CI: false # allegedly might prevent github action failure
+          CI: false
 
+      # Browser tests (tests/Feature/Browser, group 'browser' via tests/Pest.php) are left out:
+      # they're ~85% of the run time and need Playwright. Run them locally before pushing.
       - name: Tests
-        run: ./vendor/bin/pest
-        # override local test settings for Github actions
-        env:
-          DB_CONNECTION: sqlite
-          DB_DATABASE: ":memory:"
+        run: ./vendor/bin/pest --exclude-group=browser
