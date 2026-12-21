@@ -96,7 +96,7 @@
         "zod": "^4.3.6"
     },
     "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.71.0",
+        "@rollup/rollup-linux-x64-gnu": "5.0.2",
         "@rollup/rollup-win32-x64-msvc": "5.0.2",
         "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
         "@tailwindcss/oxide-win32-x64-msvc": "^4.0.1",
