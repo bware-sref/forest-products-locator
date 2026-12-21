@@ -44,6 +44,14 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+/**
+ * Browser test group
+ * Add all browser tests to the group 'browser'.
+ * Base the grouping on the directory so any new tests added in the future will be in the same group.
+ */
+pest()->group('browser')
+    ->in('Feature/Browser');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
