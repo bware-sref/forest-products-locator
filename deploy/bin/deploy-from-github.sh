@@ -21,6 +21,10 @@ MAINTENANCE_ENABLED=0
 WORKER_STOPPED=0
 SYMLINK_RESTORED=0
 
+# a copy of this deployment's output, and the commit being deployed, for the failure email
+DEPLOY_LOG=""
+DEPLOY_COMMIT=""
+
 # print the highest batch number in the migrations table (0 if there are no migrations)
 get_migration_batch() {
 	/usr/bin/php artisan tinker --no-ansi --execute='echo \Illuminate\Support\Facades\DB::table("migrations")->max("batch") ?? 0;'
@@ -122,6 +126,46 @@ bring_site_up() {
 	fi
 }
 
+# email the people in DEPLOY_FAILURE_NOTIFY_EMAILS (.env) that the deployment failed
+# this script has no mail tools, so it asks Laravel to send it: from the previous release, which is known to work,
+# or, when that one has no 'deploy:notify-failure' command yet (the first deployment that includes it), from the failed release if it got far enough to have its dependencies
+# $1 is "site-down" when the rollback failed and the site was left in maintenance mode
+# never fails the caller: an email that can't be sent mustn't get in the way of the rollback's exit status
+notify_failure() {
+	local NOTIFIED_FILE="${SITE_PATH:-}/.deploy-failure-notified"
+	local SITE_DOWN_OPTION=()
+
+	if [[ "${1:-}" == "site-down" ]]; then
+		SITE_DOWN_OPTION=(--site-down)
+	elif [[ -n "$DEPLOY_COMMIT" && -f "$NOTIFIED_FILE" && "$(cat "$NOTIFIED_FILE")" == "$DEPLOY_COMMIT" ]]; then
+		# the update check retries every 15 minutes, so don't send the same commit's failure over and over
+		echo "Already sent a failure notice for commit ${DEPLOY_COMMIT}. Not sending another."
+		return 0
+	fi
+
+	# the output of this script goes through 'tee', which can lag a moment behind the last messages
+	sleep 1
+
+	local DIR
+	for DIR in "${PREVIOUS_RELEASE_PATH:-}" "${NEW_RELEASE_PATH:-}"; do
+		if [[ -z "$DIR" || ! -f "${DIR}/vendor/autoload.php" ]]; then
+			continue
+		fi
+		echo "Sending failure notice from '${DIR}'..."
+		if (cd "$DIR" && /usr/bin/php artisan deploy:notify-failure --no-interaction \
+			--release="${NEW_RELEASE:-}" --branch="${BRANCH:-}" --commit="$DEPLOY_COMMIT" \
+			--log-file="$DEPLOY_LOG" "${SITE_DOWN_OPTION[@]}"); then
+			if [[ -n "$DEPLOY_COMMIT" ]]; then
+				echo "$DEPLOY_COMMIT" > "$NOTIFIED_FILE"
+			fi
+			return 0
+		fi
+	done
+
+	echo "Warning: no failure notice was sent. Check DEPLOY_FAILURE_NOTIFY_EMAILS in '${ENV_PATH:-.env}'." >&2
+	return 0
+}
+
 # crude error handler
 handle_error() {
 	echo "An error occurred on line ${1}: ${BASH_COMMAND} failed."
@@ -149,10 +193,14 @@ handle_error() {
 			# the database may not match the previous release's code, so a 503 is safer than serving it
 			echo "Leaving the site in maintenance mode. Once the database is fixed, run 'php artisan up' from '${SITE_PATH}/current'." >&2
 		fi
+		notify_failure "$([[ "${MAINTENANCE_ENABLED:-0}" -gt "0" ]] && echo site-down)"
 		exit 1
 	fi
 
 	bring_site_up
+
+	# before the failed release is removed: it's the fallback to send from when there's no previous release with the command
+	notify_failure
 
 	if [[ -n "${NEW_RELEASE_PATH:-}" && -d "$NEW_RELEASE_PATH" ]]; then
 		echo "Removing failed release directory '${NEW_RELEASE_PATH}'..."
@@ -237,6 +285,11 @@ MY_STUFF=("SITE_PATH" "RELEASES_PATH" "STORAGE_PATH" "ENV_PATH" "FILE_OWNER" "NE
 	# echo "${MY_THING}: ${!MY_THING}"
 #done
 
+# keep a copy of everything below for the failure email, as well as sending it to the terminal or journal as usual
+DEPLOY_LOG=$(mktemp)
+exec > >(tee -a "$DEPLOY_LOG") 2>&1
+trap 'rm -f "$DEPLOY_LOG"' EXIT
+
 echo "Begin deploying release '${NEW_RELEASE}' from branch '${BRANCH}' to ${SITE_NAME}"
 
 # some folks recommend putting the site in maintenance mode before deploying...
@@ -255,6 +308,9 @@ mkdir -p $NEW_RELEASE_PATH
 # checkout a shallow clone of the specified branch
 echo "Cloning branch '${BRANCH}' from ${REPO_URL} into ${NEW_RELEASE_PATH}..."
 git clone --depth 1 -b $BRANCH $REPO_URL $NEW_RELEASE_PATH
+
+DEPLOY_COMMIT=$(git -C "$NEW_RELEASE_PATH" rev-parse HEAD)
+echo "Deploying commit '${DEPLOY_COMMIT}'."
 
 # enter new release directory
 echo "Entering release directory '${NEW_RELEASE_PATH}'..."
@@ -457,6 +513,9 @@ fi
 
 echo "Stored releases:"
 find . -maxdepth 1 -mindepth 1 -type d -printf '%T@\t%f\n' | sort -nr | cut -f 2-
+
+# a later failure is a new problem, so it should be emailed even for a commit we already reported
+rm -f "${SITE_PATH}/.deploy-failure-notified"
 
 echo "Finished deploying ${NEW_RELEASE}."
 echo "If we'd been timing it, this is where we'd say how long it took."
