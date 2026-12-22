@@ -20,5 +20,5 @@ Type=oneshot
 ExecStart=<SCRIPT_PATH>
 # user to use
 User=<WWW_USER>
-# Working directory in which script should execute
-WorkingDirectory=<APP_PATH>/current
+# Working directory in which script should execute: the site directory containing deploy.conf
+WorkingDirectory=<APP_PATH>
