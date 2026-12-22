@@ -59,7 +59,7 @@ sudo systemctl enable --now laravel-schedule.timer
 Check it with `systemctl list-timers laravel-schedule`, `systemctl status laravel-schedule` and `journalctl -u laravel-schedule`. The service runs from `<APP_PATH>/current`, so deploys need no restart. It runs fresh each minute, and Laravel skips scheduled tasks while the site is in maintenance mode, so the deploy script doesn't need to touch it. Missed ticks aren't replayed after downtime (`Persistent=false`).
 
 ## Update check (systemd timer)
-`github-update-check.timer` starts `github-update-check.service` 5 minutes after boot, then 15 minutes after each run finishes. The service runs `github-update-check.sh` (copy it to `/usr/local/bin` first), which deploys if the branch has new commits. Fill in the placeholders in `github-update-check.service` (`<SCRIPT_PATH>`, `<WWW_USER>`, `<APP_PATH>`), then install the same way as the scheduler:
+`github-update-check.timer` starts `github-update-check.service` 5 minutes after boot, then 15 minutes after each run finishes. The service runs `github-update-check.sh` (copy it to `/usr/local/bin` first), which deploys if the branch has new commits. Like the deploy script, it reads `deploy.conf` from its working directory, so the service's `WorkingDirectory` is the site directory (`<APP_PATH>`, not `<APP_PATH>/current`). Fill in the placeholders in `github-update-check.service` (`<SCRIPT_PATH>`, `<WWW_USER>`, `<APP_PATH>`), then install the same way as the scheduler:
 
 ```
 sudo cp deploy/systemd/github-update-check.{service,timer} /etc/systemd/system/
