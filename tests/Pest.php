@@ -44,6 +44,15 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
+/**
+ * Browser test group
+ * Add all browser tests to the group 'browser'.
+ * Base the grouping on the directory so any new tests added in the future will be in the same group.
+ */
+pest()->group('browser')
+    ->beforeAll(fn () => assertBrowserFrontendIsServed())
+    ->in('Feature/Browser');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
@@ -224,6 +233,92 @@ function fullyBuiltState(string $name = 'Georgia', string $abbreviation = 'GA'):
     StateAssistanceLink::factory()->count(2)->for($category, 'category')->create();
 
     return $state;
+}
+
+/**
+ * Stops the browser tests, with the fix spelled out, when the frontend they load isn't being served.
+ *
+ * Chromium loads real pages, so it needs either the Vite dev server (when public/hot exists) or built assets plus the
+ * Inertia SSR server. Without them the tests don't fail, they hang for minutes. The usual cause is a leftover
+ * public/hot: Vite writes it on start and removes it on a clean exit, but `sail up -d` or a crash leaves it behind.
+ *
+ * Runs as a beforeAll hook of the browser tests only, so `--exclude-group=browser` (and CI) never hit it. The app isn't
+ * booted at that point, so the SSR address comes from the environment, not config().
+ */
+function assertBrowserFrontendIsServed(): void
+{
+    static $verified = false;
+
+    if ($verified) {
+        return;
+    }
+
+    $hotFile = dirname(__DIR__).'/public/hot';
+
+    if (is_file($hotFile)) {
+        $viteUrl = trim((string) file_get_contents($hotFile));
+
+        if (! isListeningAt($viteUrl)) {
+            throw new RuntimeException(
+                "Browser tests can't run: public/hot points at the Vite dev server ({$viteUrl}), but nothing is listening there.\n"
+                ."The dev server stopped without removing public/hot (recreating the container with `sail up -d` does this).\n"
+                ."Fix, either:\n"
+                ."  - start it:        sail composer dev          (or: sail npm run dev)\n"
+                ."  - or use a build:  rm public/hot && sail composer dev:ssr   (builds, then starts the SSR server)\n",
+            );
+        }
+
+        $verified = true;
+
+        return;
+    }
+
+    if (! is_file(dirname(__DIR__).'/public/build/manifest.json')) {
+        throw new RuntimeException(
+            "Browser tests can't run: there is no public/hot and no built assets (public/build/manifest.json).\n"
+            ."Fix, either:\n"
+            ."  - start the dev server:       sail composer dev\n"
+            ."  - or build and start SSR:     sail composer dev:ssr\n",
+        );
+    }
+
+    $ssrEnabled = filter_var(getenv('INERTIA_SSR_ENABLED') ?: 'true', FILTER_VALIDATE_BOOLEAN);
+    $ssrUrl = getenv('INERTIA_SSR_URL') ?: 'http://127.0.0.1:13714';
+
+    if ($ssrEnabled && ! isListeningAt($ssrUrl)) {
+        throw new RuntimeException(
+            "Browser tests can't run: they use the built assets, which need the Inertia SSR server, and nothing is listening at {$ssrUrl}.\n"
+            ."Fix, either:\n"
+            ."  - start SSR:              sail composer dev:ssr       (or: sail artisan inertia:start-ssr)\n"
+            ."  - or use the dev server:  sail composer dev\n"
+            ."Built assets can also be stale: after frontend changes, run `sail npm run build`.\n",
+        );
+    }
+
+    $verified = true;
+}
+
+/**
+ * Whether something accepts connections at the host and port of the given URL.
+ */
+function isListeningAt(string $url): bool
+{
+    $parts = parse_url($url);
+
+    if (! isset($parts['host'])) {
+        return false;
+    }
+
+    $port = $parts['port'] ?? (($parts['scheme'] ?? 'http') === 'https' ? 443 : 80);
+    $socket = @fsockopen($parts['host'], $port, $errorCode, $errorMessage, 2);
+
+    if ($socket === false) {
+        return false;
+    }
+
+    fclose($socket);
+
+    return true;
 }
 
 /**

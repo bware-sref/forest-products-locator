@@ -54,6 +54,13 @@ Notes:
 
 Run the full suite and lint before pushing. Don't run two full suite runs at once, since browser tests share servers and ports. Create a `State` first when writing factories.
 
+**Browser tests need the frontend served.** They load real pages in Chromium, so one of these must be running first:
+
+- the Vite dev server (`sail composer dev` or `sail npm run dev`), which also serves SSR, or
+- built assets plus the SSR server (`sail composer dev:ssr`, which builds then starts SSR). Rebuild after frontend changes.
+
+`public/hot` marks a running dev server. Recreating the container (`sail up -d`) or a crash kills the server but leaves `public/hot` behind; delete it, or restart the dev server. The browser tests check this before they start and stop with the fix; see `assertBrowserFrontendIsServed()` in `tests/Pest.php`. They are in the `browser` group, so `sail test --exclude-group=browser` skips them (CI does this).
+
 ## Where things are
 
 | Path                              | What                                                                       |

@@ -86,6 +86,11 @@ test('saving without page content does not create an empty page', function () {
 });
 
 test('an existing page loads with its stored image and rich text', function () {
+    // The form's FileUpload drops a stored value whose file is missing from the disk, so saving would
+    // null hero_img_dt. Without a fake disk the file only existed in a developer's gitignored
+    // storage/app/public, and the test failed on CI. Fake the disk and put the file there ourselves.
+    Storage::fake('public');
+    Storage::disk('public')->put('statehero-ga-LEXN.png', UploadedFile::fake()->image('hero.png')->getContent());
     StatePage::factory()->for($this->georgia)->create([
         'hero_headline' => 'Old headline',
         'hero_img_dt' => 'statehero-ga-LEXN.png',

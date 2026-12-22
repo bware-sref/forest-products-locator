@@ -17,12 +17,14 @@ class DatabaseSeeder extends Seeder
             CountySeeder::class,
             MillTypeSeeder::class,
             WoodSpeciesSeeder::class,
-            AgentSeeder::class,
-            FaqCategorySeeder::class,
             /**
-             * FAQs seeded by FaqCategorySeeder
+             * Agent Seeder and FaqCategorySeeder no longer exist.
              */
-            // FaqSeeder::class,
+
+            /**
+             * FAQs used to be seeded by FaqCategorySeeder
+             */
+            FaqSeeder::class,
             StatePageSeeder::class,
             StateContactSeeder::class,
             StateForestOverviewSeeder::class,

@@ -29,10 +29,16 @@ test('every page renders with data', function (string $path) {
     $this->actingAs(filamentUser(['statistics.see', 'statistics.compare_states', 'mills.edit', 'activity_log.see']));
     $mills[1]->update(['mill_name' => 'Renamed']);
 
-    $this->get("/admin/statistics/{$path}")
+    $response = $this->get("/admin/statistics/{$path}")
         ->assertOk()
-        ->assertSee('data-stats-chart', false)
-        ->assertSee('statistics.js', false);
+        ->assertSee('data-stats-chart', false);
+
+    // Check that the page loads the statistics.js Vite entry, which draws the charts. A plain
+    // assertSee('statistics.js') only passes with the dev server (public/hot); built assets are hashed
+    // (statistics-<hash>.js), as on CI. A bare 'statistics' would match the sidebar links, so the pattern is
+    // anchored to a <script> tag's src: the \s keeps it from matching data-src, and the "/" and closing
+    // quote keep it to a script URL.
+    expect($response->getContent())->toMatch('#<script[^>]*\ssrc="[^"]*/statistics(-[\w-]+)?\.js"#');
 })->with([
     'overview' => 'overview',
     'by state' => 'state?state=GA',
