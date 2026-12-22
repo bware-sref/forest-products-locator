@@ -4,6 +4,14 @@ Notable code changes and behavior differences, newest first.
 
 Entries before 2026-12-16 were backfilled from git history (mostly pull request titles and commit messages), so they are summaries, not a complete record, and some dates are approximate. Routine Dependabot and package-update merges are not listed individually. From here on, add entries as work is finished, including major version upgrades of packages (framework, Filament, Inertia, Spatie and so on) but not minor or patch bumps, docs or test-script updates.
 
+## 2026-12-22
+
+### Added
+- **Deployment failure email.** When a deployment fails and is rolled back, `deploy-from-github.sh` runs the new `deploy:notify-failure` command from the previous release, which emails the addresses in `DEPLOY_FAILURE_NOTIFY_EMAILS` the branch, commit and end of the deployment log. A commit that already failed isn't emailed again on the update check's next try, and a rollback that leaves the site in maintenance mode is always emailed and marked urgent.
+
+### Changed
+- Removed the unused `NOTIFY_ON_FAIL` setting from `deploy/deploy.conf`; the recipients are now `DEPLOY_FAILURE_NOTIFY_EMAILS` in `.env`.
+
 ## 2026-12-18
 
 ### Added

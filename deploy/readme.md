@@ -32,6 +32,12 @@ The script undoes whatever it had done so far:
 
 If the migration rollback itself fails, the script stops there: the site is __left in maintenance mode__ and the failed release directory is kept, so you can fix the database by hand from that directory and then run `php artisan up`. The script prints the commands.
 
+## Failure email
+After a failed deployment has been rolled back, the script emails the addresses in `DEPLOY_FAILURE_NOTIFY_EMAILS` (comma separated, in the site's shared `.env`) with the branch, commit and the end of the deployment log. The server needs no mail tools: the script runs `php artisan deploy:notify-failure` from the previous release, which sends through the app's own mail settings. If the rollback itself fails and the site is left in maintenance mode, the subject says so.
+- The update check retries every 15 minutes, so a commit that failed once isn't emailed again (`.deploy-failure-notified` in the site directory remembers it). A successful deployment clears that, and a rollback that leaves the site down is always emailed.
+- The previous release's cached config is what the command reads, so set the variable in `.env` and let one deployment finish (it runs `artisan optimize`) before relying on it.
+- Nothing is sent if there's no previous release with its dependencies installed, such as on a first deployment. The failed release is tried as a fallback, but only if it got as far as `composer install`. Otherwise read the deployment output in `journalctl -u github-update-check`.
+
 ## Optional configs
 These have defaults and can be added to `deploy.conf`:
 - `FILE_USER` / `FILE_GROUP` - owner and group of the web-writable directories (default `ec2-user` / `nginx`)
