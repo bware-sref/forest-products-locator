@@ -4,6 +4,17 @@ Notable code changes and behavior differences, newest first.
 
 Entries before 2026-12-16 were backfilled from git history (mostly pull request titles and commit messages), so they are summaries, not a complete record, and some dates are approximate. Routine Dependabot and package-update merges are not listed individually. From here on, add entries as work is finished, including major version upgrades of packages (framework, Filament, Inertia, Spatie and so on) but not minor or patch bumps, docs or test-script updates.
 
+## 2026-12-24
+
+### Added
+- **Per-site user and php-fpm pool.** Each site can run as its own Linux user with its own php-fpm pool instead of the shared deploy account and `www` pool. `deploy/site-user-and-php-fpm-pool.md` walks through converting a shared site or setting up a new one, and `deploy/site-setup/` has a script per step, driven by a per-site `site-setup.conf`. New templates: `deploy/php-fpm/pool.conf` (per-pool socket, temp and session directories under `/var/lib/php/<pool>/`, `open_basedir` and other security settings as admin values, `display_errors` per site) and `deploy/php-cli/open_basedir.ini`, which the queue worker, SSR and scheduler load through `PHP_INI_SCAN_DIR`.
+- **Ownership check during deployment.** The deployment fails before maintenance mode if anything in the new release or the shared `storage` isn't owned by the site user. After the site is back up, the new `deploy:notify-ownership` command emails `DEPLOY_FAILURE_NOTIFY_EMAILS` a list of any files it had to fix.
+
+### Changed
+- **The deploy script runs everything in the site directory as the site user** (`FILE_USER`), and no longer runs `chown`/`chmod` on `storage` and `bootstrap/cache`. `FILE_USER`, `FILE_GROUP` and the new `SERVICE_PREFIX` in `deploy.conf` are required. The scripts are now installed as `/usr/local/bin/site-deploy` and `/usr/local/bin/site-update-check`, and the update check runs git as the site user.
+- Supervisor and systemd templates renamed to `deploy/supervisor/{worker,ssr}.conf` and `deploy/systemd/{schedule,update-check}.*`, with program and unit names from `SERVICE_PREFIX`. SSR restarts through `supervisorctl restart`, which also recovers a program stuck in `FATAL`.
+- Only one deployment runs at a time on a server; another one waits. The lock is in `/run/site-deploy/`, owned by the deploying account, so every site on a server must deploy as the same account.
+
 ## 2026-12-22
 
 ### Added

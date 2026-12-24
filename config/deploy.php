@@ -8,8 +8,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | deploy/bin/deploy-from-github.sh runs `deploy:notify-failure` (from the previous release) after it has rolled a
-    | failed deployment back, and the command emails these addresses. Comma separated in the environment. Leave it empty
-    | to send nothing.
+    | failed deployment back, and `deploy:notify-ownership` after a successful deployment had to fix the owner of files
+    | in the site directory. Both email these addresses. Comma separated in the environment. Leave it empty to send
+    | nothing.
     |
     */
 

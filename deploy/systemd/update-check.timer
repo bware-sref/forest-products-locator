@@ -1,0 +1,16 @@
+# Starts <SERVICE_PREFIX>-update-check.service 5 minutes after boot and then every 15 minutes
+# See update-check.service for install steps.
+[Unit]
+Description=Timer for <SERVICE_PREFIX> GitHub update check
+
+[Timer]
+# Run 5 minutes after boot
+OnBootSec=5min
+# Run every 15 minutes after the last run
+OnUnitInactiveSec=15min
+AccuracySec=1min
+Persistent=true
+Unit=<SERVICE_PREFIX>-update-check.service
+
+[Install]
+WantedBy=timers.target

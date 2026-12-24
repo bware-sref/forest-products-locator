@@ -1,0 +1,28 @@
+# systemd service that runs this site's Laravel scheduler once. <SERVICE_PREFIX>-schedule.timer starts it every minute.
+# Laravel decides which of the tasks in routes/console.php are due, so adding a task there needs no change here.
+#
+# Fill in the placeholders below (<SERVICE_PREFIX>, <APP_PATH>, <PHP_BIN>, <SITE_USER>) for
+# each environment (QA, live), in this file and in schedule.timer, then:
+#   sudo cp schedule.service /etc/systemd/system/<SERVICE_PREFIX>-schedule.service
+#   sudo cp schedule.timer /etc/systemd/system/<SERVICE_PREFIX>-schedule.timer
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now <SERVICE_PREFIX>-schedule.timer
+#
+[Unit]
+Description=Run Laravel scheduler for <SERVICE_PREFIX>
+# a timer-started run is skipped if the previous one is still going, so a slow task can delay the next tick but never overlaps itself
+
+[Service]
+Type=oneshot
+User=<SITE_USER>
+# <APP_PATH> is the site root that holds the 'current' symlink, so each run picks up the latest release
+WorkingDirectory=<APP_PATH>/current
+ExecStart=<PHP_BIN> artisan schedule:run --no-interaction
+# PHP_INI_SCAN_DIR adds the site's CLI ini (/etc/php-cli.d/<SITE_USER>/open_basedir.ini, from deploy/php-cli/), which
+# limits PHP to the site directory and the pool directory, as the php-fpm pool does for web requests. The scheduled
+# artisan commands run as child processes and inherit it. The leading ':' keeps PHP's usual /etc/php.d.
+# To lift the restriction for the scheduler alone (if a task fails with "open_basedir restriction in effect"), remove
+# this line, then 'sudo systemctl daemon-reload'. To lift it for all of the site's CLI processes at once, see the ini
+# file's header instead.
+Environment=PHP_INI_SCAN_DIR=:/etc/php-cli.d/<SITE_USER>
+# a failed run (non-zero exit) shows up in 'systemctl status <SERVICE_PREFIX>-schedule' and the journal

@@ -1,7 +1,7 @@
-# Starts laravel-schedule.service every minute, which is what Laravel's scheduler expects.
-# See laravel-schedule.service for install steps.
+# Starts <SERVICE_PREFIX>-schedule.service every minute, which is what Laravel's scheduler expects.
+# See schedule.service for install steps.
 [Unit]
-Description=Run Laravel scheduler every minute
+Description=Run Laravel scheduler for <SERVICE_PREFIX> every minute
 
 [Timer]
 OnCalendar=minutely
@@ -9,7 +9,7 @@ OnCalendar=minutely
 AccuracySec=1s
 # don't replay ticks missed while the server was down; the scheduler only cares about the current minute
 Persistent=false
-Unit=laravel-schedule.service
+Unit=<SERVICE_PREFIX>-schedule.service
 
 [Install]
 WantedBy=timers.target

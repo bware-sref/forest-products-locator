@@ -6,7 +6,10 @@
 # Expected to be invoked from the site directory (the one containing 'deploy.conf'),
 # the same as deploy-from-github.sh. The systemd service sets WorkingDirectory for this.
 # All site-specific values come from deploy.conf; nothing needs editing in this file.
-# Uses SITE_NAME, BRANCH, and optionally SYMLINK_NAME, WWW_BASE_PATH, and DEPLOY_SCRIPT.
+# Uses SITE_NAME, BRANCH, FILE_USER, and optionally SYMLINK_NAME, WWW_BASE_PATH, and DEPLOY_SCRIPT.
+#
+# Runs as ec2-user, like the deploy script it starts, but runs git as the site user (FILE_USER):
+# the GitHub deploy key is the site user's, and git refuses to work in a repository another user owns.
 
 # exit on undefined variables
 set -u
@@ -25,10 +28,10 @@ source "$CONFIG_FILE"
 # defaults for optional configs
 SYMLINK_NAME=${SYMLINK_NAME:-"current"}
 WWW_BASE_PATH=${WWW_BASE_PATH:-"/srv/www/htdocs"}
-DEPLOY_SCRIPT=${DEPLOY_SCRIPT:-"/usr/local/bin/deploy-from-github.sh"}
+DEPLOY_SCRIPT=${DEPLOY_SCRIPT:-"/usr/local/bin/site-deploy"}
 
 # make sure the configs we can't do without are present
-for REQ_CON in "SITE_NAME" "BRANCH"; do
+for REQ_CON in "SITE_NAME" "BRANCH" "FILE_USER"; do
 	if [[ -z "${!REQ_CON:-}" ]]; then
 		echo "Error: required config '$REQ_CON' is empty or unset. Exiting..." >&2
 		exit 1
@@ -46,12 +49,19 @@ echo "changing to repo directory '${REPO_PATH}'..."
 
 cd "$REPO_PATH" || exit 1
 
+# run a command as the site user, with HOME set to its home (for its deploy key)
+as_site_user() {
+	sudo -u "$FILE_USER" -H -- "$@"
+}
+
 # do him fetch
-git fetch origin "$BRANCH"
+as_site_user git fetch origin "$BRANCH"
 
 # compare local and remote hashes
-LOCAL=$(git rev-parse @)
-REMOTE=$(git rev-parse @{u})
+# @{u} is the upstream of the branch 'current' was cloned from, not BRANCH:
+# after changing BRANCH in deploy.conf, deploy once by hand so 'current' is a clone of the new branch
+LOCAL=$(as_site_user git rev-parse @)
+REMOTE=$(as_site_user git rev-parse @{u})
 
 if [ "$LOCAL" != "$REMOTE" ]; then
 	echo "Changes detected in remote branch '${BRANCH}'. Triggering deployment..."

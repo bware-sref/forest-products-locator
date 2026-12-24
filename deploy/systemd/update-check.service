@@ -1,0 +1,26 @@
+# systemd service that checks this site's branch on GitHub for updates.
+# Triggers a deployment when updates are found.
+#
+# Fill in the placeholders below (<SERVICE_PREFIX>, <APP_PATH>, <SCRIPT_PATH>) for
+# each environment (QA, live), in this file and in update-check.timer, then:
+#   sudo cp update-check.service /etc/systemd/system/<SERVICE_PREFIX>-update-check.service
+#   sudo cp update-check.timer /etc/systemd/system/<SERVICE_PREFIX>-update-check.timer
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now <SERVICE_PREFIX>-update-check.timer
+#
+
+[Unit]
+Description=Check GitHub for updates to <SERVICE_PREFIX> and trigger deployment
+# we need network for this to work
+After=network.target
+
+[Service]
+# run and exit
+Type=oneshot
+# path to script, e.g., /usr/local/bin/site-update-check
+ExecStart=<SCRIPT_PATH>
+# ec2-user, not the site user: the deploy script it starts needs sudo for supervisorctl,
+# and runs everything in the site directory as the site user itself
+User=ec2-user
+# Working directory in which script should execute: the site directory containing deploy.conf
+WorkingDirectory=<APP_PATH>
